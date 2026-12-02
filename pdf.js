@@ -12,7 +12,9 @@
   const PPT = id => (window.CPT_PPT || {})[id];
   const today = () => new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 
-  /* ---------- styles: print view ---------- */
+  /* ---------- styles: screen buttons + print layout (same format as the Unit I Word notes) ---------- */
+  const SITE = location.origin + location.pathname;
+  const SITE_TXT = SITE.replace(/^https?:\/\//, '').replace(/index\.html$/, '').replace(/\/$/, '');
   const css = document.createElement('style');
   css.textContent = `
 #cpt-print{display:none}
@@ -38,74 +40,178 @@
 .bx-dl .dl-list li{border-top:1px dashed var(--line);padding-top:8px}
 #pdf-wait{position:fixed;inset:0;background:#2a1d13cc;color:#fff;display:none;place-items:center;z-index:9999;font:700 20px inherit;font-family:inherit;text-align:center;padding:20px}
 #pdf-wait.on{display:grid}
+
 @media print{
- @page{size:A4;margin:14mm 13mm}
+ @page{size:A4;margin:10mm 17mm 12mm 17mm;
+  @bottom-center{content:"Page " counter(page);font:8.5pt Calibri,Carlito,Arial,sans-serif;color:#666}}
  html.printing body>*:not(#cpt-print){display:none!important}
  html.printing #cpt-print{display:block!important}
- html.printing,html.printing body{background:#fff!important}
+ html.printing,html.printing body{background:#fff!important;margin:0!important;padding:0!important}
 }
-#cpt-print{font-size:11.5pt;color:#1f1a14}
-#cpt-print *{animation:none!important;transition:none!important}
-#cpt-print .rv,#cpt-print .tl-i,#cpt-print .step,#cpt-print figure.photo{opacity:1!important;transform:none!important;clip-path:none!important}
+/* ===== document ===== */
+#cpt-print,#cpt-print *{animation:none!important;transition:none!important}
+#cpt-print{font-family:"Times New Roman",Times,"Liberation Serif",Tinos,serif;font-size:11pt;line-height:1.45;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#cpt-print .pp{width:100%;table-layout:fixed;border-collapse:collapse;border:0;margin:0}
+#cpt-print .doc{overflow-wrap:anywhere}
+#cpt-print .doc *{max-width:100%;box-sizing:border-box}
+#cpt-print .doc svg{max-width:100%}
+#cpt-print .pp>thead>tr>td,#cpt-print .pp>tfoot>tr>td,#cpt-print .pp>tbody>tr>td{border:0;padding:0;background:none}
+#cpt-print .ph{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;font:8.5pt Calibri,Carlito,Arial,sans-serif;color:#555;border-bottom:1px solid #444;padding:0 0 3px;margin-bottom:12px}
+#cpt-print .pf{display:flex;justify-content:space-between;gap:10px;font:8.5pt Calibri,Carlito,Arial,sans-serif;color:#555;border-top:1px solid #bbb;padding-top:3px;margin-top:12px}
+#cpt-print .ph a,#cpt-print .pf a{color:#1a5d38;text-decoration:none;font-weight:700}
+#cpt-print .wm{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-55deg);font:italic 64pt "Segoe Script","Brush Script MT","Lucida Handwriting","Dancing Script",cursive;color:#000;opacity:.07;white-space:nowrap;z-index:0;pointer-events:none}
+#cpt-print .doc{position:relative;z-index:1}
+/* cover */
+#cpt-print .cv{text-align:center;break-after:page;padding-top:2mm}
+#cpt-print .cv .b1{font:700 13pt "Times New Roman",Times,serif;color:#6b3f1d;letter-spacing:.02em;margin:0 0 4px}
+#cpt-print .cv .b2{color:#555;margin:0 0 8mm}
+#cpt-print .cv .rule{border:0;border-top:3px solid #2d5a3d;margin:0}
+#cpt-print .cv h1{font:700 36pt/1.1 "Times New Roman",Times,serif;color:#2d5a3d;margin:5mm 0 2mm;text-transform:uppercase}
+#cpt-print .cv .ttl{font-style:italic;color:#444;margin:0 6mm 5mm;font-size:10pt;line-height:1.35}
+#cpt-print .cv .wt{margin:6mm 0 4mm}
+#cpt-print .cv .syl{text-align:left}
+#cpt-print .cv .syl h2{margin-top:2mm}
+#cpt-print .cv .syl table{font-size:9pt}
+#cpt-print .cv .cv-co{text-align:left;margin:3mm 0 8mm;font-size:10.5pt;background:none;border:0;padding:0;display:block}
+#cpt-print .cv .pb{color:#555;margin:0}
+#cpt-print .cv .pn{font:700 17pt "Times New Roman",Times,serif;color:#2d5a3d;margin:2mm 0}
+#cpt-print .cv .pr{color:#444;margin:1mm 0}
+#cpt-print .cv .last{border-top:3px solid #222;margin-top:5mm}
+/* headings */
+#cpt-print .chap{background:#2d5a3d;color:#fff;font:700 17pt/1.25 "Times New Roman",Times,serif;padding:3px 8px;margin:0 0 12px;break-after:avoid}
+#cpt-print .pdf-sec{break-before:page}
+#cpt-print .pdf-sec.first{break-before:auto}
+#cpt-print .notes{max-width:none;margin:0;padding:0;font:inherit;color:inherit}
+#cpt-print .notes h2,#cpt-print .cv h2{font:700 14pt/1.3 "Times New Roman",Times,serif;color:#2d5a3d;border:0;border-bottom:1px solid #666;padding:0 0 2px;margin:18px 0 9px;background:none;break-after:avoid}
+#cpt-print .notes h2::before,#cpt-print .notes h2::after{content:none!important}
+#cpt-print .notes h3{font:700 12pt/1.3 "Times New Roman",Times,serif;color:#2d5a3d;margin:14px 0 6px;break-after:avoid}
+#cpt-print .notes p,#cpt-print .notes li,#cpt-print .notes dd{text-align:justify;font-size:11pt;line-height:1.45;margin:0 0 7px;color:#111}
+#cpt-print .notes ul,#cpt-print .notes ol{padding-left:20px;margin:0 0 8px}
+#cpt-print .notes li p{margin:0}
+#cpt-print .notes strong,#cpt-print .notes b{color:#000}
+#cpt-print .rv,#cpt-print .tl-i,#cpt-print .step,#cpt-print figure,#cpt-print .rv *{opacity:1!important;transform:none!important;clip-path:none!important}
 #cpt-print .ptab-p,#cpt-print .ctab-p{display:block!important}
 #cpt-print .ptabs,#cpt-print .ctabs,#cpt-print .pager,#cpt-print .toc,#cpt-print button{display:none!important}
-#cpt-print figure,#cpt-print .fact,#cpt-print .defbox,#cpt-print .callout,#cpt-print .xp,#cpt-print tr,#cpt-print .an-bars,#cpt-print details,#cpt-print .hook,#cpt-print .dl-card{break-inside:avoid}
-#cpt-print h1,#cpt-print h2,#cpt-print h3{break-after:avoid}
-#cpt-print img{max-width:100%;height:auto}
-#cpt-print figure.photo img{max-height:115mm;object-fit:contain;aspect-ratio:auto}
-#cpt-print figure.vid{box-shadow:none}
-#cpt-print .table-wrap{overflow:visible}
-#cpt-print details>summary{list-style:none;font-weight:700}
+/* tables */
+#cpt-print .table-wrap,#cpt-print .scroll{overflow:visible;border:0;box-shadow:none;margin:8px 0 12px;background:none;border-radius:0}
+#cpt-print table:not(.pp){width:100%;border-collapse:collapse;font-size:9.5pt;line-height:1.3;margin:8px 0 12px;background:#fff}
+#cpt-print table:not(.pp) th{background:#2d5a3d!important;color:#fff!important;font-weight:700;text-align:center;border:1px solid #9aa;padding:4px 5px}
+#cpt-print table:not(.pp) th *{color:#fff!important}
+#cpt-print table:not(.pp) td{border:1px solid #bbb;padding:3px 5px;vertical-align:top;color:#111;background:#fff}
+#cpt-print table:not(.pp) tbody tr:nth-child(even) td{background:#f3f6f3}
+#cpt-print tr,#cpt-print figure,#cpt-print .box,#cpt-print .xp,#cpt-print .callout,#cpt-print .hook,#cpt-print .defbox,#cpt-print .fact,#cpt-print details,#cpt-print .an-bars,#cpt-print dl.terms>div{break-inside:avoid}
+/* boxes: yellow = simple words, green = key point, red = watch out / exam */
+#cpt-print .hook,#cpt-print .xp.ex,#cpt-print .xp.try{background:#fff8dc!important;border:1px solid #e2c15c;border-left:4px solid #e0a800;border-radius:0;color:#111;padding:6px 10px;margin:10px 0;box-shadow:none}
+#cpt-print .callout,#cpt-print .defbox,#cpt-print .xp.field,#cpt-print .xp{background:#eef6ee!important;border:1px solid #9cc29c;border-left:4px solid #2d5a3d;border-radius:0;color:#111;padding:6px 10px;margin:10px 0;box-shadow:none}
+#cpt-print .xp.mist{background:#fdeeee!important;border:1px solid #e4a5a5;border-left:4px solid #c0392b}
+#cpt-print .hook *,#cpt-print .xp *,#cpt-print .callout *,#cpt-print .defbox *{color:#111!important;background:none!important}
+#cpt-print .hook h3,#cpt-print .defbox .dterm{font:700 12pt "Times New Roman",Times,serif;color:#6b3f1d!important;margin:2px 0 4px}
+#cpt-print .lab,#cpt-print .dk{display:block;font:700 10.5pt "Times New Roman",Times,serif;color:#6b3f1d!important;text-transform:none;letter-spacing:0;margin:0 0 3px}
+#cpt-print .hook::before,#cpt-print .hook::after,#cpt-print .xp::before,#cpt-print .xp::after{content:none!important}
+#cpt-print .hook p,#cpt-print .xp p,#cpt-print .callout,#cpt-print .defbox li{font-size:10.5pt}
+/* figures */
+#cpt-print figure{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:10px auto 12px!important;text-align:center;max-width:100%;cursor:default;border-radius:0}
+#cpt-print figure svg{max-width:100%;height:auto;max-height:110mm}
+#cpt-print figure img{max-width:100%;max-height:105mm;width:auto;height:auto;object-fit:contain;aspect-ratio:auto;border-radius:0;display:inline-block}
+#cpt-print figure.vid{background:none!important}
+#cpt-print figcaption{font:italic 9.5pt "Times New Roman",Times,serif!important;color:#555!important;text-align:center;padding:3px 0 0!important;background:none!important}
+#cpt-print figcaption .credit,#cpt-print figcaption a{display:block;font:normal 8pt Calibri,Carlito,Arial,sans-serif;color:#777!important;text-decoration:none}
+#cpt-print .photos,#cpt-print .sgrid,#cpt-print .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+#cpt-print .photos figure,#cpt-print .sgrid figure{margin:0!important}
+/* lists, chips, facts, charts */
+#cpt-print .chips{display:block;margin:4px 0 10px}
+#cpt-print .chip{display:inline-block;border:1px solid #9cc29c;background:#eef6ee;color:#111;border-radius:3px;padding:1px 6px;margin:2px 3px 2px 0;font-size:9.5pt}
+#cpt-print .facts{display:block;border:1px solid #9cc29c;border-left:4px solid #2d5a3d;background:#eef6ee;padding:6px 10px}
+#cpt-print .fact{display:flex;gap:8px;background:none!important;border:0!important;box-shadow:none!important;padding:2px 0!important;margin:0!important}
+#cpt-print .fact .fn{flex:0 0 auto;width:auto;height:auto;background:none!important;color:#2d5a3d!important;font-weight:700}
+#cpt-print .fact .fn::after{content:"."}
+#cpt-print .fact p{margin:0}
+#cpt-print .an-bars{background:#fff;border:1px solid #bbb;border-radius:0;padding:6px 10px}
+#cpt-print .ab-t{font-weight:700;color:#2d5a3d}
+#cpt-print .flow{display:block;text-align:center;margin:8px 0}
+#cpt-print .flow .step{display:inline-block;background:#2d5a3d!important;color:#fff!important;border-radius:3px;padding:2px 8px;margin:2px 0;font-size:10pt}
+#cpt-print .flow .arrow{margin:0 4px;color:#2d5a3d}
+/* ESE questions and key words */
+#cpt-print .ese,#cpt-print .esec{background:none;border:0;padding:0;margin:0}
+#cpt-print details>summary{list-style:none;font-weight:700;display:block;color:#111}
+#cpt-print details>summary::-webkit-details-marker{display:none}
 #cpt-print details>summary::after,#cpt-print details>summary::before{content:none!important}
-#cpt-print .pdf-sec{break-before:page}
-#cpt-print .pdf-sec:first-of-type{break-before:auto}
-#cpt-print .pdf-cover{min-height:240mm;display:flex;flex-direction:column;justify-content:center;border:3px solid #6b4226;border-radius:18px;padding:22mm 16mm;margin-bottom:8mm;break-after:page;background:linear-gradient(160deg,#fff8ee,#eef7ea)}
-#cpt-print .pdf-cover .k{letter-spacing:.18em;text-transform:uppercase;color:#2e7d32;font-weight:700}
-#cpt-print .pdf-cover h1{font:700 30pt/1.15 "Fraunces",Georgia,serif;color:#3e2716;margin:10px 0 14px}
-#cpt-print .pdf-cover p{margin:4px 0;color:#4a3a2c}
-#cpt-print .pdf-cover ol{margin-top:16px;columns:2;column-gap:12mm;font-size:10.5pt}
-#cpt-print .pdf-h{font:700 20pt/1.2 "Fraunces",Georgia,serif;color:#3e2716;border-bottom:3px solid #e9b949;padding-bottom:6px;margin:0 0 6px}
-#cpt-print .pdf-sub{color:#6b4226;margin:0 0 14px;font-weight:600}
-#cpt-print .pdf-foot{margin-top:18px;font-size:9pt;color:#7a6a5a;border-top:1px solid #ddd;padding-top:6px}
-#cpt-print .pdf-lock{border:1px dashed #b5651d;border-radius:12px;padding:10px 14px;color:#6b4226}
+#cpt-print details>summary em{font-weight:400;color:#6b3f1d}
+#cpt-print details>p{background:#eef6ee;border-left:3px solid #2d5a3d;padding:3px 8px;margin:3px 0 8px;font-size:10.5pt}
+#cpt-print dl.terms{display:block;border:1px solid #bbb;margin:6px 0}
+#cpt-print dl.terms>div{display:grid;grid-template-columns:32% 1fr;border-bottom:1px solid #ddd;background:none;padding:0;margin:0;border-radius:0}
+#cpt-print dl.terms dt{font-weight:700;color:#2d5a3d;padding:3px 6px;background:#f3f6f3}
+#cpt-print dl.terms dd{margin:0;padding:3px 6px}
+#cpt-print .lock{border:1px dashed #b5651d;padding:8px 12px;color:#6b3f1d}
+#cpt-print .stars{display:none}
 `;
   document.head.appendChild(css);
 
   /* ---------- building blocks ---------- */
-  function cover(title, sub, list) {
-    return `<section class="pdf-cover"><p class="k">${E(COURSE)}</p><h1>${E(title)}</h1>${sub ? `<p><b>${E(sub)}</b></p>` : ''}<p>${E(BY)}</p><p>Downloaded on ${E(today())}</p>${list && list.length ? `<ol>${list.map(x => `<li>${E(x)}</li>`).join('')}</ol>` : ''}</section>`;
+  const SYLrow = n => { for (const u of C().SYL) for (const r of u[4]) { const [a, b] = String(r[0]).split(/[–-]/).map(Number); if (+n >= a && +n <= (b || a)) return [u, r]; } return null; };
+  const sylTable = rows => `<div class="syl"><h2>Syllabus</h2><table><thead><tr><th style="width:13%">Lecture</th><th>Syllabus topic</th><th style="width:14%">Weightage</th></tr></thead><tbody>${rows.map(r => `<tr><td style="text-align:center">${E(r[0])}</td><td>${E(r[1])}</td><td style="text-align:center">${E(r[2])} %</td></tr>`).join('')}</tbody></table></div>`;
+  const coLine = codes => codes.length ? `<p class="cv-co"><b>Course outcome${codes.length > 1 ? 's' : ''} (${codes.map(c => c[0]).join(', ')}):</b> ${codes.map(c => E(c[1].replace(/^To /, '').replace(/^./, m => m.toLowerCase()))).join('; ')}.</p>` : '';
+  function cover(o) {
+    return `<section class="cv"><p class="b1">B.Tech. AGRICULTURAL ENGINEERING</p><p class="b2">26AE021104 · Crop Production Technologies (Ver 3.0)</p><hr class="rule"><h1>${E(o.big)}</h1><p class="ttl">${E(o.sub || '')}</p><hr class="rule">
+ <p class="wt">${E(o.wt || '')}</p>${o.rows && o.rows.length ? sylTable(o.rows) : ''}${o.extra || ''}${coLine(o.co || [])}
+ <p class="pb">Prepared by</p><p class="pn">Dr. Vinayak Shinde</p><p class="pr">Asst. Professor-Agricultural Sciences</p><p class="pr">PhD Guide &amp; Deputy Controller of Examinations</p><p class="pr">D Y Patil Agriculture and Technical University, Talsande, Kolhapur</p><hr class="last"></section>`;
   }
-  async function lessonBlock(l, label) {
-    if (!open(l[0])) return `<section class="pdf-sec"><h1 class="pdf-h">${E(label)} – ${E(l[2])}</h1><p class="pdf-lock">🔒 Notes for this lecture will be released after it is taught.</p></section>`;
+  /* number figures like the Word notes: "Figure 19.1:" / "Photo 19.2:" */
+  function numberFigs(root, n) {
+    let k = 0;
+    root.querySelectorAll('figure').forEach(f => {
+      const c = f.querySelector('figcaption'); if (!c) return; k++;
+      const lab = document.createElement('b'); lab.textContent = `${f.matches('.photo,.slide') ? 'Photo' : 'Figure'} ${n}.${k}: `; lab.style.fontStyle = 'italic'; c.prepend(lab);
+    });
+  }
+  async function lessonBlock(l, label, first) {
+    const chap = `<h1 class="chap">${E(label)}: ${E(l[2])}</h1>`;
+    if (!open(l[0])) return `<section class="pdf-sec${first ? ' first' : ''}">${chap}<p class="lock">🔒 Notes for this lecture will be released after it is taught.</p></section>`;
     let h = ''; try { h = await C().getLesson(l[0]); } catch (e) { h = '<p>These notes could not be loaded.</p>'; }
-    return `<section class="pdf-sec"><h1 class="pdf-h">${E(label)} – ${E(l[2])}</h1><p class="pdf-sub">${E(l[3] || '')}</p><article class="notes">${h}</article><p class="pdf-foot">${E(COURSE)} · ${E(BY)}</p></section>`;
+    const d = document.createElement('div'); d.className = 'notes'; d.innerHTML = h;
+    numberFigs(d, l[0].startsWith('u') ? l[1] : +l[0].slice(3));
+    return `<section class="pdf-sec${first ? ' first' : ''}">${chap}${d.outerHTML}</section>`;
   }
-  const lecLabel = l => l[0].startsWith('as') ? `Assignment No. ${+l[0].slice(3)}` : l[0].startsWith('bx') ? `Beyond the syllabus – Topic ${+l[0].slice(3)}` : `Lecture ${l[1]}`;
+  const lecLabel = l => l[0].startsWith('as') ? `Assignment ${+l[0].slice(3)}` : l[0].startsWith('bx') ? `Topic ${+l[0].slice(3)}` : `Lecture ${l[1]}`;
   const find = id => [...C().L, ...C().L2, ...C().L3, ...C().AS, ...C().LB].find(l => l[0] == id);
   const unitOf = id => id.startsWith('u') ? +id[1] : 0;
+  const coOf = s => (C().CO || []).filter(c => String(s).includes(c[0]));
+  const many = async LL => { const p = []; for (const [i, l] of LL.entries()) p.push(await lessonBlock(l, lecLabel(l), i == 0)); return p.join(''); };
+  const unitHead = k => `Unit ${ROMAN[k - 1]}: ${C().SYL[k - 1][1]}`;
 
   /* ---------- what each PDF contains ---------- */
   const MAKE = {
     async syllabus() {
-      const h = C().pSyllabus();
-      return { file: 'Syllabus – Crop Production Technologies 26AE021104', html: cover('Syllabus', 'Units, lectures, weightage, course outcomes, CO–PO mapping and readings') + `<section class="pdf-sec">${h}</section>` };
+      const all = C().SYL.flatMap(u => u[4]);
+      const body = C().SYL.map((u, k) => `<section class="pdf-sec${k == 0 ? ' first' : ''}"><h1 class="chap">${E(unitHead(k + 1))} · ${u[2]} % weightage</h1><div class="notes">${sylTable(u[4]).replace('<h2>Syllabus</h2>', '')}${coLine(coOf(C().UNITS['u' + (k + 1)].co))}</div></section>`).join('');
+      return { file: 'Syllabus – 26AE021104 Crop Production Technologies', head: 'Syllabus', link: SITE + '#syllabus',
+        html: cover({ big: 'Syllabus', sub: C().SYL.map(u => u[1]).join(' · '), wt: `Three units · ${all.length} syllabus topics · 100 % weightage`, co: C().CO }) + body };
     },
     async unit(k) {
-      k = +k; const LL = units()[k - 1], name = C().SYL[k - 1][1];
-      const parts = []; for (const l of LL) parts.push(await lessonBlock(l, lecLabel(l)));
-      return { file: `Unit ${ROMAN[k - 1]} notes – ${name}`, html: cover(`Unit ${ROMAN[k - 1]} – ${name}`, `Detailed notes · ${LL.filter(l => open(l[0])).length} of ${LL.length} lectures released`, LL.map(l => `Lecture ${l[1]}: ${l[2]}${open(l[0]) ? '' : ' (not yet released)'}`)) + parts.join('') };
+      k = +k; const LL = units()[k - 1], u = C().SYL[k - 1];
+      return { file: `${unitHead(k)} – Notes`, head: unitHead(k), link: SITE + '#unit-' + k,
+        html: cover({ big: u[1], sub: LL.map(l => l[2]).join(' · '), wt: `Weightage: ${u[2]} %  |  Lectures ${LL[0][1]}–${LL.at(-1)[1]}`, rows: u[4], co: coOf(C().UNITS['u' + k].co) }) + await many(LL) };
+    },
+    async course() {
+      const parts = []; for (let k = 1; k <= 3; k++) parts.push(await many(units()[k - 1]).then(h => h.replace('pdf-sec first', 'pdf-sec')));
+      return { file: 'Complete course notes – 26AE021104 Crop Production Technologies', head: 'Complete course notes', link: SITE,
+        html: cover({ big: 'Crop Production Technologies', sub: C().SYL.map(u => `Unit ${u[0]}: ${u[1]}`).join(' · '), wt: 'Complete course notes  |  Units I–III', co: C().CO }) + parts.join('').replace('pdf-sec', 'pdf-sec first') };
     },
     async lesson(id) {
       const l = find(id); if (!l) throw new Error('missing');
-      const u = unitOf(id), what = lecLabel(l);
-      return { file: `${what} – ${l[2]}`, html: cover(`${what}`, l[2] + (u ? ` · Unit ${ROMAN[u - 1]}` : '')) + await lessonBlock(l, what) };
+      const u = unitOf(id), sr = u ? SYLrow(l[1]) : null;
+      const head = u ? unitHead(u) : id.startsWith('as') ? 'Assignments' : 'Beyond the syllabus';
+      const big = u ? C().SYL[u - 1][1] : id.startsWith('as') ? `Assignment ${+id.slice(3)}` : 'Beyond the syllabus';
+      return { file: `${lecLabel(l)} – ${l[2]}`, head, link: SITE + '#' + id,
+        html: cover({ big, sub: `${lecLabel(l)} · ${l[2]}`, wt: sr ? `Weightage: ${sr[1][2]} %  |  Lecture ${l[1]}` : (l[3] || ''), rows: sr ? [sr[1]] : [], co: u ? coOf(C().UNITS['u' + u].co) : [] }) + await lessonBlock(l, lecLabel(l), true) };
     },
     async allAssign() {
-      const AS = C().AS, parts = []; for (const l of AS) parts.push(await lessonBlock(l, lecLabel(l)));
-      return { file: 'All assignments – Crop Production Technologies', html: cover('All assignments', `${AS.length} assignments with questions and detailed answers`, AS.map(a => `Assignment ${+a[0].slice(3)}: ${a[2]}`)) + parts.join('') };
+      const AS = C().AS;
+      return { file: 'All assignments – 26AE021104 Crop Production Technologies', head: 'Assignments', link: SITE + '#assignments',
+        html: cover({ big: 'Assignments', sub: AS.map(a => `Assignment ${+a[0].slice(3)}: ${a[2]}`).join(' · '), wt: `${AS.length} assignments · questions with detailed answers` }) + await many(AS) };
     },
     async ese() {
-      const parts = [], toc = [];
+      const parts = [];
       for (const [k, LL] of units().entries()) {
         const rows = [];
         for (const l of LL) {
@@ -113,15 +219,17 @@
           let h = ''; try { h = await C().getLesson(l[0]); } catch (e) { continue; }
           const d = document.createElement('div'); d.innerHTML = h;
           const box = d.querySelector('.ese'); if (!box) continue;
-          rows.push(`<h2>Lecture ${E(l[1])} – ${E(l[2])}</h2>${box.outerHTML}`); toc.push(`Lecture ${l[1]}: ${l[2]}`);
+          rows.push(`<h2>Lecture ${E(l[1])}: ${E(l[2])}</h2>${box.outerHTML}`);
         }
-        if (rows.length) parts.push(`<section class="pdf-sec"><h1 class="pdf-h">Unit ${ROMAN[k]} – ${E(C().SYL[k][1])}</h1><article class="notes">${rows.join('')}</article></section>`);
+        if (rows.length) parts.push(`<section class="pdf-sec${parts.length ? '' : ' first'}"><h1 class="chap">${E(unitHead(k + 1))}</h1><div class="notes">${rows.join('')}</div></section>`);
       }
-      return { file: 'Long-answer questions (ESE) – Crop Production Technologies', html: cover('Long-answer questions for ESE', 'All released lectures · with marks, Bloom level, CO and answer points', toc) + parts.join('') };
+      return { file: 'Long-answer questions (ESE) – 26AE021104 Crop Production Technologies', head: 'Long-answer questions for ESE', link: SITE + '#downloads',
+        html: cover({ big: 'Long-answer questions', sub: 'All released lectures · marks · Bloom’s level · course outcome · answer points', wt: 'Question bank for the End-Semester Examination (ESE)', co: C().CO }) + parts.join('') };
     },
     async allBeyond() {
-      const LB = C().LB, parts = []; for (const l of LB) parts.push(await lessonBlock(l, lecLabel(l)));
-      return { file: 'Beyond the syllabus – all articles', html: cover('Beyond the syllabus', 'Advanced and hi-tech topics in crop production', LB.map(l => l[2])) + parts.join('') };
+      const LB = C().LB;
+      return { file: 'Beyond the syllabus – all articles', head: 'Beyond the syllabus', link: SITE + '#beyond',
+        html: cover({ big: 'Beyond the syllabus', sub: LB.map(l => l[2]).join(' · '), wt: `${LB.length} advanced and hi-tech topics in crop production` }) + await many(LB) };
     }
   };
 
@@ -134,10 +242,13 @@
     w.innerHTML = '<div>📄 Preparing your PDF…<br><small style="font-weight:400">Photos and charts are being added. In the next window choose “Save as PDF”.</small></div>'; w.classList.add('on');
     const oldTitle = document.title;
     try {
-      const { file, html } = await MAKE[kind](arg);
+      const { file, html, head, link } = await MAKE[kind](arg);
       let root = document.getElementById('cpt-print');
       if (!root) { root = document.createElement('div'); root.id = 'cpt-print'; document.body.appendChild(root); }
-      root.innerHTML = html;
+      const L = `<a href="${E(link)}">🌐 ${E(SITE_TXT)}</a>`;
+      root.innerHTML = `<div class="wm" aria-hidden="true">Dr. Vinayak Shinde</div><table class="pp"><thead><tr><td><div class="ph">${L}<span>26AE021104 · Crop Production Technologies · ${E(head)}</span></div></td></tr></thead>
+<tfoot><tr><td><div class="pf"><span>Dr. Vinayak Shinde · D Y Patil Agriculture &amp; Technical University, Kolhapur</span>${L}</div></td></tr></tfoot>
+<tbody><tr><td><div class="doc">${html}</div></td></tr></tbody></table>`;
       root.querySelectorAll('animate,animateTransform').forEach(a => a.remove());
       root.querySelectorAll('details').forEach(d => d.open = true);
       root.querySelectorAll('[hidden]').forEach(x => { if (x.matches('.ptab-p,.ctab-p')) x.hidden = false; });
@@ -153,8 +264,8 @@
       w.classList.remove('on');
       await new Promise(r => setTimeout(r, 250));
       const done = () => { document.documentElement.classList.remove('printing'); document.title = oldTitle; root.innerHTML = ''; busy = false; };
-      addEventListener('hashchange', done, { once: true });
       addEventListener('afterprint', done, { once: true });
+      addEventListener('hashchange', done, { once: true });
       window.print();
       setTimeout(() => { busy = false; }, 1500);   /* phones return from print() at once: keep the print copy until 'afterprint' */
     } catch (e) {
@@ -202,7 +313,7 @@
     const row = (l, extra = '') => `<li><span>${E(lecLabel(l))}: ${E(l[2])}</span>${open(l[0]) ? btn('lesson:' + l[0], 'Notes', 'dl-a') + (PPT(l[0]) ? pptA(l[0], 'dl-a').replace('Lecture PPT (PDF)', 'PPT') : '') : '<button class="dl-a" disabled>🔒 Not released</button>'}${extra}</li>`;
     return `<section class="phead band"><div class="in"><h1>PDF downloads</h1><p>Syllabus, unit-wise and lecture-wise notes, lecture PPTs, assignments, long-answer questions and Beyond-the-syllabus articles. Tap a button, then choose <b>“Save as PDF”</b>.</p></div></section>
  <section class="band"><div class="in">
-  <div class="dl-big">${btn('syllabus', 'Syllabus', 'dl-a')}${[1, 2, 3].map(k => btn('unit:' + k, `Unit ${ROMAN[k - 1]} – all notes`, 'dl-a')).join('')}${btn('allAssign', 'All assignments', 'dl-a')}${btn('ese', 'All long-answer questions (ESE)', 'dl-a')}${btn('allBeyond', 'All Beyond articles', 'dl-a')}</div>
+  <div class="dl-big">${btn('syllabus', 'Syllabus', 'dl-a')}${btn('course', 'Complete course notes', 'dl-a')}${[1, 2, 3].map(k => btn('unit:' + k, `Unit ${ROMAN[k - 1]} – all notes`, 'dl-a')).join('')}${btn('allAssign', 'All assignments', 'dl-a')}${btn('ese', 'All long-answer questions (ESE)', 'dl-a')}${btn('allBeyond', 'All Beyond articles', 'dl-a')}</div>
   <div class="dl-grid">
    ${units().map((LL, k) => `<div class="dl-card"><h3>Unit ${ROMAN[k]} – ${E(C().SYL[k][1])}</h3><ul class="dl-list">${LL.map(l => row(l)).join('')}</ul></div>`).join('')}
    <div class="dl-card"><h3>Assignments</h3><ul class="dl-list">${C().AS.map(l => `<li><span>Assignment ${+l[0].slice(3)}: ${E(l[2])}</span>${btn('lesson:' + l[0], 'PDF', 'dl-a')}</li>`).join('')}</ul></div>

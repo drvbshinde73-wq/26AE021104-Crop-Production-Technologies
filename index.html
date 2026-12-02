@@ -1351,7 +1351,7 @@ const row=document.getElementById('row');
 if(row){}
 function plantRow(){const r=document.getElementById('row');if(r&&!r.children.length)r.innerHTML=Array.from({length:30},(_,i)=>`<g class="sway" style="animation-delay:${(i%6)*-.5}s"><use href="#plant" x="${20+i*48}" y="272"/></g>`).join('')}
 plantRow();addEventListener('hashchange',plantRow);
-window.CPT={L,L2,L3,AS,LB,SYL,UNITS,isLk,getLesson,pSyllabus,esc,cache};
+window.CPT={L,L2,L3,AS,LB,SYL,CO,UNITS,isLk,getLesson,pSyllabus,esc,cache};
 }
 </script>
 <script src="pdf.js"></script>
