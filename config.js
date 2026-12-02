@@ -6,3 +6,8 @@ window.CPT_API = "";
    even before the backend is connected. You can also add them from the #admin page.
    Each item: {type:"youtube"|"facebook", url:"https://…", title:"…", image:"optional picture link"} */
 window.CPT_MEDIA = [];
+
+/* KrushiSamarpan YouTube videos shown in the sliding row (thumbnails + titles load automatically).
+   Add more video IDs (the 11 letters after youtu.be/) to show more. Deleted/private videos hide themselves. */
+window.CPT_YT = ["xpyJAGTmaI4", "NQizVcZ97bg", "EXR3BCs3qSw", "AsHTyWsuobY", "nFZytEDCdmQ", "OcAIEfPUyjs",
+  "OyfEth4Ibeo", "nGlZICPoNgw", "q_-6vvJKIIM", "JDM9G99L5nY", "QR4w-JULo9c", "P4S2XZXClQw"];

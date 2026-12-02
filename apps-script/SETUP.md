@@ -19,8 +19,10 @@ to a free Google Sheet that only you can see.
 
 ## Using it
 
-- **Students** see on the Beyond page: video & Facebook-post sliders, approved comments with stars,
-  the feedback form, and total visits / visitors (your starting 1,000 is added).
+- **Students** see on the Beyond page: continuously sliding video & Facebook-post rows, approved comments with stars
+  and the feedback form. At the bottom of **every page** they see the visit counter: Today, This week, This month,
+  This year and Total (the starting 1,000 is added to Total). The counter and YouTube thumbnails work even before
+  this setup; the counter uses the free Abacus counter service.
 - **You**: open `…github.io/26AE021104-Crop-Production-Technologies/#admin`, enter the admin key.
   You get today / week / month / year / total tiles, daywise, weekwise, monthwise and yearwise tables,
   pending comments (Approve / Reject / Delete), and a form to add Facebook group posts to the slider.

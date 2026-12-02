@@ -17,6 +17,8 @@
   const weekKey = d => { const t = utc(d); t.setUTCDate(t.getUTCDate() - (t.getUTCDay() + 6) % 7); return iso(t); };
   const ytId = u => (String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/) || [])[1];
 
+  const BAD = new Set();             /* videos that turned out private/deleted */
+  let TT = {}; try { TT = JSON.parse(ls('cpt_ytt') || '{}'); } catch (_) {}
   let ST = { loaded: false, failed: false, hits: 0, visitors: 0, comments: [], avg: 0, count: 0, media: [], yt: [] };
 
   /* ---------- styles ---------- */
@@ -25,8 +27,9 @@
 .sl-head{display:flex;align-items:center;gap:12px;margin:22px 0 10px;flex-wrap:wrap}.sl-head h3{margin:0;display:flex;align-items:center;gap:10px}
 .sl-head .sl-btn{margin-left:auto}.sl-btn{display:flex;gap:8px}.sl-btn button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:24px;line-height:1;cursor:pointer}
 .sl-btn button:hover{border-color:var(--soil)}
-.sl{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:4px 2px 14px;scrollbar-width:thin}
-.sl>*{flex:0 0 clamp(230px,26vw,300px);scroll-snap-align:start}
+.sl{display:flex;gap:16px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+.sl::-webkit-scrollbar{display:none}
+.sl>*{flex:0 0 clamp(230px,26vw,300px)}
 .mc{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;text-align:left;font:inherit;padding:0;transition:transform .25s,border-color .25s}
 .mc:hover{transform:translateY(-3px);border-color:var(--c,var(--soil))}
 .mc-img{position:relative;aspect-ratio:16/9;background:#111;overflow:hidden}.mc-img img{width:100%;height:100%;object-fit:cover;display:block}
@@ -59,8 +62,14 @@
 .stars-in button.on{color:#e9a91e}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .fbk-msg{margin:12px 0 0;font-weight:700}.fbk-msg.ok{color:var(--leaf)}.fbk-msg.err{color:#c62828}
-.vc-band{text-align:center}.vc{display:inline-flex;gap:22px;flex-wrap:wrap;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:12px 26px}
-.vc span{display:flex;align-items:center;gap:8px;color:var(--muted)}.vc b{font:700 24px "Fraunces",Georgia,serif;color:var(--soil)}
+#cpt-vc{padding:22px max(5vw,16px) 30px;background:var(--band);border-top:1px solid var(--line)}
+.vc-in{max-width:1240px;margin:0 auto;text-align:center}.vc-in>p{margin:0 0 12px;font-weight:700;color:var(--muted)}
+.vc{display:grid;gap:10px;grid-template-columns:repeat(5,minmax(0,1fr));max-width:900px;margin:0 auto}
+@media(max-width:640px){.vc{grid-template-columns:repeat(2,minmax(0,1fr))}.vc>div:last-child{grid-column:1/-1}}
+.vc>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px}
+.vc small{display:block;color:var(--muted);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.vc b{display:block;font:700 26px/1.2 "Fraunces",Georgia,serif;color:var(--soil);font-variant-numeric:tabular-nums}
+.vc>div:last-child{background:var(--soil);border-color:var(--soil)}.vc>div:last-child small,.vc>div:last-child b{color:var(--bg)}
 .adm .adm-tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));margin:14px 0}
 .adm .adm-tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}.adm .adm-tile small{color:var(--muted);font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.06em}
 .adm .adm-tile b{display:block;font:700 28px "Fraunces",Georgia,serif;color:var(--soil)}.adm .adm-tile span{color:var(--muted);font-size:14px}
@@ -101,7 +110,7 @@
   window.bxHtml = function () {
     return `
  <section class="band alt bxm-sec" id="s-media"><div class="in"><p class="jr-kick">Watch &amp; read</p><h2>Videos and farmer-group posts</h2>
-  <p class="muted">Latest field videos from the KrushiSamarpan YouTube channel and posts from the KrushiSamarpan farmers’ Facebook group.</p>
+  <p class="muted">Tap a video to play it here, or a post to open it on Facebook. The rows keep sliding – touch or point at a row to pause it. Latest field videos from the KrushiSamarpan YouTube channel and posts from the KrushiSamarpan farmers’ Facebook group.</p>
   <div class="sl-head"><h3><svg viewBox="0 0 28 20" width="30" height="21" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#FF0000"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>YouTube videos</h3>
    <div class="sl-btn"><button data-sl="sl-yt" data-dir="-1" aria-label="Previous videos">‹</button><button data-sl="sl-yt" data-dir="1" aria-label="Next videos">›</button></div></div>
   <div class="sl" id="sl-yt" tabindex="0" aria-label="YouTube videos"></div>
@@ -114,7 +123,6 @@
   <div class="fbk-top"><div class="fbk-sum" id="fbk-sum"></div><div id="fbk-list"></div></div>
   <form class="fbk-form" id="fbk-form" autocomplete="off"></form>
  </div></section>
- <section class="band alt vc-band" id="s-visits" hidden><div class="in"><div class="vc" id="vc"></div></div></section>
  <div class="yt-modal" id="ytm" role="dialog" aria-modal="true" aria-label="YouTube video"><div class="box"><div class="fr" id="ytf"></div><div class="bar"><a id="ytl" href="${CH}" target="_blank" rel="noopener">Open on YouTube ↗</a><button data-ytclose>Close</button></div></div></div>`;
   };
 
@@ -131,17 +139,71 @@
       const id = ytId(m.url); if (id && !seen.has(id)) { seen.add(id); yt.push({ id, title: m.title || 'KrushiSamarpan video', date: m.added || '' }); }
     }
     for (const v of ST.yt || []) if (v.id && !seen.has(v.id)) { seen.add(v.id); yt.push(v); }
+    for (const id of window.CPT_YT || []) if (!seen.has(id) && !BAD.has(id)) { seen.add(id); yt.push({ id, title: TT[id] || '', date: '' }); }
     return { yt, fb };
   }
 
   function fillMedia() {
     const a = document.getElementById('sl-yt'), b = document.getElementById('sl-fb'); if (!a || !b) return;
     const { yt, fb } = mediaItems();
-    a.innerHTML = yt.map(v => `<button class="mc" style="--c:#e53935" data-yt="${E(v.id)}" data-ytt="${E(v.title)}"><div class="mc-img"><img loading="lazy" src="https://i.ytimg.com/vi/${E(v.id)}/hqdefault.jpg" alt=""><span class="mc-play"><i></i></span></div><div class="mc-t"><b>${E(v.title)}</b><small>${v.date ? fmtD(v.date) : 'KrushiSamarpan Group'}</small></div></button>`).join('')
+    a.innerHTML = yt.map(v => `<button class="mc" style="--c:#e53935" data-yt="${E(v.id)}" data-ytt="${E(v.title || 'KrushiSamarpan video')}"><div class="mc-img"><img src="https://i.ytimg.com/vi/${E(v.id)}/hqdefault.jpg" alt="" data-ytimg="${E(v.id)}"><span class="mc-play"><i></i></span></div><div class="mc-t"><b>${E(v.title || 'KrushiSamarpan video')}</b><small>${v.date ? fmtD(v.date) : 'KrushiSamarpan Group'}</small></div></button>`).join('')
       + `<a class="mc mc-more" style="--c:#e53935" href="${CH}" target="_blank" rel="noopener"><span>▶️</span><b>${yt.length ? 'See all videos' : 'Watch videos on the channel'}</b><small class="muted">KrushiSamarpan Group on YouTube ↗</small></a>`;
     b.innerHTML = fb.map(p => `<a class="mc" style="--c:#1877f2" href="${E(p.url)}" target="_blank" rel="noopener">${p.image ? `<div class="mc-img"><img loading="lazy" src="${E(p.image)}" alt="" referrerpolicy="no-referrer"></div>` : `<div class="mc-fb"><img src="${LOGO}" alt=""><p>${E(p.title || 'KrushiSamarpan group post')}</p></div>`}<div class="mc-t"><b>${E(p.title || 'KrushiSamarpan group post')}</b><small>${p.added ? fmtD(p.added) + ' · ' : ''}Facebook group ↗</small></div></a>`).join('')
       + `<a class="mc mc-more" style="--c:#1877f2" href="${FBG}" target="_blank" rel="noopener"><span>👥</span><b>${fb.length ? 'See all posts' : 'Join the farmers’ group'}</b><small class="muted">KrushiSamarpan group on Facebook ↗</small></a>`;
+    loopify(a); loopify(b);
+    a.querySelectorAll('img[data-ytimg]').forEach(im => { const chk = () => { if (im.naturalWidth && im.naturalWidth <= 120) dropVideo(im.dataset.ytimg); }; im.complete ? chk() : im.addEventListener('load', chk); });
+    titles(yt);
   }
+
+  /* remove a video that is private or deleted (YouTube sends a tiny grey picture) */
+  let dropT = 0;
+  function dropVideo(id) { if (BAD.has(id)) return; BAD.add(id); clearTimeout(dropT); dropT = setTimeout(fillMedia, 300); }
+
+  /* fetch real titles for videos that came without one */
+  let titling = false;
+  async function titles(yt) {
+    const need = yt.filter(v => !v.title && !TT[v.id]).slice(0, 20); if (!need.length || titling) return;
+    titling = true; let got = 0;
+    await Promise.all(need.map(async v => {
+      try {
+        const r = await fetch('https://noembed.com/embed?url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + v.id));
+        const j = await r.json();
+        if (j.title) { TT[v.id] = j.title; got++; } else if (j.error) BAD.add(v.id);
+      } catch (_) {}
+    }));
+    ls('cpt_ytt', JSON.stringify(TT)); titling = false;
+    if (got || BAD.size) fillMedia();
+  }
+
+  /* ---------- continuous sliding ---------- */
+  const LOOP = new Map();
+  function loopify(s) {
+    s.querySelectorAll('[data-clone]').forEach(x => x.remove());
+    const orig = [...s.children]; if (orig.length < 2) { LOOP.delete(s); return; }
+    const gap = parseFloat(getComputedStyle(s).columnGap) || 16;
+    const w = orig.reduce((a, x) => a + x.offsetWidth + gap, 0);
+    if (!w) { LOOP.delete(s); return; }
+    let n = 0;
+    while (s.scrollWidth < s.clientWidth + w + 10 && n++ < 12) for (const x of orig) { const c = x.cloneNode(true); c.dataset.clone = 1; c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1; s.appendChild(c); }
+    const st = LOOP.get(s) || { pos: s.scrollLeft };
+    st.w = w; st.pos = st.pos % w; LOOP.set(s, st);
+  }
+  addEventListener('resize', () => { for (const s of LOOP.keys()) if (s.isConnected) loopify(s); });
+  const SPEED = matchMedia('(prefers-reduced-motion: reduce)').matches ? 12 : 38;  /* pixels per second */
+  let lastT = 0;
+  function tick(t) {
+    const dt = Math.min(64, t - (lastT || t)); lastT = t;
+    for (const [s, st] of LOOP) {
+      if (!s.isConnected) { LOOP.delete(s); continue; }
+      if (document.hidden || s.matches(':hover,:focus-within') || (s.dataset.hold || 0) > Date.now()) { st.pos = s.scrollLeft; continue; }
+      if (Math.abs(s.scrollLeft - Math.round(st.pos)) > 2) st.pos = s.scrollLeft;   /* user moved it */
+      st.pos += SPEED * dt / 1000;
+      if (st.pos >= st.w) st.pos -= st.w;
+      s.scrollLeft = st.pos;
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
 
   let rvShow = 6, rvStar = 0;
   function fillReviews() {
@@ -163,24 +225,38 @@
     }
   }
 
+  /* ---------- visitor counter (every page): today, this week, month, year, total ----------
+     Counts one visit per browser session. Stored on the free Abacus counter service
+     (abacus.jasoncameron.dev), so it works without any setup. Total = counted visits + 1,000. */
+  const CNT = 'https://abacus.jasoncameron.dev', NS = 'cpt-26ae021104', START = 1000;
+  let VC = null;
+  async function counter() {
+    const d = ist(), keys = ['d-' + d, 'w-' + weekKey(d), 'm-' + d.slice(0, 7), 'y-' + d.slice(0, 4), 'total'];
+    let ss = null; try { ss = sessionStorage.getItem('cpt_cnt'); } catch (_) {}
+    const hit = !ss && !ls('cpt_nocount');
+    try {
+      VC = await Promise.all(keys.map(async k => {
+        const r = await fetch(`${CNT}/${hit ? 'hit' : 'get'}/${NS}/${k}`);
+        if (r.status === 404) return 0;
+        const j = await r.json(); return Number(j.value) || 0;
+      }));
+      if (hit) try { sessionStorage.setItem('cpt_cnt', '1'); } catch (_) {}
+    } catch (e) { VC = null; }
+    fillCount();
+  }
   function fillCount() {
-    const b = document.getElementById('s-visits'), v = document.getElementById('vc'); if (!b) return;
-    if (!API || ST.failed || !ST.hits) { b.hidden = true; return; }
+    const app = document.getElementById('app'); if (!app) return;
+    let b = document.getElementById('cpt-vc');
+    if (!b) { b = document.createElement('section'); b.id = 'cpt-vc'; b.setAttribute('aria-label', 'Website visits'); app.after(b); }
+    if (!VC) { b.hidden = true; return; }
     b.hidden = false;
-    v.innerHTML = `<span>👁 Total visits <b>${N(ST.hits)}</b></span><span>👥 Visitors <b>${N(ST.visitors)}</b></span>`;
+    const L = ['Today', 'This week', 'This month', 'This year', 'Total visits'];
+    b.innerHTML = `<div class="vc-in"><p>👁 Website visits</p><div class="vc">${L.map((l, i) => `<div><small>${l}</small><b>${N(i === 4 ? VC[i] + START : VC[i])}</b></div>`).join('')}</div></div>`;
   }
 
   function fill() { fillMedia(); fillReviews(); fillCount(); }
 
-  /* auto-slide */
-  setInterval(() => {
-    for (const id of ['sl-yt', 'sl-fb']) {
-      const s = document.getElementById(id); if (!s || s.matches(':hover,:focus-within') || s.dataset.hold > Date.now()) continue;
-      const end = s.scrollLeft + s.clientWidth >= s.scrollWidth - 4;
-      s.scrollTo({ left: end ? 0 : s.scrollLeft + (s.firstElementChild?.offsetWidth || 260) + 16, behavior: 'smooth' });
-    }
-  }, 4000);
-  document.addEventListener('touchstart', e => { const s = e.target.closest('.sl'); if (s) s.dataset.hold = Date.now() + 8000; }, { passive: true });
+  document.addEventListener('touchstart', e => { const s = e.target.closest('.sl'); if (s) s.dataset.hold = Date.now() + 6000; }, { passive: true });
 
   function openYt(id, title) {
     document.getElementById('ytf').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0" title="${E(title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
@@ -190,7 +266,7 @@
   function closeYt() { const m = document.getElementById('ytm'); if (m) { m.classList.remove('show'); document.getElementById('ytf').innerHTML = ''; } }
 
   document.addEventListener('click', e => {
-    const sb = e.target.closest('[data-sl]'); if (sb) { const s = document.getElementById(sb.dataset.sl); s.dataset.hold = Date.now() + 8000; s.scrollBy({ left: +sb.dataset.dir * s.clientWidth * .9, behavior: 'smooth' }); return; }
+    const sb = e.target.closest('[data-sl]'); if (sb) { const s = document.getElementById(sb.dataset.sl); s.dataset.hold = Date.now() + 6000; const st = LOOP.get(s); let to = s.scrollLeft + +sb.dataset.dir * s.clientWidth * .8; if (st) { if (to < 0) { s.scrollLeft += st.w; to += st.w; } } s.scrollTo({ left: to, behavior: 'smooth' }); return; }
     const y = e.target.closest('[data-yt]'); if (y) { openYt(y.dataset.yt, y.dataset.ytt); return; }
     if (e.target.closest('[data-ytclose]') || e.target.id === 'ytm') { closeYt(); return; }
     const k = e.target.closest('[data-star]'); if (k) { rvStar = +k.dataset.star; document.querySelectorAll('[data-star]').forEach(b => { const on = +b.dataset.star <= rvStar; b.classList.toggle('on', on); b.setAttribute('aria-checked', +b.dataset.star === rvStar); }); return; }
@@ -304,9 +380,11 @@
 
   /* called by the main router after each page render */
   window.bxAfter = function (key) {
+    fillCount();
     if (key === 'beyond') fill();
     if (key === 'admin') adminLoad();
   };
 
   load();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', counter); else counter();
 })();
