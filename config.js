@@ -11,3 +11,9 @@ window.CPT_MEDIA = [];
    Add more video IDs (the 11 letters after youtu.be/) to show more. Deleted/private videos hide themselves. */
 window.CPT_YT = ["xpyJAGTmaI4", "NQizVcZ97bg", "EXR3BCs3qSw", "AsHTyWsuobY", "nFZytEDCdmQ", "OcAIEfPUyjs",
   "OyfEth4Ibeo", "nGlZICPoNgw", "q_-6vvJKIIM", "JDM9G99L5nY", "QR4w-JULo9c", "P4S2XZXClQw"];
+
+/* Lecture PPTs (as PDF) offered for download on the lecture page and the PDFs page.
+   Put the file in pdf/ppt/ and add a line here:  "lecture id": "pdf/ppt/file.pdf"  */
+window.CPT_PPT = {
+  "u3-19": "pdf/ppt/u3-19.pdf"
+};

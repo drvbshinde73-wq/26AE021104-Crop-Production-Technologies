@@ -897,7 +897,7 @@ main .credit,.notes .credit,main .lab,.notes .lab,main .src,.notes .src{font-siz
 <div class="progress" id="prog"></div>
 <header class="top"><div class="in">
 <div class="brand"><img class="brand-logo" src="photos/krushisamarpan-logo.png" alt="KrushiSamarpan Foundation logo"><span><b>Crop Production Technologies</b></span></div>
-<nav class="main" id="nav"><a href="#home" data-v="home">Course</a><a href="#syllabus" data-v="syllabus">Syllabus</a><a href="#unit-1" data-v="u1" class="unav" style="--tc:#b5651d"><span class="ur">I</span>Unit I</a><a href="#unit-2" data-v="u2" class="unav" style="--tc:#2e7d32"><span class="ur">II</span>Unit II</a><a href="#unit-3" data-v="u3" class="unav" style="--tc:#e8590c"><span class="ur">III</span>Unit III</a><a href="#assignments" data-v="assignments">Assignments</a><a href="#beyond" data-v="beyond">Beyond</a></nav>
+<nav class="main" id="nav"><a href="#home" data-v="home">Course</a><a href="#syllabus" data-v="syllabus">Syllabus</a><a href="#unit-1" data-v="u1" class="unav" style="--tc:#b5651d"><span class="ur">I</span>Unit I</a><a href="#unit-2" data-v="u2" class="unav" style="--tc:#2e7d32"><span class="ur">II</span>Unit II</a><a href="#unit-3" data-v="u3" class="unav" style="--tc:#e8590c"><span class="ur">III</span>Unit III</a><a href="#assignments" data-v="assignments">Assignments</a><a href="#beyond" data-v="beyond">Beyond</a><a href="#downloads" data-v="downloads">PDFs</a></nav>
 <div class="search"><input id="q" type="search" placeholder="Search all notes" aria-label="Search Unit I notes" autocomplete="off"><div class="results" id="res"></div></div>
 </div></header>
 
@@ -1280,7 +1280,7 @@ function route(){
  let v=location.hash.slice(1)||'home';
  const sl=v.indexOf('/');if(sl>0){window.pendingSec2=decodeURIComponent(v.slice(sl+1));v=v.slice(0,sl)}else window.pendingSec2=null;
  let key=v;
- const PG={syllabus:pSyllabus,assignments:pAssign,beyond:pBeyond},UJ={'unit-1':'n-u1','unit-2':'n-u2','unit-3':'n-u3'};
+ const PG={syllabus:pSyllabus,assignments:pAssign,beyond:pBeyond,downloads:()=>window.pDownloads?pDownloads():''},UJ={'unit-1':'n-u1','unit-2':'n-u2','unit-3':'n-u3'};
  if(PG[v]){app.innerHTML=`<div class="view">${PG[v]()}</div>`}
  else if(v=='notes'){location.replace('#unit-1');return}
  else if(UJ[v]){curU=+v.slice(-1);app.innerHTML=`<div class="view">${pUnit(curU)}</div>`;key='u'+curU}
@@ -1351,8 +1351,10 @@ const row=document.getElementById('row');
 if(row){}
 function plantRow(){const r=document.getElementById('row');if(r&&!r.children.length)r.innerHTML=Array.from({length:30},(_,i)=>`<g class="sway" style="animation-delay:${(i%6)*-.5}s"><use href="#plant" x="${20+i*48}" y="272"/></g>`).join('')}
 plantRow();addEventListener('hashchange',plantRow);
+window.CPT={L,L2,L3,AS,LB,SYL,UNITS,isLk,getLesson,pSyllabus,esc,cache};
 }
 </script>
+<script src="pdf.js"></script>
 <script src="widgets.js"></script>
 <script>
 (function(){
