@@ -18,6 +18,56 @@
   const ytId = u => (String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/) || [])[1];
 
   const RK = {}, rk = id => (RK[id] ??= Math.random());
+
+  /* ---------- a different set for every day of the week ----------
+     For each week (Monday–Sunday, India time) 7 daily sets of n items are built from the pool so that
+     items are used evenly and any two days share as few items as possible (target: at most 30 %, i.e. 3 of 10).
+     The sets are the same for everyone on a given day and change every day. */
+  function seeded(seed) { let x = seed >>> 0 || 1; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); }
+  function hashStr(t) { let h = 2166136261; for (const c of t) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function istDate() { return new Date(Date.now() + 5.5 * 3600e3); }
+  window.cptDaySet = function (pool, n, key, tag) {
+    key = key || (x => String(x)); if (pool.length <= n) return pool.slice();
+    const d = istDate(), dow = (d.getUTCDay() + 6) % 7, mon = new Date(d - dow * 864e5), wk = mon.toISOString().slice(0, 10);
+    const ids = pool.map(key), rnd = seeded(hashStr((tag || '') + wk + ids.join('|')));
+    const week = () => {
+      const use = new Map(ids.map(i => [i, 0])), sets = [];
+      for (let day = 0; day < 7; day++) {
+        const pick = new Set();
+        while (pick.size < n) {
+          let best = null, bs = Infinity;
+          for (const i of ids) {
+            if (pick.has(i)) continue;
+            let worst = 0; for (const s of sets) { let o = s.has(i) ? 1 : 0; for (const j of pick) if (s.has(j)) o++; worst = Math.max(worst, o); }
+            const sc = worst * 100 + use.get(i) * 10 + rnd() * 9;
+            if (sc < bs) { bs = sc; best = i; }
+          }
+          pick.add(best); use.set(best, use.get(best) + 1);
+        }
+        sets.push(pick);
+      }
+      let mx = 0, sum = 0;
+      for (let a = 0; a < 7; a++) for (let b = a + 1; b < 7; b++) { let o = 0; for (const x of sets[a]) if (sets[b].has(x)) o++; mx = Math.max(mx, o); sum += o; }
+      return { sets, score: mx * 1000 + sum };
+    };
+    let best = week();
+    for (let t = 0; t < 60 && best.score >= 4000; t++) { const w = week(); if (w.score < best.score) best = w; }
+    const sets = best.sets.map(x => [...x]);
+    /* polish: swap items to lower the largest overlap between any two days */
+    const ov = (a, b) => { let o = 0; for (const x of sets[a]) if (sets[b].includes(x)) o++; return o; };
+    const cost = () => { let mx = 0, sq = 0; for (let a = 0; a < 7; a++) for (let b = a + 1; b < 7; b++) { const o = ov(a, b); mx = Math.max(mx, o); sq += o * o; } return mx * 1e4 + sq; };
+    let cur = cost();
+    for (let it = 0; it < 400 && cur >= 4e4; it++) {
+      let improved = false;
+      for (let d = 0; d < 7 && !improved; d++) for (let p = 0; p < n && !improved; p++) {
+        const old = sets[d][p];
+        for (const c of ids) { if (sets[d].includes(c)) continue; sets[d][p] = c; const k = cost(); if (k < cur) { cur = k; improved = true; break; } sets[d][p] = old; }
+      }
+      if (!improved) break;
+    }
+    for (let k = 0; k < 7; k++) sets[k] = new Set(sets[k]);
+    const today = sets[dow]; return pool.filter(x => today.has(key(x)));
+  };
   window.cptShuffle = arr => arr.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
   const BAD = new Set();             /* videos that turned out private/deleted */
   let TT = {}; try { TT = JSON.parse(ls('cpt_ytt') || '{}'); } catch (_) {}
@@ -64,6 +114,14 @@
 .stars-in button.on{color:#e9a91e}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .fbk-msg{margin:12px 0 0;font-weight:700}.fbk-msg.ok{color:var(--leaf)}.fbk-msg.err{color:#c62828}
+.nw-sec .sl-head h3{display:flex;align-items:center;gap:10px}
+.nw{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:16px;padding:14px 16px 16px;min-height:230px}
+.sl>.nw{flex:0 0 clamp(250px,28vw,320px)}
+.nw-cat{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);padding:3px 10px;border-radius:999px}
+.nw b{font:700 18px/1.3 "Fraunces",Georgia,serif;color:var(--ink,inherit)}
+.nw p{margin:0;color:var(--muted);flex:1}
+.nw small{color:var(--muted);font-weight:600}
+.nw:hover{border-color:var(--c)}
 #cpt-vc{padding:22px max(5vw,16px) 30px;background:var(--band);border-top:1px solid var(--line)}
 .vc-in{max-width:1240px;margin:0 auto;text-align:center}.vc-in>p{margin:0 0 12px;font-weight:700;color:var(--muted)}
 .vc{display:grid;gap:10px;grid-template-columns:repeat(5,minmax(0,1fr));max-width:900px;margin:0 auto}
@@ -115,6 +173,10 @@
    <div class="sl-btn"><button data-sl="sl-yt" data-dir="-1" aria-label="Previous videos">‹</button><button data-sl="sl-yt" data-dir="1" aria-label="Next videos">›</button></div></div>
   <div class="sl" id="sl-yt" tabindex="0" aria-label="YouTube videos"></div>
  </div></section>
+ <section class="band nw-sec" id="s-news" hidden><div class="in"><div class="sl-head"><h3><span aria-hidden="true">📰</span> Agri news &amp; amazing facts</h3>
+   <div class="sl-btn"><button data-sl="sl-news" data-dir="-1" aria-label="Previous news">‹</button><button data-sl="sl-news" data-dir="1" aria-label="Next news">›</button></div></div>
+  <div class="sl" id="sl-news" tabindex="0" aria-label="Agriculture news"></div>
+ </div></section>
  <section class="band fb-sec" id="s-feedback"><div class="in"><p class="jr-kick">Student feedback</p><h2>Ratings and comments</h2>
   <p class="muted">Rate this course website and share what helped you. Every comment is read by the teacher and appears here after approval.</p>
   <div class="fbk-top"><div class="fbk-sum" id="fbk-sum"></div><div id="fbk-list"></div></div>
@@ -142,7 +204,8 @@
 
   function fillMedia() {
     const a = document.getElementById('sl-yt'), b = document.getElementById('sl-fb') || document.createElement('div'); if (!a) return;
-    const { yt, fb } = mediaItems();
+    const m = mediaItems(), fb = m.fb;
+    const yt = cptDaySet(m.yt, 10, v => v.id, 'yt');   /* today's 10 videos */
     yt.sort((x, y) => rk(x.id) - rk(y.id));   /* random order, new on every visit */
     a.innerHTML = yt.map(v => `<button class="mc" style="--c:#e53935" data-yt="${E(v.id)}" data-ytt="${E(v.title || 'KrushiSamarpan video')}"><div class="mc-img"><img src="https://i.ytimg.com/vi/${E(v.id)}/hqdefault.jpg" alt="" data-ytimg="${E(v.id)}"><span class="mc-play"><i></i></span></div><div class="mc-t"><b>${E(v.title || 'KrushiSamarpan video')}</b><small>${v.date ? fmtD(v.date) : 'KrushiSamarpan Group'}</small></div></button>`).join('')
       + `<a class="mc mc-more" style="--c:#e53935" href="${CH}" target="_blank" rel="noopener"><span>▶️</span><b>${yt.length ? 'See all videos' : 'Watch videos on the channel'}</b><small class="muted">KrushiSamarpan Group on YouTube ↗</small></a>`;
@@ -150,7 +213,23 @@
       + `<a class="mc mc-more" style="--c:#1877f2" href="${FBG}" target="_blank" rel="noopener"><span>👥</span><b>${fb.length ? 'See all posts' : 'Join the farmers’ group'}</b><small class="muted">KrushiSamarpan group on Facebook ↗</small></a>`;
     loopify(a); loopify(b);
     a.querySelectorAll('img[data-ytimg]').forEach(im => { const chk = () => { if (im.naturalWidth && im.naturalWidth <= 120) dropVideo(im.dataset.ytimg); }; im.complete ? chk() : im.addEventListener('load', chk); });
-    titles(yt);
+    titles(m.yt);
+  }
+
+  /* ---------- Agri news row (news.json, updated daily: 3 new in, 3 oldest out) ---------- */
+  const NCAT = { 'Agriculture': ['🌾', '#7cc47f'], 'Horticulture': ['🍎', '#ef6c57'], 'Sugarcane': ['🎋', '#c9a227'], 'Weather & climate': ['🌦️', '#4fa3e0'], 'Import & export': ['🚢', '#8e7cc3'], 'Trends': ['📈', '#e08a3c'], 'Amazing facts': ['✨', '#d4559b'], 'Expensive fruits': ['💎', '#b5179e'], 'Technology': ['🤖', '#26a69a'], 'Schemes': ['🏛️', '#6d8b3a'], 'Markets & prices': ['💰', '#c0862f'] };
+  let NEWS = null;
+  async function loadNews() {
+    try { const r = await fetch('news.json?v=' + istDate().toISOString().slice(0, 10)); NEWS = (await r.json()).items || []; } catch (_) { NEWS = []; }
+    fillNews();
+  }
+  function fillNews() {
+    const a = document.getElementById('sl-news'), sec = document.getElementById('s-news'); if (!a || !NEWS) return;
+    sec.hidden = !NEWS.length; if (!NEWS.length) return;
+    const list = cptShuffle(NEWS.slice(0, 10));
+    a.innerHTML = list.map(x => { const [ic, col] = NCAT[x.cat] || ['📰', '#7cc47f'];
+      return `<a class="nw" style="--c:${col}" href="${E(x.url)}" target="_blank" rel="noopener"><span class="nw-cat"><i>${ic}</i>${E(x.cat)}</span><b>${E(x.title)}</b><p>${E(x.text)}</p><small>${E(fmtD(x.date))} · ${E(x.src)} ↗</small></a>`; }).join('');
+    loopify(a);
   }
 
   /* remove a video that is private or deleted (YouTube sends a tiny grey picture) */
@@ -381,7 +460,7 @@
   /* called by the main router after each page render */
   window.bxAfter = function (key) {
     fillCount();
-    if (key === 'beyond') { fill(); const bx = document.getElementById('sl-bx'); if (bx) { loopify(bx); setTimeout(() => bx.isConnected && loopify(bx), 1500); } }
+    if (key === 'beyond') { fill(); NEWS ? fillNews() : loadNews(); const bx = document.getElementById('sl-bx'); if (bx) { loopify(bx); setTimeout(() => bx.isConnected && loopify(bx), 1500); } }
     if (key === 'admin') adminLoad();
   };
 
