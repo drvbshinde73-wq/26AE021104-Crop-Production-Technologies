@@ -17,6 +17,8 @@
   const weekKey = d => { const t = utc(d); t.setUTCDate(t.getUTCDate() - (t.getUTCDay() + 6) % 7); return iso(t); };
   const ytId = u => (String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/) || [])[1];
 
+  const RK = {}, rk = id => (RK[id] ??= Math.random());
+  window.cptShuffle = arr => arr.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
   const BAD = new Set();             /* videos that turned out private/deleted */
   let TT = {}; try { TT = JSON.parse(ls('cpt_ytt') || '{}'); } catch (_) {}
   let ST = { loaded: false, failed: false, hits: 0, visitors: 0, comments: [], avg: 0, count: 0, media: [], yt: [] };
@@ -141,6 +143,7 @@
   function fillMedia() {
     const a = document.getElementById('sl-yt'), b = document.getElementById('sl-fb') || document.createElement('div'); if (!a) return;
     const { yt, fb } = mediaItems();
+    yt.sort((x, y) => rk(x.id) - rk(y.id));   /* random order, new on every visit */
     a.innerHTML = yt.map(v => `<button class="mc" style="--c:#e53935" data-yt="${E(v.id)}" data-ytt="${E(v.title || 'KrushiSamarpan video')}"><div class="mc-img"><img src="https://i.ytimg.com/vi/${E(v.id)}/hqdefault.jpg" alt="" data-ytimg="${E(v.id)}"><span class="mc-play"><i></i></span></div><div class="mc-t"><b>${E(v.title || 'KrushiSamarpan video')}</b><small>${v.date ? fmtD(v.date) : 'KrushiSamarpan Group'}</small></div></button>`).join('')
       + `<a class="mc mc-more" style="--c:#e53935" href="${CH}" target="_blank" rel="noopener"><span>▶️</span><b>${yt.length ? 'See all videos' : 'Watch videos on the channel'}</b><small class="muted">KrushiSamarpan Group on YouTube ↗</small></a>`;
     b.innerHTML = fb.map(p => `<a class="mc" style="--c:#1877f2" href="${E(p.url)}" target="_blank" rel="noopener">${p.image ? `<div class="mc-img"><img loading="lazy" src="${E(p.image)}" alt="" referrerpolicy="no-referrer"></div>` : `<div class="mc-fb"><img src="${LOGO}" alt=""><p>${E(p.title || 'KrushiSamarpan group post')}</p></div>`}<div class="mc-t"><b>${E(p.title || 'KrushiSamarpan group post')}</b><small>${p.added ? fmtD(p.added) + ' · ' : ''}Facebook group ↗</small></div></a>`).join('')
