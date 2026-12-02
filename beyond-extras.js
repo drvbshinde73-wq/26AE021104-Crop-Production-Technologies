@@ -378,7 +378,7 @@
   /* called by the main router after each page render */
   window.bxAfter = function (key) {
     fillCount();
-    if (key === 'beyond') fill();
+    if (key === 'beyond') { fill(); const bx = document.getElementById('sl-bx'); if (bx) { loopify(bx); setTimeout(() => bx.isConnected && loopify(bx), 1500); } }
     if (key === 'admin') adminLoad();
   };
 

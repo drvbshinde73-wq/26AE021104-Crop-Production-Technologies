@@ -566,6 +566,14 @@ figure img{transition:transform .5s ease}figure:hover img{transform:scale(1.02)}
 .hn .sn{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);font-weight:800;font-size:13px}
 .hbeyond{background:linear-gradient(135deg,#0f2a3a,#1d3a2a);color:#eaf3ee}.hbeyond h2{color:#fff}.hbeyond .muted{color:#c6d8cf}.hbeyond .jr-kick{color:#7fd3ff}
 .hbx{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:18px}
+.hbx.sl{display:flex;margin-top:6px}.hbx.sl>.hbx-c{flex:0 0 clamp(260px,30vw,340px);padding:0;overflow:hidden}
+.hbeyond .sl-btn button{background:#ffffff1a;border-color:#ffffff40;color:#fff}
+.hbx-p{position:relative;display:block;aspect-ratio:16/10;background:linear-gradient(135deg,#1d4d3a,#0f2a3a);overflow:hidden}
+.hbx-p img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}.hbx-c:hover .hbx-p img{transform:scale(1.06)}
+.hbx-p .hbx-i{position:absolute;left:12px;bottom:10px;width:48px;height:48px;border-radius:14px;background:#0f2a3acc;display:grid;place-items:center;font-size:26px}
+.hbx-b{display:flex;flex-direction:column;gap:6px;padding:16px 18px 18px;flex:1}
+.notes figure.bx-hero{padding:0;cursor:default;margin:0 0 22px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--card)}.notes figure.bx-hero img{width:100%;aspect-ratio:16/8;object-fit:cover;display:block}
+.bx-hero figcaption{padding:8px 14px;font-size:14px;color:var(--muted)}
 .hbx-c{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:#eaf3ee;background:#ffffff12;border:1px solid #ffffff26;border-radius:20px;padding:20px;transition:transform .3s,background .3s}
 .hbx-c:hover{transform:translateY(-6px);background:#ffffff1f}
 .hbx-i{font-size:34px}.hbx-c h3{color:#fff;margin:4px 0 0}.hbx-c p{margin:0;color:#c6d8cf;font-size:15px}.hbx-c .go{margin-top:auto;color:#7fd3ff;font-weight:700}
@@ -941,7 +949,26 @@ const LB=[
 ["bx-03","Beyond","Smart Nutrient Management","Soil Health Card, 4R stewardship, nano and neem-coated fertilizers, INM."],
 ["bx-04","Beyond","Climate-smart Agriculture","Three pillars, conservation agriculture and carbon farming."],
 ["bx-05","Beyond","Organic and Natural Farming","Certification, PKVY, Jeevamrut and the natural farming mission."],
-["bx-06","Beyond","Digital Agriculture and AI","e-NAM, Agristack, AI diagnosis, blockchain traceability and agri-startups."]];
+["bx-06","Beyond","Digital Agriculture and AI","e-NAM, Agristack, AI diagnosis, blockchain traceability and agri-startups."],
+["bx-07","Beyond","Genome Editing and Biotech Crops","Tissue culture, marker-assisted selection, GM crops, CRISPR and India’s genome-edited rice."],
+["bx-08","Beyond","Farm Mechanisation and Robotics","Modern machines, auto-steer tractors, robotic weeders, harvest robots and custom hiring."],
+["bx-09","Beyond","IoT Smart Irrigation and Fertigation","Drip, soil-moisture sensors, controllers, automatic fertigation and PMKSY."],
+["bx-10","Beyond","Space Technology and Remote Sensing","Satellites, NDVI, SAR, FASAL, CHAMAN, YES-TECH and GIS for crop forecasting."],
+["bx-11","Beyond","Solar Energy and Agrivoltaics","Solar pumps, PM-KUSUM, solar dryers and growing crops under solar panels."]];
+/* Beyond topics: India photo from Wikimedia Commons [file, caption] */
+const BXI={
+"bx-01":["Agricultural_drone_spraying_on_paddy_field.jpg","Agricultural drone spraying a paddy field, India"],
+"bx-02":["Polyhouse_cultivation,village_Dhaar,district_Solan,_Himachal_Pradesh.jpg","Polyhouse cultivation, Dhaar village, Solan, Himachal Pradesh"],
+"bx-03":["IRTC_Laboratory_Soil_Test.jpg","Soil-testing laboratory, IRTC Mundur, Palakkad, Kerala"],
+"bx-04":["Agriculture_in_India_tractor_farming_Punjab_preparing_field_for_a_wheat_crop_without_burning_previous_crop_stalk.jpg","Happy Seeder sowing wheat into rice stubble without burning, Sangrur, Punjab"],
+"bx-05":["A_Vermi_compost.JPG","Vermicompost, Tamil Nadu"],
+"bx-06":["An_Indian_Farmer_in_Grain_Markeet.jpg","A farmer at a grain market (APMC), India"],
+"bx-07":["Getting_more_information_about_Tissue_Culture_lab.jpg","Tissue culture laboratory, Vigyan Ashram, Pabal, Pune"],
+"bx-08":["Grain_Harvesting_Machine.JPG","Combine harvesters at work in a paddy field, Kerala"],
+"bx-09":["Drip_irrigation_in_Kerala.jpg","Drip irrigation, Kerala"],
+"bx-10":["PSLV-C49,_EOS-01(aka_RISAT-2BR2)_launch_from_First_Launch_Pad_001.jpg","PSLV-C49 launching the EOS-01 earth-observation satellite, Sriharikota (ISRO)"],
+"bx-11":["Solar_Panels_in_Farm,_India.jpg","Solar panels running water pumps on a farm, Tamil Nadu"]};
+const BXE=['🛰️','🏠','🧪','🌡️','🌿','📱','🧬','🤖','💧','🌍','☀️'];
 const UNITS={u1:{key:"unit-1",name:"Unit I – Soil Science",co:"CO1 · CO4",list:()=>L},u2:{key:"unit-2",name:"Unit II – Agronomy",co:"CO2 · CO4",list:()=>L2},u3:{key:"unit-3",name:"Unit III – Horticulture",co:"CO3 · CO4",list:()=>L3},bx:{key:"beyond",name:"Beyond the syllabus",co:"CO4",list:()=>LB}};
 const AS=[
 ["as-01","Unit I","Rocks, minerals, soil separates, Earth and atmosphere","Igneous, sedimentary and metamorphic rocks · metals and non-metals · intrusive and extrusive rocks · clay, silt and sand · minerals, layers of the Earth and atmosphere",5],
@@ -1148,7 +1175,8 @@ function pAssign(){
 }
 function pBeyond(){
  return ` <section class="band hbeyond" id="s-beyond"><div class="in"><p class="jr-kick">Beyond the syllabus</p><h2>Where crop production is heading</h2>
-  <div class="hbx">${LB.map((l,k)=>`<a class="hbx-c" href="#${l[0]}"><span class="hbx-i">${['🛰️','🏠','🧪','🌡️','🌿','📱'][k]}</span><h3>${l[2]}</h3><p>${l[3]}</p><span class="go">Read →</span></a>`).join('')}</div></div></section>
+  <div class="sl-head"><p class="muted" style="margin:0">${LB.length} advanced topics · touch or point at the row to pause</p><div class="sl-btn"><button data-sl="sl-bx" data-dir="-1" aria-label="Previous topics">‹</button><button data-sl="sl-bx" data-dir="1" aria-label="Next topics">›</button></div></div>
+  <div class="hbx sl" id="sl-bx" tabindex="0" aria-label="Beyond-the-syllabus topics">${LB.map((l,k)=>`<a class="hbx-c" href="#${l[0]}"><span class="hbx-p">${BXI[l[0]]?`<img src="${FP(BXI[l[0]][0],1280)}" alt="${esc(BXI[l[0]][1])}" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span class="hbx-i">${BXE[k]||'🌱'}</span></span><span class="hbx-b"><h3>${l[2]}</h3><p>${l[3]}</p><span class="go">Read →</span></span></a>`).join('')}</div></div></section>
  <section class="band shivba"><div class="in"><div class="shiv">
   <figure class="shiv-f"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Shivaji_Rijksmuseum.jpg?width=900" alt="Chhatrapati Shivaji Maharaj – contemporary portrait, Golconda, c. 1680 (Rijksmuseum, Amsterdam)" loading="lazy" referrerpolicy="no-referrer" onerror="const w=this.closest('.shiv');this.closest('figure').remove();w&&w.classList.add('noimg')"><figcaption>Contemporary portrait, Golconda, c. 1680 · Rijksmuseum, Amsterdam</figcaption></figure>
   <div class="shiv-t"><p class="jr-kick">Rayatecha Raja · Janata Raja · Shriman Yogi</p><h2>Chhatrapati Shivaji Maharaj – the king of the farmers</h2>
@@ -1218,6 +1246,7 @@ async function lesson(id){
  let h;try{h=await getLesson(id)}catch(e){document.getElementById('notes').innerHTML='<p class="loading">These notes could not be loaded. Please refresh the page.</p>';return}
  if(location.hash.slice(1).split('/')[0]!=id)return;
  const nt=document.getElementById('notes');
+ if(BXI[id])h=`<figure class="bx-hero"><img src="${FP(BXI[id][0],1600)}" alt="${esc(BXI[id][1])}" referrerpolicy="no-referrer" onerror="this.closest('figure').remove()"><figcaption>${esc(BXI[id][1])} · <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(BXI[id][0])}" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>`+h;
  nt.innerHTML=h+(dk>=0?`<h2 id="slides-${dk}">Lecture slides – ${esc(DECKS[dk][1])}</h2>${deckHtml(DECKS[dk],dk)}`:'')+
  `<nav class="pager">${p?`<a href="#${p[0]}"><small>← Previous</small>${num(p[0])}. ${p[2]}</a>`:''}${n?`<a class="nx" href="#${n[0]}"><small>Next →</small>${num(n[0])}. ${n[2]}</a>`:''}</nav>`;
  nt.querySelectorAll('.table-wrap table').forEach(t=>{if(t.rows[0]&&t.rows[0].cells.length<=4)t.classList.add('stack')});
