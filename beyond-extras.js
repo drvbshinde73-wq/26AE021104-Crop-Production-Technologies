@@ -109,14 +109,9 @@
   /* ---------- Beyond page ---------- */
   window.bxHtml = function () {
     return `
- <section class="band alt bxm-sec" id="s-media"><div class="in"><p class="jr-kick">Watch &amp; read</p><h2>Videos and farmer-group posts</h2>
-  <p class="muted">Tap a video to play it here, or a post to open it on Facebook. The rows keep sliding – touch or point at a row to pause it. Latest field videos from the KrushiSamarpan YouTube channel and posts from the KrushiSamarpan farmers’ Facebook group.</p>
-  <div class="sl-head"><h3><svg viewBox="0 0 28 20" width="30" height="21" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#FF0000"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>YouTube videos</h3>
+ <section class="band alt bxm-sec" id="s-media"><div class="in"><div class="sl-head"><h3><svg viewBox="0 0 28 20" width="30" height="21" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#FF0000"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>YouTube videos</h3>
    <div class="sl-btn"><button data-sl="sl-yt" data-dir="-1" aria-label="Previous videos">‹</button><button data-sl="sl-yt" data-dir="1" aria-label="Next videos">›</button></div></div>
   <div class="sl" id="sl-yt" tabindex="0" aria-label="YouTube videos"></div>
-  <div class="sl-head"><h3><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path d="M13.4 19v-6h2l.3-2.4h-2.3V9.2c0-.7.2-1.1 1.2-1.1h1.2V6c-.2 0-1-.1-1.8-.1-1.8 0-3 1.1-3 3.1v1.7h-2V13h2v6z" fill="#fff"/></svg>Facebook group posts</h3>
-   <div class="sl-btn"><button data-sl="sl-fb" data-dir="-1" aria-label="Previous posts">‹</button><button data-sl="sl-fb" data-dir="1" aria-label="Next posts">›</button></div></div>
-  <div class="sl" id="sl-fb" tabindex="0" aria-label="Facebook group posts"></div>
  </div></section>
  <section class="band fb-sec" id="s-feedback"><div class="in"><p class="jr-kick">Student feedback</p><h2>Ratings and comments</h2>
   <p class="muted">Rate this course website and share what helped you. Every comment is read by the teacher and appears here after approval.</p>
@@ -144,7 +139,7 @@
   }
 
   function fillMedia() {
-    const a = document.getElementById('sl-yt'), b = document.getElementById('sl-fb'); if (!a || !b) return;
+    const a = document.getElementById('sl-yt'), b = document.getElementById('sl-fb') || document.createElement('div'); if (!a) return;
     const { yt, fb } = mediaItems();
     a.innerHTML = yt.map(v => `<button class="mc" style="--c:#e53935" data-yt="${E(v.id)}" data-ytt="${E(v.title || 'KrushiSamarpan video')}"><div class="mc-img"><img src="https://i.ytimg.com/vi/${E(v.id)}/hqdefault.jpg" alt="" data-ytimg="${E(v.id)}"><span class="mc-play"><i></i></span></div><div class="mc-t"><b>${E(v.title || 'KrushiSamarpan video')}</b><small>${v.date ? fmtD(v.date) : 'KrushiSamarpan Group'}</small></div></button>`).join('')
       + `<a class="mc mc-more" style="--c:#e53935" href="${CH}" target="_blank" rel="noopener"><span>▶️</span><b>${yt.length ? 'See all videos' : 'Watch videos on the channel'}</b><small class="muted">KrushiSamarpan Group on YouTube ↗</small></a>`;
@@ -227,8 +222,10 @@
 
   /* ---------- visitor counter (every page): today, this week, month, year, total ----------
      Counts one visit per browser session. Stored on the free Abacus counter service
-     (abacus.jasoncameron.dev), so it works without any setup. Total = counted visits + 1,000. */
-  const CNT = 'https://abacus.jasoncameron.dev', NS = 'cpt-26ae021104', START = 1000;
+     (abacus.jasoncameron.dev), so it works without any setup. Starting figures are in OFF. */
+  const CNT = 'https://abacus.jasoncameron.dev', NS = 'cpt-26ae021104';
+  /* starting figures set by the teacher on 2 Dec 2026 (today 30, week/month/year/total 1,080) */
+  const OFF = { 'd-2026-12-02': 29, 'w-2026-11-30': 1079, 'm-2026-12': 1079, 'y-2026': 1079, total: 1079 };
   let VC = null;
   async function counter() {
     const d = ist(), keys = ['d-' + d, 'w-' + weekKey(d), 'm-' + d.slice(0, 7), 'y-' + d.slice(0, 4), 'total'];
@@ -237,8 +234,8 @@
     try {
       VC = await Promise.all(keys.map(async k => {
         const r = await fetch(`${CNT}/${hit ? 'hit' : 'get'}/${NS}/${k}`);
-        if (r.status === 404) return 0;
-        const j = await r.json(); return Number(j.value) || 0;
+        if (r.status === 404) return OFF[k] || 0;
+        const j = await r.json(); return (Number(j.value) || 0) + (OFF[k] || 0);
       }));
       if (hit) try { sessionStorage.setItem('cpt_cnt', '1'); } catch (_) {}
     } catch (e) { VC = null; }
@@ -251,7 +248,7 @@
     if (!VC) { b.hidden = true; return; }
     b.hidden = false;
     const L = ['Today', 'This week', 'This month', 'This year', 'Total visits'];
-    b.innerHTML = `<div class="vc-in"><p>👁 Website visits</p><div class="vc">${L.map((l, i) => `<div><small>${l}</small><b>${N(i === 4 ? VC[i] + START : VC[i])}</b></div>`).join('')}</div></div>`;
+    b.innerHTML = `<div class="vc-in"><p>👁 Website visits</p><div class="vc">${L.map((l, i) => `<div><small>${l}</small><b>${N(VC[i])}</b></div>`).join('')}</div></div>`;
   }
 
   function fill() { fillMedia(); fillReviews(); fillCount(); }
