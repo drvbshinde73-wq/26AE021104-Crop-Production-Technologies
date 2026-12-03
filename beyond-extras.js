@@ -167,25 +167,39 @@
   }
 
   /* ---------- feedback without the Google backend ----------
-     Star ratings are counted on the free Abacus counter (keys rate-1 … rate-5, one rating per browser) and show at once.
-     Comments are e-mailed to the teacher through FormSubmit; approved comments are listed in comments.json. */
-  const FB_MAIL = 'drvbshinde73@gmail.com';
+     Star ratings: free Abacus counter (keys rate-1 … rate-5, one rating per browser).
+     Comments: shown at once. Each comment gets a number from the Abacus counter "cmt-n" and is stored
+     (as base64 JSON) on the free keyvalue.immanuel.co store under key c<number>. comments.json can add more. */
+  const KV = 'https://keyvalue.immanuel.co/api/KeyVal', KVK = '8qckutt8';
+  const b64e = o => { const b = new TextEncoder().encode(JSON.stringify(o)); let s = ''; b.forEach(x => s += String.fromCharCode(x)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const b64d = t => { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); return JSON.parse(new TextDecoder().decode(Uint8Array.from(s, c => c.charCodeAt(0)))); };
+  const abGet = async k => { const r = await fetch(`${CNT}/get/${NS}/${k}`); if (r.status === 404) return 0; const j = await r.json(); return Number(j.value) || 0; };
+  const mine = () => { try { return JSON.parse(ls('cpt_mycm') || '[]'); } catch (e) { return []; } };
   async function loadLite() {
+    try { ST.rc = await Promise.all([1, 2, 3, 4, 5].map(k => abGet('rate-' + k))); } catch (e) { ST.rc = ST.rc || null; }
+    let list = [];
     try {
-      const rc = await Promise.all([1, 2, 3, 4, 5].map(async k => { const r = await fetch(`${CNT}/get/${NS}/rate-${k}`); if (r.status === 404) return 0; const j = await r.json(); return Number(j.value) || 0; }));
-      ST.rc = rc;
-    } catch (e) { ST.rc = null; }
-    try { const r = await fetch('comments.json?v=' + Date.now()); const j = await r.json(); ST.comments = (j.approved || []).slice().sort((a, b) => String(b.time).localeCompare(String(a.time))); } catch (e) { ST.comments = ST.comments || []; }
+      const N = await abGet('cmt-n'), ids = []; for (let i = N; i >= 1 && i > N - 40; i--) ids.push(i);
+      const got = await Promise.all(ids.map(async i => { try { const r = await fetch(`${KV}/GetValue/${KVK}/c${i}`); const v = await r.json(); return v ? Object.assign(b64d(v), { id: 'c' + i }) : null; } catch (e) { return null; } }));
+      list = got.filter(Boolean).map(x => ({ name: x.n, rating: +x.r, text: x.t, time: x.d, id: x.id }));
+    } catch (e) {}
+    try { const r = await fetch('comments.json?v=' + Date.now()); const j = await r.json(); list = list.concat(j.approved || []); } catch (e) {}
+    for (const m of mine()) if (!list.some(x => x.name == m.name && x.text == m.text)) list.push(m);
+    const hidden = new Set(window.CPT_HIDE_COMMENTS || []);
+    ST.comments = list.filter(x => x && x.text && !hidden.has(x.id)).sort((a, b) => String(b.time).localeCompare(String(a.time)));
     ST.loaded = true;
   }
   async function sendLite(name, text, rating) {
-    if (!ls('cpt_rated')) {
-      try { await fetch(`${CNT}/hit/${NS}/rate-${rating}`); ls('cpt_rated', String(rating)); } catch (e) {}
-    }
-    const r = await fetch('https://formsubmit.co/ajax/' + FB_MAIL, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ _subject: `Course website feedback: ${rating}★ from ${name}`, _template: 'table', _captcha: 'false', Name: name, Rating: `${rating} / 5`, Comment: text, Page: location.href }) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok || String(j.success) === 'false') throw new Error('Could not send. Please try again.');
+    const d = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+    const me = { name, rating, text, time: d };
+    const arr = mine(); arr.push(me); ls('cpt_mycm', JSON.stringify(arr.slice(-5)));
+    if (!ls('cpt_rated')) { try { await fetch(`${CNT}/hit/${NS}/rate-${rating}`); ls('cpt_rated', String(rating)); } catch (e) {} }
+    try {
+      const r = await fetch(`${CNT}/hit/${NS}/cmt-n`); const n = Number((await r.json()).value);
+      let t = text, v = b64e({ n: name, r: rating, t, d });
+      while (v.length > 1000 && t.length > 20) { t = t.slice(0, Math.floor(t.length * .85)); v = b64e({ n: name, r: rating, t, d }); }
+      if (n) await fetch(`${KV}/UpdateValue/${KVK}/c${n}/${v}`, { method: 'POST' });
+    } catch (e) {}
     await loadLite(); fillReviews();
   }
 
@@ -319,7 +333,7 @@
       f.innerHTML = true ? `<h3>Write your feedback</h3>
    <label for="fbk-name">Your name</label><input type="text" id="fbk-name" maxlength="60" required placeholder="e.g. Rohan Patil, B.Tech Agril. Engg.">
    <label id="fbk-sl">Your rating</label><div class="stars-in" role="radiogroup" aria-labelledby="fbk-sl">${[1, 2, 3, 4, 5].map(k => `<button type="button" role="radio" aria-checked="false" data-star="${k}" aria-label="${k} star${k > 1 ? 's' : ''}">★</button>`).join('')}</div>
-   <label for="fbk-text">Your comment</label><textarea id="fbk-text" maxlength="1000" required placeholder="What did you find useful? What should be improved?"></textarea>
+   <label for="fbk-text">Your comment</label><textarea id="fbk-text" maxlength="500" required placeholder="What did you find useful? What should be improved?"></textarea>
    <div class="hp" aria-hidden="true"><input type="text" id="fbk-hp" tabindex="-1"></div>
    <p style="margin:14px 0 0"><button class="btn" type="submit" id="fbk-go">Submit</button></p><p class="fbk-msg" id="fbk-msg" role="status"></p>`
         : `<h3>Write your feedback</h3><p class="muted" style="margin:0">Feedback will open here soon.</p>`;
@@ -395,7 +409,7 @@
         else await sendLite(name, text, rvStar);
         ls('cpt_lastc', String(Date.now()));
         e.target.reset(); rvStar = 0; document.querySelectorAll('[data-star]').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-checked', 'false'); });
-        say('Thank you! Your rating has been added and your comment has been sent to the teacher.', true);
+        say('Thank you! Your rating and comment are now on the page.', true);
       } catch (err) { say(err.message && err.message.length < 80 ? err.message : 'Could not send. Please check your internet and try again.'); }
       go.disabled = false;
       return;
