@@ -15,6 +15,16 @@ window.CPT_YT = ["xpyJAGTmaI4", "NQizVcZ97bg", "EXR3BCs3qSw", "AsHTyWsuobY", "nF
 /* Lecture PPTs (as PDF) offered for download on the lecture page and the PDFs page.
    Put the file in pdf/ppt/ and add a line here:  "lecture id": "pdf/ppt/file.pdf"  */
 window.CPT_PPT = {
+  "u1-01": "pdf/ppt/u1-01.pdf",
+  "u1-02": "pdf/ppt/u1-02.pdf",
+  "u1-03": "pdf/ppt/u1-03.pdf",
+  "u1-04": "pdf/ppt/u1-04.pdf",
+  "u1-05": "pdf/ppt/u1-05.pdf",
+  "u1-06": "pdf/ppt/u1-06.pdf",
+  "u1-07": "pdf/ppt/u1-07.pdf",
+  "u1-08": "pdf/ppt/u1-08.pdf",
+  "u1-09": "pdf/ppt/u1-09.pdf",
+  "u1-10": "pdf/ppt/u1-10.pdf",
   "u3-19": "pdf/ppt/u3-19.pdf"
 };
 
