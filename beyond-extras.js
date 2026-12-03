@@ -458,9 +458,14 @@
   }
 
   /* called by the main router after each page render */
+  /* QR code / link "#feedback" opens the Beyond page at the feedback form */
+  if (location.hash == '#feedback') { try { sessionStorage.setItem('cpt_fb', '1'); } catch (_) {} history.replaceState(null, '', '#beyond'); }
+  addEventListener('hashchange', () => { if (location.hash == '#feedback') { try { sessionStorage.setItem('cpt_fb', '1'); } catch (_) {} location.replace('#beyond'); } });
   window.bxAfter = function (key) {
     fillCount();
-    if (key === 'beyond') { fill(); NEWS ? fillNews() : loadNews(); const bx = document.getElementById('sl-bx'); if (bx) { loopify(bx); setTimeout(() => bx.isConnected && loopify(bx), 1500); } }
+    if (key === 'beyond') { let fb = null; try { fb = sessionStorage.getItem('cpt_fb'); sessionStorage.removeItem('cpt_fb'); } catch (_) {}
+      if (fb) setTimeout(() => document.getElementById('s-feedback')?.scrollIntoView({ behavior: 'smooth' }), 400);
+      fill(); NEWS ? fillNews() : loadNews(); const bx = document.getElementById('sl-bx'); if (bx) { loopify(bx); setTimeout(() => bx.isConnected && loopify(bx), 1500); } }
     if (key === 'admin') adminLoad();
   };
 
