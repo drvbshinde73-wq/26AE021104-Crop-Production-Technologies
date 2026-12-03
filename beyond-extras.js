@@ -185,8 +185,11 @@
     } catch (e) {}
     try { const r = await fetch('comments.json?v=' + Date.now()); const j = await r.json(); list = list.concat(j.approved || []); } catch (e) {}
     for (const m of mine()) if (!list.some(x => x.name == m.name && x.text == m.text)) list.push(m);
-    const hidden = new Set(window.CPT_HIDE_COMMENTS || []);
-    ST.comments = list.filter(x => x && x.text && !hidden.has(x.id)).sort((a, b) => String(b.time).localeCompare(String(a.time)));
+    const HC = window.CPT_HIDE_COMMENTS || [], norm = v => String(v || '').trim().toLowerCase();
+    const hidden = new Set(HC.filter(h => typeof h == 'string'));
+    const hideObj = HC.filter(h => h && typeof h == 'object');
+    const isHidden = x => hidden.has(x.id) || hideObj.some(h => norm(h.name) == norm(x.name) && (!h.text || norm(h.text) == norm(x.text)));
+    ST.comments = list.filter(x => x && x.text && !isHidden(x)).sort((a, b) => String(b.time).localeCompare(String(a.time)));
     ST.loaded = true;
   }
   async function sendLite(name, text, rating) {
