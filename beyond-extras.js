@@ -406,7 +406,7 @@
       try {
         if (document.getElementById('fbk-hp').value) throw new Error('Could not send.');
         if (API) { const r = await post({ a: 'comment', name, text, rating: rvStar, hp: '' }); if (r.error) throw new Error(r.error); }
-        else await sendLite(name, text, rvStar);
+        else { try { await sendLite(name, text, rvStar); } catch (e2) { await loadLite().catch(() => {}); fillReviews(); } }
         ls('cpt_lastc', String(Date.now()));
         e.target.reset(); rvStar = 0; document.querySelectorAll('[data-star]').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-checked', 'false'); });
         say('Thank you! Your rating and comment are now on the page.', true);
