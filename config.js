@@ -30,7 +30,6 @@ window.CPT_PPT = {
   "u2-14": "pdf/ppt/u2-14.pdf",
   "u2-15": "pdf/ppt/u2-15.pdf",
   "u2-16": "pdf/ppt/u2-16.pdf",
-  "u2-17": "pdf/ppt/u2-17.pdf",
   "u3-19": "pdf/ppt/u3-19.pdf"
 };
 
