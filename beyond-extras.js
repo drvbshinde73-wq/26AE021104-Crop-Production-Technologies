@@ -178,7 +178,7 @@
   <div class="sl" id="sl-news" tabindex="0" aria-label="Agriculture news"></div>
  </div></section>
  <section class="band fb-sec" id="s-feedback"><div class="in"><p class="jr-kick">Student feedback</p><h2>Ratings and comments</h2>
-  <p class="muted">Rate this course website and share what helped you. Every comment is read by the teacher and appears here after approval.</p>
+  <p class="muted">Rate this course website and share what helped you.</p>
   <div class="fbk-top"><div class="fbk-sum" id="fbk-sum"></div><div id="fbk-list"></div></div>
   <form class="fbk-form" id="fbk-form" autocomplete="off"></form>
  </div></section>
