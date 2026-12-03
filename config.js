@@ -17,3 +17,6 @@ window.CPT_YT = ["xpyJAGTmaI4", "NQizVcZ97bg", "EXR3BCs3qSw", "AsHTyWsuobY", "nF
 window.CPT_PPT = {
   "u3-19": "pdf/ppt/u3-19.pdf"
 };
+
+/* Unit-wise PDFs (unit notes + unit long-answer questions). Set a unit to true after it is fully taught. */
+window.CPT_UNIT_PDF = { 1: true, 2: true, 3: false };

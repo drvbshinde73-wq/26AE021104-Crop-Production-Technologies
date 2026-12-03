@@ -193,7 +193,7 @@
         html: cover({ big: u[1], sub: LL.map(l => l[2]).join(' · '), wt: `Weightage: ${u[2]} %  |  Lectures ${LL[0][1]}–${LL.at(-1)[1]}`, rows: u[4], co: coOf(C().UNITS['u' + k].co) }) + await many(LL) };
     },
     async course() {
-      const parts = []; for (let k = 1; k <= 3; k++) parts.push(await many(units()[k - 1]).then(h => h.replace('pdf-sec first', 'pdf-sec')));
+      const parts = []; for (let k = 1; k <= 3; k++) if ((window.CPT_UNIT_PDF || {})[k]) parts.push(await many(units()[k - 1]).then(h => h.replace('pdf-sec first', 'pdf-sec')));
       return { file: 'Complete course notes – 26AE021104 Crop Production Technologies', head: 'Complete course notes', link: SITE,
         html: cover({ big: 'Crop Production Technologies', sub: C().SYL.map(u => `Unit ${u[0]}: ${u[1]}`).join(' · '), wt: 'Complete course notes  |  Units I–III', co: C().CO }) + parts.join('').replace('pdf-sec', 'pdf-sec first') };
     },
@@ -244,6 +244,7 @@
     w.innerHTML = '<div>📄 Preparing your PDF…<br><small style="font-weight:400">Photos and charts are being added. In the next window choose “Save as PDF”.</small></div>'; w.classList.add('on');
     const oldTitle = document.title;
     try {
+      if ((kind == 'unit' || kind == 'ese') && !(window.CPT_UNIT_PDF || {})[+arg]) throw new Error('unit not released');
       const { file, html, head, link } = await MAKE[kind](arg);
       let root = document.getElementById('cpt-print');
       if (!root) { root = document.createElement('div'); root.id = 'cpt-print'; document.body.appendChild(root); }
@@ -293,7 +294,7 @@
     if (key == 'syllabus') bar(btn('syllabus', 'Syllabus (PDF)') + btn('course', 'Complete course notes (PDF)'));
     else if (key == 'assignments' && id == 'assignments') bar(btn('allAssign', 'All assignments in one PDF'));
     else if (/^u[123]$/.test(key) && /^unit-/.test(id)) {
-      const k = +key[1]; const f = () => { const p = document.querySelector('#upanel'); if (!p || p.querySelector('.pdf-bar')) return; p.insertAdjacentHTML('afterbegin', `<div class="pdf-bar" style="margin:0 0 14px">${btn('unit:' + k, `Unit ${ROMAN[k - 1]} notes (PDF)`, 'dl-a')}${btn('ese:' + k, `Unit ${ROMAN[k - 1]} long-answer questions (PDF)`, 'dl-a')}</div>`); };
+      const k = +key[1]; const f = () => { const p = document.querySelector('#upanel'); if (!p || p.querySelector('.pdf-bar')) return; p.insertAdjacentHTML('afterbegin', `<div class="pdf-bar" style="margin:0 0 14px">${(window.CPT_UNIT_PDF || {})[k] ? btn('unit:' + k, `Unit ${ROMAN[k - 1]} notes (PDF)`, 'dl-a') + btn('ese:' + k, `Unit ${ROMAN[k - 1]} long-answer questions (PDF)`, 'dl-a') : `<button class="dl-a" disabled>🔒 Unit ${ROMAN[k - 1]} PDFs – available after the unit is taught</button>`}</div>`); };
       f(); window.__pdfUF = f; if (!window.__pdfMO) { window.__pdfMO = new MutationObserver(() => window.__pdfUF && window.__pdfUF()); window.__pdfMO.observe(document.getElementById('app'), { childList: true, subtree: true }); }
     }
     else if (find(id) && !C().isLk(id)) {
