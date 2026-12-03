@@ -202,7 +202,7 @@
       const u = unitOf(id), sr = u ? SYLrow(l[1]) : null;
       const head = u ? unitHead(u) : id.startsWith('as') ? 'Assignments' : 'Beyond the syllabus';
       const big = u ? C().SYL[u - 1][1] : id.startsWith('as') ? `Assignment ${+id.slice(3)}` : 'Beyond the syllabus';
-      return { file: `${lecLabel(l)} – ${l[2]}`, head, link: SITE + '#' + id,
+      return { file: `${id} ${l[2]}`, head, link: SITE + '#' + id,
         html: cover({ big, sub: `${lecLabel(l)} · ${l[2]}`, wt: sr ? `Weightage: ${sr[1][2]} %  |  Lecture ${l[1]}` : (l[3] || ''), rows: sr ? [sr[1]] : [], co: u ? coOf(C().UNITS['u' + u].co) : [] }) + await lessonBlock(l, lecLabel(l), true) };
     },
     async allAssign() {
@@ -262,7 +262,7 @@
         Promise.all(imgs.map(im => im.complete ? 0 : new Promise(r => { im.addEventListener('load', r, { once: true }); im.addEventListener('error', () => { im.closest('figure')?.remove(); r(); }, { once: true }); }))),
         new Promise(r => setTimeout(r, 15000))
       ]);
-      document.title = file.replace(/[\\/:*?"<>|]/g, '-');
+      document.title = file.split(/[^A-Za-z0-9]+/).filter(x => x && !/^(and|of|the|its|a|an|in|for|to|on|with)$/i.test(x)).join('_');
       document.documentElement.classList.add('printing');
       w.classList.remove('on');
       await new Promise(r => setTimeout(r, 250));
@@ -283,8 +283,8 @@
   });
 
   /* ---------- buttons on pages ---------- */
-  const btn = (spec, label, cls = 'pdf-btn') => `<button class="${cls}" data-pdf="${spec}"><i>📄</i>${label}</button>`;
-  const pptA = (id, cls = 'pdf-btn') => PPT(id) ? `<a class="${cls}${cls == 'dl-a' ? ' ppt' : ''}" href="${PPT(id)}" download target="_blank" rel="noopener"><i>📊</i>Lecture PPT (PDF)</a>` : '';
+  const btn = (spec, label, cls = 'pdf-btn') => `<button class="${cls}" data-pdf="${spec}">${label}</button>`;
+  const pptA = (id, cls = 'pdf-btn') => PPT(id) ? `<a class="${cls}${cls == 'dl-a' ? ' ppt' : ''}" href="${PPT(id)}" download="${PPT(id).split('/').pop()}" target="_blank" rel="noopener">Lecture PPT (PDF)</a>` : '';
   function bar(html) {
     const h = document.querySelector('#app .phead .in'); if (!h || h.querySelector('.pdf-bar')) return;
     h.insertAdjacentHTML('beforeend', `<div class="pdf-bar">${html}</div>`);
@@ -298,8 +298,8 @@
       f(); window.__pdfUF = f; if (!window.__pdfMO) { window.__pdfMO = new MutationObserver(() => window.__pdfUF && window.__pdfUF()); window.__pdfMO.observe(document.getElementById('app'), { childList: true, subtree: true }); }
     }
     else if (find(id) && !C().isLk(id)) {
-      if (id.startsWith('u')) bar(btn('lesson:' + id, 'Notes (PDF)') + (PPT(id) ? `<a class="pdf-btn" href="${PPT(id)}" download target="_blank" rel="noopener"><i>📊</i>PPT (PDF)</a>` : `<button class="pdf-btn" disabled style="opacity:.5;cursor:not-allowed"><i>📊</i>PPT (PDF) – coming soon</button>`));
-      else bar(btn('lesson:' + id, id.startsWith('as') ? 'Assignment (PDF)' : 'Article (PDF)'));
+      if (id.startsWith('u')) bar(btn('lesson:' + id, 'Notes (PDF)') + (PPT(id) ? `<a class="pdf-btn" href="${PPT(id)}" download="${PPT(id).split('/').pop()}" target="_blank" rel="noopener">PPT (PDF)</a>` : `<button class="pdf-btn" disabled style="opacity:.5;cursor:not-allowed">PPT (PDF) – coming soon</button>`));
+      else bar(btn('lesson:' + id, 'PDF'));
     }
   }
   function beyondList() {

@@ -15,22 +15,22 @@ window.CPT_YT = ["xpyJAGTmaI4", "NQizVcZ97bg", "EXR3BCs3qSw", "AsHTyWsuobY", "nF
 /* Lecture PPTs (as PDF) offered for download on the lecture page and the PDFs page.
    Put the file in pdf/ppt/ and add a line here:  "lecture id": "pdf/ppt/file.pdf"  */
 window.CPT_PPT = {
-  "u1-01": "pdf/ppt/u1-01.pdf",
-  "u1-02": "pdf/ppt/u1-02.pdf",
-  "u1-03": "pdf/ppt/u1-03.pdf",
-  "u1-04": "pdf/ppt/u1-04.pdf",
-  "u1-05": "pdf/ppt/u1-05.pdf",
-  "u1-06": "pdf/ppt/u1-06.pdf",
-  "u1-07": "pdf/ppt/u1-07.pdf",
-  "u1-08": "pdf/ppt/u1-08.pdf",
-  "u1-09": "pdf/ppt/u1-09.pdf",
-  "u1-10": "pdf/ppt/u1-10.pdf",
-  "u2-11": "pdf/ppt/u2-11.pdf",
-  "u2-12": "pdf/ppt/u2-12.pdf",
-  "u2-14": "pdf/ppt/u2-14.pdf",
-  "u2-15": "pdf/ppt/u2-15.pdf",
-  "u2-16": "pdf/ppt/u2-16.pdf",
-  "u3-19": "pdf/ppt/u3-19.pdf"
+  "u1-01": "pdf/ppt/u1_01_Soil_Composition_Rocks_Minerals.pdf",
+  "u1-02": "pdf/ppt/u1_02_Weathering_Soil_forming_Processes.pdf",
+  "u1-03": "pdf/ppt/u1_03_Soil_Profile_Horizons.pdf",
+  "u1-04": "pdf/ppt/u1_04_Soil_Classification_Soil_Taxonomy_Soils_Maharashtra.pdf",
+  "u1-05": "pdf/ppt/u1_05_Physical_Properties_Soil.pdf",
+  "u1-06": "pdf/ppt/u1_06_Chemical_Properties_Soil.pdf",
+  "u1-07": "pdf/ppt/u1_07_Soil_Colloids_Nature_Properties.pdf",
+  "u1-08": "pdf/ppt/u1_08_Soil_Colloids_Types_Origin_Charge.pdf",
+  "u1-09": "pdf/ppt/u1_09_Soil_Reaction_Essential_Nutrients_Soil_Organic_Matter.pdf",
+  "u1-10": "pdf/ppt/u1_10_Problematic_Soils.pdf",
+  "u2-11": "pdf/ppt/u2_11_Agronomy_History_Definition_Scope_Importance.pdf",
+  "u2-12": "pdf/ppt/u2_12_Classification_Field_Crops.pdf",
+  "u2-14": "pdf/ppt/u2_14_Sowing_Methods_Seed_Rate_Seed_Treatment.pdf",
+  "u2-15": "pdf/ppt/u2_15_Weather_Crop_Growth.pdf",
+  "u2-16": "pdf/ppt/u2_16_Cropping_Systems_Crop_Rotation.pdf",
+  "u3-19": "pdf/ppt/u3_19_Horticulture_Definition_Importance_Scope.pdf"
 };
 
 /* Unit-wise PDFs (unit notes + unit long-answer questions). Set a unit to true after it is fully taught. */
