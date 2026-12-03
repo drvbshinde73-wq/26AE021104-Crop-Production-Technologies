@@ -210,9 +210,10 @@
       return { file: 'All assignments – 26AE021104 Crop Production Technologies', head: 'Assignments', link: SITE + '#assignments',
         html: cover({ big: 'Assignments', sub: AS.map(a => `Assignment ${+a[0].slice(3)}: ${a[2]}`).join(' · '), wt: `${AS.length} assignments · questions with detailed answers` }) + await many(AS) };
     },
-    async ese() {
+    async ese(only) {
       const parts = [];
       for (const [k, LL] of units().entries()) {
+        if (only && +only !== k + 1) continue;
         const rows = [];
         for (const l of LL) {
           if (!open(l[0])) continue;
@@ -223,8 +224,9 @@
         }
         if (rows.length) parts.push(`<section class="pdf-sec${parts.length ? '' : ' first'}"><h1 class="chap">${E(unitHead(k + 1))}</h1><div class="notes">${rows.join('')}</div></section>`);
       }
-      return { file: 'Long-answer questions (ESE) – 26AE021104 Crop Production Technologies', head: 'Long-answer questions for ESE', link: SITE + '#downloads',
-        html: cover({ big: 'Long-answer questions', sub: 'All released lectures · marks · Bloom’s level · course outcome · answer points', wt: 'Question bank for the End-Semester Examination (ESE)', co: C().CO }) + parts.join('') };
+      const k = +only, nm = k ? unitHead(k) : 'All units';
+      return { file: `${k ? unitHead(k) + ' – ' : ''}Long-answer questions (ESE)`, head: k ? `${unitHead(k)} · Long-answer questions` : 'Long-answer questions', link: SITE + (k ? '#unit-' + k : '#syllabus'),
+        html: cover({ big: 'Long-answer questions', sub: `${nm} · released lectures · marks · Bloom’s level · course outcome · answer points`, wt: 'Question bank for the End-Semester Examination (ESE)', co: k ? coOf(C().UNITS['u' + k].co) : C().CO }) + (parts.join('') || '<p>No released lectures yet.</p>') };
     },
     async allBeyond() {
       const LB = C().LB;
@@ -245,9 +247,9 @@
       const { file, html, head, link } = await MAKE[kind](arg);
       let root = document.getElementById('cpt-print');
       if (!root) { root = document.createElement('div'); root.id = 'cpt-print'; document.body.appendChild(root); }
-      const L = `<a href="${E(link)}">🌐 ${E(SITE_TXT)}</a>`;
-      root.innerHTML = `<div class="wm" aria-hidden="true">Dr. Vinayak Shinde</div><table class="pp"><thead><tr><td><div class="ph">${L}<span>26AE021104 · Crop Production Technologies · ${E(head)}</span></div></td></tr></thead>
-<tfoot><tr><td><div class="pf"><span>Dr. Vinayak Shinde · D Y Patil Agriculture &amp; Technical University, Kolhapur</span>${L}</div></td></tr></tfoot>
+      const L = `<a href="${E(link)}">${E(SITE_TXT)}</a>`;
+      root.innerHTML = `<div class="wm" aria-hidden="true">Dr. Vinayak Shinde</div><table class="pp"><thead><tr><td><div class="ph">${L}<span>26AE021104 · ${E(head)}</span></div></td></tr></thead>
+<tfoot><tr><td><div class="pf"><span>Course teacher: Dr. Vinayak Shinde</span>${L}</div></td></tr></tfoot>
 <tbody><tr><td><div class="doc">${html}</div></td></tr></tbody></table>`;
       root.querySelectorAll('animate,animateTransform').forEach(a => a.remove());
       root.querySelectorAll('details').forEach(d => d.open = true);
@@ -288,15 +290,15 @@
   }
   function addBars(key) {
     const id = decodeURIComponent(location.hash.slice(1).split('/')[0] || 'home');
-    if (key == 'syllabus') bar(btn('syllabus', 'Download syllabus (PDF)') + `<a class="pdf-btn" href="#downloads"><i>📚</i>All PDFs</a>`);
-    else if (key == 'assignments' && id == 'assignments') bar(btn('allAssign', 'All assignments in one PDF') + btn('ese', 'All long-answer questions (PDF)'));
+    if (key == 'syllabus') bar(btn('syllabus', 'Syllabus (PDF)') + btn('course', 'Complete course notes (PDF)'));
+    else if (key == 'assignments' && id == 'assignments') bar(btn('allAssign', 'All assignments in one PDF'));
     else if (/^u[123]$/.test(key) && /^unit-/.test(id)) {
-      const k = +key[1]; const f = () => { const p = document.querySelector('#upanel'); if (!p || p.querySelector('.pdf-bar')) return; p.insertAdjacentHTML('afterbegin', `<div class="pdf-bar" style="margin:0 0 14px">${btn('unit:' + k, `Unit ${ROMAN[k - 1]} notes (PDF)`, 'dl-a')}${btn('ese', 'Long-answer questions (PDF)', 'dl-a')}<a class="dl-a" href="#downloads">📚 All PDFs</a></div>`); };
+      const k = +key[1]; const f = () => { const p = document.querySelector('#upanel'); if (!p || p.querySelector('.pdf-bar')) return; p.insertAdjacentHTML('afterbegin', `<div class="pdf-bar" style="margin:0 0 14px">${btn('unit:' + k, `Unit ${ROMAN[k - 1]} notes (PDF)`, 'dl-a')}${btn('ese:' + k, `Unit ${ROMAN[k - 1]} long-answer questions (PDF)`, 'dl-a')}</div>`); };
       f(); window.__pdfUF = f; if (!window.__pdfMO) { window.__pdfMO = new MutationObserver(() => window.__pdfUF && window.__pdfUF()); window.__pdfMO.observe(document.getElementById('app'), { childList: true, subtree: true }); }
     }
     else if (find(id) && !C().isLk(id)) {
-      const t = id.startsWith('as') ? 'Download this assignment (PDF)' : id.startsWith('bx') ? 'Download this article (PDF)' : 'Download these notes (PDF)';
-      bar(btn('lesson:' + id, t) + pptA(id));
+      if (id.startsWith('u')) bar(btn('lesson:' + id, 'Notes (PDF)') + (PPT(id) ? `<a class="pdf-btn" href="${PPT(id)}" download target="_blank" rel="noopener"><i>📊</i>PPT (PDF)</a>` : `<button class="pdf-btn" disabled style="opacity:.5;cursor:not-allowed"><i>📊</i>PPT (PDF) – coming soon</button>`));
+      else bar(btn('lesson:' + id, id.startsWith('as') ? 'Assignment (PDF)' : 'Article (PDF)'));
     }
     if (key == 'beyond') beyondList();
   }
@@ -308,21 +310,5 @@
   const prev = window.bxAfter;
   window.bxAfter = function (key) { prev && prev(key); try { addBars(key); } catch (e) {} };
 
-  /* ---------- the PDFs page ---------- */
-  window.pDownloads = function () {
-    const row = (l, extra = '') => `<li><span>${E(lecLabel(l))}: ${E(l[2])}</span>${open(l[0]) ? btn('lesson:' + l[0], 'Notes', 'dl-a') + (PPT(l[0]) ? pptA(l[0], 'dl-a').replace('Lecture PPT (PDF)', 'PPT') : '') : '<button class="dl-a" disabled>🔒 Not released</button>'}${extra}</li>`;
-    return `<section class="phead band"><div class="in"><h1>PDF downloads</h1><p>Syllabus, unit-wise and lecture-wise notes, lecture PPTs, assignments, long-answer questions and Beyond-the-syllabus articles. Tap a button, then choose <b>“Save as PDF”</b>.</p></div></section>
- <section class="band"><div class="in">
-  <div class="dl-big">${btn('syllabus', 'Syllabus', 'dl-a')}${btn('course', 'Complete course notes', 'dl-a')}${[1, 2, 3].map(k => btn('unit:' + k, `Unit ${ROMAN[k - 1]} – all notes`, 'dl-a')).join('')}${btn('allAssign', 'All assignments', 'dl-a')}${btn('ese', 'All long-answer questions (ESE)', 'dl-a')}${btn('allBeyond', 'All Beyond articles', 'dl-a')}</div>
-  <div class="dl-grid">
-   ${units().map((LL, k) => `<div class="dl-card"><h3>Unit ${ROMAN[k]} – ${E(C().SYL[k][1])}</h3><ul class="dl-list">${LL.map(l => row(l)).join('')}</ul></div>`).join('')}
-   <div class="dl-card"><h3>Assignments</h3><ul class="dl-list">${C().AS.map(l => `<li><span>Assignment ${+l[0].slice(3)}: ${E(l[2])}</span>${btn('lesson:' + l[0], 'PDF', 'dl-a')}</li>`).join('')}</ul></div>
-   <div class="dl-card"><h3>Beyond the syllabus</h3><ul class="dl-list">${C().LB.map(l => `<li><span>${E(l[2])}</span>${btn('lesson:' + l[0], 'PDF', 'dl-a')}</li>`).join('')}</ul></div>
-  </div>
-  <p class="muted" style="margin-top:18px">Lectures marked 🔒 are released after they are taught. PPT files appear next to a lecture once the teacher uploads them.</p>
- </div></section>`;
-  };
-  /* the page may already be open when this file loads */
-  if (location.hash == '#downloads') { const a = document.getElementById('app'); if (a) a.innerHTML = `<div class="view">${pDownloads()}</div>`; }
   try { const k = location.hash.slice(1).split('/')[0]; addBars(/^unit-(\d)/.test(k) ? 'u' + k.slice(-1) : k.startsWith('as') ? 'assignments' : k.startsWith('bx') ? 'beyond' : k.startsWith('u') ? 'u' + k[1] : k); } catch (e) {}
 })();
