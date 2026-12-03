@@ -156,7 +156,7 @@
   }
 
   async function load(noHit) {
-    if (!API) { ST.loaded = true; fill(); return; }
+    if (!API) { await loadLite(); fill(); return; }
     try {
       const p = noHit || ls('cpt_nocount') ? { a: 'page' } : hitFlags();
       const d = await get(p);
@@ -164,6 +164,29 @@
       Object.assign(ST, d, { loaded: true });
     } catch (e) { ST.loaded = true; ST.failed = true; }
     fill();
+  }
+
+  /* ---------- feedback without the Google backend ----------
+     Star ratings are counted on the free Abacus counter (keys rate-1 … rate-5, one rating per browser) and show at once.
+     Comments are e-mailed to the teacher through FormSubmit; approved comments are listed in comments.json. */
+  const FB_MAIL = 'drvbshinde73@gmail.com';
+  async function loadLite() {
+    try {
+      const rc = await Promise.all([1, 2, 3, 4, 5].map(async k => { const r = await fetch(`${CNT}/get/${NS}/rate-${k}`); if (r.status === 404) return 0; const j = await r.json(); return Number(j.value) || 0; }));
+      ST.rc = rc;
+    } catch (e) { ST.rc = null; }
+    try { const r = await fetch('comments.json?v=' + Date.now()); const j = await r.json(); ST.comments = (j.approved || []).slice().sort((a, b) => String(b.time).localeCompare(String(a.time))); } catch (e) { ST.comments = ST.comments || []; }
+    ST.loaded = true;
+  }
+  async function sendLite(name, text, rating) {
+    if (!ls('cpt_rated')) {
+      try { await fetch(`${CNT}/hit/${NS}/rate-${rating}`); ls('cpt_rated', String(rating)); } catch (e) {}
+    }
+    const r = await fetch('https://formsubmit.co/ajax/' + FB_MAIL, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ _subject: `Course website feedback: ${rating}★ from ${name}`, _template: 'table', _captcha: 'false', Name: name, Rating: `${rating} / 5`, Comment: text, Page: location.href }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || String(j.success) === 'false') throw new Error('Could not send. Please try again.');
+    await loadLite(); fillReviews();
   }
 
   /* ---------- Beyond page ---------- */
@@ -285,19 +308,20 @@
   let rvShow = 6, rvStar = 0;
   function fillReviews() {
     const s = document.getElementById('fbk-sum'), l = document.getElementById('fbk-list'), f = document.getElementById('fbk-form'); if (!s) return;
-    const c = ST.comments || [], n = c.length;
-    const dist = [5, 4, 3, 2, 1].map(k => [k, c.filter(x => x.rating === k).length]);
+    const c = ST.comments || [];
+    let n = c.length, dist = [5, 4, 3, 2, 1].map(k => [k, c.filter(x => x.rating === k).length]);
+    if (!API && ST.rc) { dist = [5, 4, 3, 2, 1].map(k => [k, ST.rc[k - 1]]); n = ST.rc.reduce((a, b) => a + b, 0); ST.avg = n ? ST.rc.reduce((a, m, i) => a + m * (i + 1), 0) / n : 0; }
     s.innerHTML = n ? `<span class="fbk-big">${ST.avg.toFixed(1)}</span>${stars(ST.avg, 24)}<div class="muted">${n} rating${n > 1 ? 's' : ''}</div><div class="fbk-dist">${dist.map(([k, m]) => `<div><span>${k}★</span><i><b style="width:${m / n * 100}%"></b></i><span>${m}</span></div>`).join('')}</div>`
       : `<span class="fbk-big">–</span>${stars(0, 24)}<div class="muted">${ST.loaded ? 'No ratings yet – be the first!' : 'Loading…'}</div>`;
-    l.innerHTML = n ? `<div class="fbk-list">${c.slice(0, rvShow).map(x => `<article class="fbk"><header><b>${E(x.name)}</b><small>${fmtD(x.time)}</small></header>${stars(x.rating)}<p>${E(x.text)}</p></article>`).join('')}</div>${n > rvShow ? `<p><button class="btn ghost" data-rvmore>Show more comments (${n - rvShow})</button></p>` : ''}` : '';
+    l.innerHTML = c.length ? `<div class="fbk-list">${c.slice(0, rvShow).map(x => `<article class="fbk"><header><b>${E(x.name)}</b><small>${fmtD(x.time)}</small></header>${stars(x.rating)}<p>${E(x.text)}</p></article>`).join('')}</div>${c.length > rvShow ? `<p><button class="btn ghost" data-rvmore>Show more comments (${c.length - rvShow})</button></p>` : ''}` : '';
     if (!f.dataset.ready) {
       f.dataset.ready = 1;
-      f.innerHTML = API ? `<h3>Write your feedback</h3>
+      f.innerHTML = true ? `<h3>Write your feedback</h3>
    <label for="fbk-name">Your name</label><input type="text" id="fbk-name" maxlength="60" required placeholder="e.g. Rohan Patil, B.Tech Agril. Engg.">
    <label id="fbk-sl">Your rating</label><div class="stars-in" role="radiogroup" aria-labelledby="fbk-sl">${[1, 2, 3, 4, 5].map(k => `<button type="button" role="radio" aria-checked="false" data-star="${k}" aria-label="${k} star${k > 1 ? 's' : ''}">★</button>`).join('')}</div>
    <label for="fbk-text">Your comment</label><textarea id="fbk-text" maxlength="1000" required placeholder="What did you find useful? What should be improved?"></textarea>
    <div class="hp" aria-hidden="true"><input type="text" id="fbk-hp" tabindex="-1"></div>
-   <p style="margin:14px 0 0"><button class="btn" type="submit" id="fbk-go">Submit for approval</button></p><p class="fbk-msg" id="fbk-msg" role="status"></p>`
+   <p style="margin:14px 0 0"><button class="btn" type="submit" id="fbk-go">Submit</button></p><p class="fbk-msg" id="fbk-msg" role="status"></p>`
         : `<h3>Write your feedback</h3><p class="muted" style="margin:0">Feedback will open here soon.</p>`;
     }
   }
@@ -366,11 +390,12 @@
       const last = +ls('cpt_lastc') || 0; if (Date.now() - last < 60000) return say('Please wait a minute before sending another comment.');
       go.disabled = true; say('Sending…', true);
       try {
-        const r = await post({ a: 'comment', name, text, rating: rvStar, hp: document.getElementById('fbk-hp').value });
-        if (r.error) throw new Error(r.error);
+        if (document.getElementById('fbk-hp').value) throw new Error('Could not send.');
+        if (API) { const r = await post({ a: 'comment', name, text, rating: rvStar, hp: '' }); if (r.error) throw new Error(r.error); }
+        else await sendLite(name, text, rvStar);
         ls('cpt_lastc', String(Date.now()));
         e.target.reset(); rvStar = 0; document.querySelectorAll('[data-star]').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-checked', 'false'); });
-        say('Thank you! Your feedback has been sent and will appear here after the teacher approves it.', true);
+        say('Thank you! Your rating has been added and your comment has been sent to the teacher.', true);
       } catch (err) { say(err.message && err.message.length < 80 ? err.message : 'Could not send. Please check your internet and try again.'); }
       go.disabled = false;
       return;
