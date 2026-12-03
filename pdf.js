@@ -300,7 +300,6 @@
       if (id.startsWith('u')) bar(btn('lesson:' + id, 'Notes (PDF)') + (PPT(id) ? `<a class="pdf-btn" href="${PPT(id)}" download target="_blank" rel="noopener"><i>📊</i>PPT (PDF)</a>` : `<button class="pdf-btn" disabled style="opacity:.5;cursor:not-allowed"><i>📊</i>PPT (PDF) – coming soon</button>`));
       else bar(btn('lesson:' + id, id.startsWith('as') ? 'Assignment (PDF)' : 'Article (PDF)'));
     }
-    if (key == 'beyond') beyondList();
   }
   function beyondList() {
     const s = document.getElementById('s-beyond'); if (!s || document.getElementById('bx-dl')) return;
