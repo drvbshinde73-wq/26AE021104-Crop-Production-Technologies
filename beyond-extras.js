@@ -175,34 +175,53 @@
   const b64d = t => { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); return JSON.parse(new TextDecoder().decode(Uint8Array.from(s, c => c.charCodeAt(0)))); };
   const abGet = async k => { const r = await fetch(`${CNT}/get/${NS}/${k}`); if (r.status === 404) return 0; const j = await r.json(); return Number(j.value) || 0; };
   const mine = () => { try { return JSON.parse(ls('cpt_mycm') || '[]'); } catch (e) { return []; } };
+  /* the store accepts at most ~250 characters per value, so longer comments are split into parts c<n>p0, c<n>p1 … and c<n> holds "P<count>" */
+  const kvGet = async k => { const r = await fetch(`${KV}/GetValue/${KVK}/${k}`); return (await r.json()) || ''; };
+  const kvSet = async (k, v) => { const r = await fetch(`${KV}/UpdateValue/${KVK}/${k}/${v}`, { method: 'POST' }); if (!r.ok) throw new Error('store'); };
+  async function kvRead(n) {
+    const v = await kvGet('c' + n); if (!v) return null;
+    if (/^P\d+$/.test(v)) { const parts = await Promise.all([...Array(+v.slice(1)).keys()].map(i => kvGet(`c${n}p${i}`))); if (parts.some(x => !x)) return null; return b64d(parts.join('')); }
+    return b64d(v);
+  }
+  async function kvWrite(n, obj) {
+    const v = b64e(obj), parts = v.match(/.{1,200}/g);
+    if (parts.length == 1) return kvSet('c' + n, v);
+    for (const [i, p] of parts.entries()) await kvSet(`c${n}p${i}`, p);
+    await kvSet('c' + n, 'P' + parts.length);
+  }
+  async function storeComment(me) {
+    const r = await fetch(`${CNT}/hit/${NS}/cmt-n`); const n = Number((await r.json()).value); if (!n) throw new Error('count');
+    await kvWrite(n, { n: me.name, r: me.rating, t: me.text, d: me.time });
+  }
   async function loadLite() {
     try { ST.rc = await Promise.all([1, 2, 3, 4, 5].map(k => abGet('rate-' + k))); } catch (e) { ST.rc = ST.rc || null; }
-    let list = [];
+    let list = [], stored = [], ok = false;
     try {
-      const N = await abGet('cmt-n'), ids = []; for (let i = N; i >= 1 && i > N - 40; i--) ids.push(i);
-      const got = await Promise.all(ids.map(async i => { try { const r = await fetch(`${KV}/GetValue/${KVK}/c${i}`); const v = await r.json(); return v ? Object.assign(b64d(v), { id: 'c' + i }) : null; } catch (e) { return null; } }));
-      list = got.filter(Boolean).map(x => ({ name: x.n, rating: +x.r, text: x.t, time: x.d, id: x.id }));
+      const N = await abGet('cmt-n'), ids = []; for (let i = N; i >= 1; i--) ids.push(i);
+      const got = await Promise.all(ids.map(async i => { try { const x = await kvRead(i); return x ? { name: x.n, rating: +x.r, text: x.t, time: x.d, id: 'c' + i } : null; } catch (e) { return null; } }));
+      stored = got.filter(Boolean); ok = true;
     } catch (e) {}
+    list = stored.slice();
     try { const r = await fetch('comments.json?v=' + Date.now()); const j = await r.json(); list = list.concat(j.approved || []); } catch (e) {}
-    for (const m of mine()) if (!list.some(x => x.name == m.name && x.text == m.text)) list.push(m);
-    const HC = window.CPT_HIDE_COMMENTS || [], norm = v => String(v || '').trim().toLowerCase();
-    const hidden = new Set(HC.filter(h => typeof h == 'string'));
-    const hideObj = HC.filter(h => h && typeof h == 'object');
-    const isHidden = x => hidden.has(x.id) || hideObj.some(h => norm(h.name) == norm(x.name) && (!h.text || norm(h.text) == norm(x.text)));
-    ST.comments = list.filter(x => x && x.text && !isHidden(x)).sort((a, b) => String(b.time).localeCompare(String(a.time)));
+    /* comments written on this phone that never reached the shared list (earlier storage problem): show them and upload them again */
+    const my = mine(); let changed = false;
+    for (const m of my) {
+      const there = list.some(x => x.name == m.name && x.text == m.text);
+      if (!there) list.push(m);
+      if (ok && !there && !m.up) { try { await storeComment(m); m.up = 1; changed = true; } catch (e) {} }
+      else if (there && !m.up) { m.up = 1; changed = true; }
+    }
+    if (changed) ls('cpt_mycm', JSON.stringify(my));
+    const hidden = new Set(window.CPT_HIDE_COMMENTS || []);
+    ST.comments = list.filter(x => x && x.text && !hidden.has(x.id)).sort((a, b) => String(b.time).localeCompare(String(a.time)) || String(b.id || '').localeCompare(String(a.id || ''), undefined, { numeric: true }));
     ST.loaded = true;
   }
   async function sendLite(name, text, rating) {
     const d = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
     const me = { name, rating, text, time: d };
-    const arr = mine(); arr.push(me); ls('cpt_mycm', JSON.stringify(arr.slice(-5)));
     if (!ls('cpt_rated')) { try { await fetch(`${CNT}/hit/${NS}/rate-${rating}`); ls('cpt_rated', String(rating)); } catch (e) {} }
-    try {
-      const r = await fetch(`${CNT}/hit/${NS}/cmt-n`); const n = Number((await r.json()).value);
-      let t = text, v = b64e({ n: name, r: rating, t, d });
-      while (v.length > 1000 && t.length > 20) { t = t.slice(0, Math.floor(t.length * .85)); v = b64e({ n: name, r: rating, t, d }); }
-      if (n) await fetch(`${KV}/UpdateValue/${KVK}/c${n}/${v}`, { method: 'POST' });
-    } catch (e) {}
+    try { await storeComment(me); me.up = 1; } catch (e) {}
+    const arr = mine(); arr.push(me); ls('cpt_mycm', JSON.stringify(arr.slice(-10)));
     await loadLite(); fillReviews();
   }
 
@@ -330,7 +349,7 @@
     if (!API && ST.rc) { dist = [5, 4, 3, 2, 1].map(k => [k, ST.rc[k - 1]]); n = ST.rc.reduce((a, b) => a + b, 0); ST.avg = n ? ST.rc.reduce((a, m, i) => a + m * (i + 1), 0) / n : 0; }
     s.innerHTML = n ? `<span class="fbk-big">${ST.avg.toFixed(1)}</span>${stars(ST.avg, 24)}<div class="muted">${n} rating${n > 1 ? 's' : ''}</div><div class="fbk-dist">${dist.map(([k, m]) => `<div><span>${k}★</span><i><b style="width:${m / n * 100}%"></b></i><span>${m}</span></div>`).join('')}</div>`
       : `<span class="fbk-big">–</span>${stars(0, 24)}<div class="muted">${ST.loaded ? 'No ratings yet – be the first!' : 'Loading…'}</div>`;
-    l.innerHTML = c.length ? `<div class="fbk-list">${c.slice(0, rvShow).map(x => `<article class="fbk"><header><b>${E(x.name)}</b><small>${fmtD(x.time)}</small></header>${stars(x.rating)}<p>${E(x.text)}</p></article>`).join('')}</div>${c.length > rvShow ? `<p><button class="btn ghost" data-rvmore>Show more comments (${c.length - rvShow})</button></p>` : ''}` : '';
+    l.innerHTML = c.length ? `<div class="fbk-list">${c.map(x => `<article class="fbk"><header><b>${E(x.name)}</b><small>${fmtD(x.time)}</small></header>${stars(x.rating)}<p>${E(x.text)}</p></article>`).join('')}</div>` : '';
     if (!f.dataset.ready) {
       f.dataset.ready = 1;
       f.innerHTML = true ? `<h3>Write your feedback</h3>
