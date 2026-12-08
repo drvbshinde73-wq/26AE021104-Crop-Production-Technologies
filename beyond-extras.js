@@ -212,8 +212,11 @@
       else if (there && !m.up) { m.up = 1; changed = true; }
     }
     if (changed) ls('cpt_mycm', JSON.stringify(my));
-    const hidden = new Set(window.CPT_HIDE_COMMENTS || []);
-    ST.comments = list.filter(x => x && x.text && !hidden.has(x.id)).sort((a, b) => String(b.time).localeCompare(String(a.time)) || String(b.id || '').localeCompare(String(a.id || ''), undefined, { numeric: true }));
+    const HC = window.CPT_HIDE_COMMENTS || [], norm = v => String(v || '').trim().toLowerCase();
+    const hidden = new Set(HC.filter(h => typeof h == 'string'));
+    const hideObj = HC.filter(h => h && typeof h == 'object');
+    const isHidden = x => hidden.has(x.id) || hideObj.some(h => norm(h.name) == norm(x.name) && (!h.text || norm(h.text) == norm(x.text)));
+    ST.comments = list.filter(x => x && x.text && !isHidden(x)).sort((a, b) => String(b.time).localeCompare(String(a.time)) || String(b.id || '').localeCompare(String(a.id || ''), undefined, { numeric: true }));
     ST.loaded = true;
   }
   async function sendLite(name, text, rating) {
