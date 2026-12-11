@@ -30,7 +30,13 @@ window.CPT_PPT = {
   "u2-14": "pdf/ppt/u2_14_Sowing_Methods_Seed_Rate_Seed_Treatment.pdf",
   "u2-15": "pdf/ppt/u2_15_Weather_Crop_Growth.pdf",
   "u2-16": "pdf/ppt/u2_16_Cropping_Systems_Crop_Rotation.pdf",
-  "u3-19": "pdf/ppt/u3_19_Horticulture_Definition_Importance_Scope.pdf"
+  "u3-19": "pdf/ppt/u3_19_Horticulture_Definition_Importance_Scope.pdf",
+  "u3-20": "pdf/ppt/u3_20_Horticulture_Branches_Classification.pdf",
+  "u3-21": "pdf/ppt/u3_21_Site_Selection_Planning_Orchards.pdf",
+  "u3-22": "pdf/ppt/u3_22_Orchard_Layout_Planting_Methods.pdf",
+  "u3-23": "pdf/ppt/u3_23_Plant_Growth_Regulators.pdf",
+  "u3-24": "pdf/ppt/u3_24_Special_Horticultural_Practices.pdf",
+  "u3-25": "pdf/ppt/u3_25_Training_and_Pruning.pdf"
 };
 
 /* Unit-wise PDFs (unit notes + unit long-answer questions). Set a unit to true after it is fully taught. */
