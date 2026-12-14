@@ -1121,7 +1121,7 @@ function home(){
  <section class="band" id="s-pass" hidden><div class="in"><p class="jr-kick">Examination</p><h2>Passing criteria <button type="button" class="pc-x" onclick="document.getElementById('s-pass').hidden=true" aria-label="Close">✕</button></h2>
   <div class="pc-grid">
    <ol class="pc-rules">
-    <li><b>Term grant</b><span>ISA + MSE must be at least <b>20 out of 50</b> (ISA 20 + MSE 30). Below 20, the term is not granted.</span></li>
+    <li><b>Term grant</b><span>ISA (internal assessment) must be at least <b>8 out of 20</b>. Below 8, the term is not granted.</span></li>
     <li><b>ESE minimum</b><span>At least <b>20 out of 50</b> in the end-semester examination.</span></li>
     <li><b>MSE shortfall goes to ESE</b><span>The MSE benchmark is <b>12 out of 30</b>. If MSE is below 12, the shortfall is added to the ESE minimum:<br><b>ESE needed = 20 + (12 − MSE marks)</b>.</span></li>
    </ol>
@@ -1131,11 +1131,11 @@ function home(){
     <label><span>ESE <small>out of 50 · optional, after result</small></span><input type="number" id="pcEse" min="0" max="50" step="0.5" inputmode="decimal" placeholder="0–50" oninput="passCalc()"></label>
     <div id="pcOut" class="pc-out"></div></div>
   </div>
-  <div class="table-wrap"><table class="pc-tab"><thead><tr><th>ISA (20)</th><th>MSE (30)</th><th>ISA + MSE (50)</th><th>Term</th><th>MSE shortfall</th><th>ESE needed to pass (50)</th></tr></thead><tbody>
-   <tr><td>15</td><td>5</td><td>20</td><td>Granted</td><td>12 − 5 = 7</td><td><b>27</b></td></tr>
-   <tr><td>10</td><td>10</td><td>20</td><td>Granted</td><td>12 − 10 = 2</td><td><b>22</b></td></tr>
-   <tr><td>15</td><td>15</td><td>30</td><td>Granted</td><td>none</td><td><b>20</b></td></tr>
-   <tr><td>10</td><td>8</td><td>18</td><td>Not granted</td><td>–</td><td>Not eligible</td></tr>
+  <div class="table-wrap"><table class="pc-tab"><thead><tr><th>ISA (20)</th><th>MSE (30)</th><th>Term (ISA ≥ 8)</th><th>MSE shortfall</th><th>ESE needed to pass (50)</th></tr></thead><tbody>
+   <tr><td>15</td><td>5</td><td>Granted</td><td>12 − 5 = 7</td><td><b>27</b></td></tr>
+   <tr><td>10</td><td>10</td><td>Granted</td><td>12 − 10 = 2</td><td><b>22</b></td></tr>
+   <tr><td>8</td><td>15</td><td>Granted</td><td>none</td><td><b>20</b></td></tr>
+   <tr><td>7</td><td>20</td><td>Not granted</td><td>–</td><td>Not eligible</td></tr>
   </tbody></table></div>
  </div></section>
 `;
@@ -1280,9 +1280,9 @@ function passCalc(){const g=id=>document.getElementById(id);if(!g('pcOut'))retur
  if(warn){o.className='pc-out bad';o.innerHTML=warn;return}
  if(i===null||m===null){o.className='pc-out';o.innerHTML='Enter your <b>ISA</b> and <b>MSE</b> marks to check term grant and the ESE marks you need.';return}
  const t=r(i+m);
- if(t<20){o.className='pc-out bad';o.innerHTML=`ISA + MSE = ${i} + ${m} = <b>${t}</b> / 50<br><b>Term not granted</b> – at least 20 needed (short by ${r(20-t)}).<br>Not eligible for ESE.`;return}
+ if(i<8){o.className='pc-out bad';o.innerHTML=`ISA = <b>${i}</b> / 20<br><b>Term not granted</b> – ISA must be at least 8 (short by ${r(8-i)}).<br>Not eligible for ESE.`;return}
  const sh=r(Math.max(0,12-m)),need=r(20+sh);
- let h=`ISA + MSE = ${i} + ${m} = <b>${t}</b> / 50 → <b>Term granted</b><br>${sh?`MSE shortfall: 12 − ${m} = <b>${sh}</b><br>ESE needed = 20 + ${sh} = <b class="big">${need}</b> / 50`:`MSE ≥ 12 – no shortfall<br>ESE needed: <b class="big">20</b> / 50`}`;
+ let h=`ISA = <b>${i}</b> / 20 (≥ 8) → <b>Term granted</b><br>ISA + MSE = ${i} + ${m} = <b>${t}</b> / 50<br>${sh?`MSE shortfall: 12 − ${m} = <b>${sh}</b><br>ESE needed = 20 + ${sh} = <b class="big">${need}</b> / 50`:`MSE ≥ 12 – no shortfall<br>ESE needed: <b class="big">20</b> / 50`}`;
  if(e===null){o.className='pc-out ok';o.innerHTML=h;return}
  const tot=r(t+e),ok=e>=need;
  h+=`<hr>ESE = <b>${e}</b> / 50<br>Total = ${t} + ${e} = <b>${tot}</b> / 100<br>${ok?'<b class="big">✅ PASS</b>':`<b class="big">❌ FAIL</b><br>ESE is ${r(need-e)} below the required ${need}.`}`;
