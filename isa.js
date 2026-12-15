@@ -77,6 +77,11 @@
 .isa-modal>div{background:var(--bg);color:inherit;border-radius:18px;padding:20px 22px;max-width:440px;width:100%}
 .isa-toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;z-index:9998;font-weight:700;max-width:92vw;text-align:center}
 body.isa-focus header.top,body.isa-focus footer,body.isa-focus #cpt-vc,body.isa-focus .bk-top{display:none!important}
+.isa-cd{text-align:center;background:linear-gradient(135deg,#2d5a3d,#3f7a52);color:#fff;border-radius:20px;padding:20px 14px;margin:10px 0 14px}
+.isa-cd .cdl{font-weight:700;opacity:.9}.isa-cd .cd{display:flex;justify-content:center;gap:10px;margin:12px 0;flex-wrap:wrap}
+.isa-cd .cd span{background:#ffffff22;border-radius:14px;padding:10px 4px;min-width:72px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.isa-cd .cd b{display:block;font:900 38px/1.1 ui-monospace,Consolas,monospace;letter-spacing:0;text-transform:none}
+.isa-cl{margin:12px 0 0;font-size:14.5px}
 .isa-done{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 20px;margin:10px auto;max-width:560px}
 .isa-done .tick{width:74px;height:74px;border-radius:50%;background:#2e7d32;color:#fff;font-size:42px;display:grid;place-items:center;margin:0 auto 10px}
 .isa-done h2{color:#2e7d32}
@@ -184,6 +189,20 @@ body.isa-focus header.top,body.isa-focus footer,body.isa-focus #cpt-vc,body.isa-
     return 'open';
   }
 
+  /* ---------- countdown (before the exam opens / until starting closes) ---------- */
+  function cdRun(at, done, sel = '#isaCd') {
+    const step = () => {
+      const el = $(sel); if (!el) return clearInterval(timer);
+      const s = Math.max(0, Math.ceil((at - Date.now()) / 1000));
+      const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60, P = n => String(n).padStart(2, '0');
+      el.innerHTML = sel == '#isaCd'
+        ? (d ? `<span><b>${d}</b>day${d > 1 ? 's' : ''}</span>` : '') + `<span><b>${P(h)}</b>hours</span><span><b>${P(m)}</b>min</span><span><b>${P(x)}</b>sec</span>`
+        : (d ? d + ' d ' : '') + `${P(h)}:${P(m)}:${P(x)}`;
+      if (!s) { clearInterval(timer); done(); }
+    };
+    clearInterval(timer); step(); timer = setInterval(step, 1000);
+  }
+
   /* ---------- pages ---------- */
   async function pISA() {
     clearInterval(timer); document.body.classList.remove('isa-focus');
@@ -196,7 +215,8 @@ body.isa-focus header.top,body.isa-focus footer,body.isa-focus #cpt-vc,body.isa-
     if (ST && ST.paper) { try { await loadData(); BANK = await unseal(ST.code, DATA.bank); return exam(R); } catch (e) { LS.del(key()); ST = null; } }
     if (mode == 'exam' && windowState() != 'open') {
       const w = windowState(), c = CFG();
-      R.innerHTML = `<div class="isa"><h2>Internal Assessment (ISA)</h2><div class="card"><p>${w == 'early' ? `The ISA opens on <b>${E(fmtD(Date.parse(c.from)))}</b>.${c.to ? ` You can start it until <b>${E(fmtD(Date.parse(c.to)))}</b>; you get ${c.minutes} minutes from your start.` : ''}` : c.to && Date.now() > Date.parse(c.to) ? `The time to start the ISA ended at <b>${E(fmtD(Date.parse(c.to)))}</b>.` : 'The ISA is <b>not open</b> at present.'}</p><p class="muted">Your teacher will tell you when to start.</p></div></div>`;
+      R.innerHTML = `<div class="isa"><h2>Internal Assessment (ISA)</h2>${w == 'early' ? `<div class="isa-cd"><div class="cdl">The ISA starts in</div><div class="cd" id="isaCd"></div><div class="cdl">${E(fmtD(Date.parse(c.from)))} (IST)</div></div>` : ''}<div class="card"><p>${w == 'early' ? `The ISA opens on <b>${E(fmtD(Date.parse(c.from)))}</b>.${c.to ? ` You can start it until <b>${E(fmtD(Date.parse(c.to)))}</b>; you get ${c.minutes} minutes from your start.` : ''}` : c.to && Date.now() > Date.parse(c.to) ? `The time to start the ISA ended at <b>${E(fmtD(Date.parse(c.to)))}</b>.` : 'The ISA is <b>not open</b> at present.'}</p><p class="muted">${w == 'early' ? 'Keep this page open – the Start form appears here automatically when the countdown ends.' : 'Your teacher will tell you when to start.'}</p></div></div>`;
+      if (w == 'early') cdRun(Date.parse(c.from), () => pISA());
       return;
     }
     startForm(R);
@@ -220,8 +240,9 @@ body.isa-focus header.top,body.isa-focus footer,body.isa-focus #cpt-vc,body.isa-
 <div class="card"><label class="f"><span>Full name</span><input type="text" id="isaName" autocomplete="name" maxlength="60" placeholder="e.g. Patil Rohan Sanjay"></label>
 <label class="f"><span>PRN (13 digits)</span><input type="text" id="isaPrn" autocomplete="off" maxlength="13" inputmode="numeric" pattern="[0-9]*" placeholder="13-digit PRN"></label>
 <label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0"><input type="checkbox" id="isaAgree"> <span>I have read the instructions and will not use any unfair means.</span></label>
-<div class="err" id="isaErr"></div><button class="btn" id="isaStart">Start the ISA</button></div></div>`;
+<div class="err" id="isaErr"></div><button class="btn" id="isaStart">Start the ISA</button>${!test && CFG().to ? `<p class="isa-cl">⏳ Start closes in <b id="isaCd2"></b> (at ${E(fmtHM(Date.parse(CFG().to)))})</p>` : ''}</div></div>`;
     $('#isaStart').onclick = () => begin(tm);
+    if (!test && CFG().to) cdRun(Date.parse(CFG().to), () => { if (!ST) pISA(); }, '#isaCd2');
   }
 
   async function begin(tm) {
