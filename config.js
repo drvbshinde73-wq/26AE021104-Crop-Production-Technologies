@@ -53,6 +53,5 @@ window.CPT_HIDE_COMMENTS = [
    open   : false = nobody can start (use after the exam).
    from/to: optional time window, e.g. "2026-12-17T10:00:00+05:30" (leave "" for no limit).
    minutes: time per student, counted from the moment that student presses Start.
-   review : put the exam code here after the exam to show all questions with answers to students.
    Teacher test: …/#isa/test (or #isa/test/2 for a 2-minute test). Results: …/#isa/results (teacher password). */
-window.CPT_ISA = { show: false, open: true, from: "2026-12-16T19:00:00+05:30", to: "2026-12-16T21:00:00+05:30", minutes: 25, review: "", showScore: true };
+window.CPT_ISA = { show: false, open: true, from: "2026-12-16T19:00:00+05:30", to: "2026-12-16T21:00:00+05:30", minutes: 25, showScore: true };

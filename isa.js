@@ -3,10 +3,11 @@
    - Each student gets one of two versions of every question; question order and options are shuffled per PRN.
    - Every student has their own timer (CPT_ISA.minutes from the moment they start) and is auto-submitted when it ends.
    - Answers are saved while writing and on submit, encrypted for the teacher (only the teacher password can read them).
-   Routes: #isa (exam / review) · #isa/test or #isa/test/3 (teacher test, nothing saved, optional minutes) · #isa/results (teacher). */
+   Routes: #isa (exam) · #isa/test or #isa/test/3 (teacher test, nothing saved, optional minutes) · #isa/results (teacher). */
 (function () {
   const CFG = () => Object.assign({ show: false, open: true, from: '', to: '', minutes: 25, review: '', showScore: true }, window.CPT_ISA || {});
-  const EX = 'isa1', FILE = 'isa/isa1.json?v=202612155';
+  const BK = '2BSQWZ';   // paper key (students no longer type an exam code)
+  const EX = 'isa1', FILE = 'isa/isa1.json?v=202612156';
   const KV = 'https://keyvalue.immanuel.co/api/KeyVal', KVK = '8qckutt8';
   const CNT = 'https://abacus.jasoncameron.dev', NS = 'cpt-26ae021104';
   const S = crypto.subtle, te = new TextEncoder(), td = new TextDecoder();
@@ -154,9 +155,8 @@
     mode = parts[1] == 'test' ? 'test' : parts[1] == 'results' ? 'results' : 'exam';
     const R = root(); if (!R) return;
     if (mode == 'results') return results(R);
-    if (mode == 'exam' && CFG().review) return review(R);
     ST = LS.get(key());
-    if (ST && ST.done) return finished(R);
+    if (ST && ST.done) { if (mode == 'test') { LS.del(key()); ST = null; } else return finished(R); }
     if (ST && ST.paper) { try { await loadData(); BANK = await unseal(ST.code, DATA.bank); return exam(R); } catch (e) { LS.del(key()); ST = null; } }
     if (mode == 'exam' && windowState() != 'open') {
       const w = windowState(), c = CFG();
@@ -179,24 +179,23 @@
 <li>Use the question panel to move between questions. <b>Green</b> = answered, <b>red</b> = not answered, <b>purple</b> = marked for review, <b>grey</b> = not visited.</li>
 <li><b>Do not leave this page</b> (no other app, tab, call or screen lock). The 1st and 2nd time you leave, you get a warning. <b>The 3rd time, your paper is submitted automatically.</b></li>
 <li>If the page closes by mistake, open it again on the <b>same phone</b> and enter the same PRN – your time keeps running (this also counts as leaving the page).</li>
-<li>You can attempt the ISA only <b>once</b>.</li></ul></div>
+<li>Enter your <b>13-digit PRN</b> correctly. You can attempt the ISA only <b>once</b>.</li></ul></div>
 <div class="card"><label class="f"><span>Full name</span><input type="text" id="isaName" autocomplete="name" maxlength="60" placeholder="e.g. Patil Rohan Sanjay"></label>
-<label class="f"><span>PRN</span><input type="text" id="isaPrn" autocomplete="off" maxlength="20" placeholder="Your PRN" style="text-transform:uppercase"></label>
-<label class="f"><span>Exam code (given by the teacher)</span><input type="text" id="isaCode" autocomplete="off" maxlength="20" style="text-transform:uppercase"></label>
+<label class="f"><span>PRN (13 digits)</span><input type="text" id="isaPrn" autocomplete="off" maxlength="13" inputmode="numeric" pattern="[0-9]*" placeholder="13-digit PRN"></label>
 <label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0"><input type="checkbox" id="isaAgree"> <span>I have read the instructions and will not use any unfair means.</span></label>
 <div class="err" id="isaErr"></div><button class="btn" id="isaStart">Start the ISA</button></div></div>`;
     $('#isaStart').onclick = () => begin(tm);
   }
 
   async function begin(tm) {
-    const name = $('#isaName').value.trim().replace(/\s+/g, ' '), prn = $('#isaPrn').value.trim().toUpperCase().replace(/\s+/g, ''), code = $('#isaCode').value.trim().toUpperCase();
+    const name = $('#isaName').value.trim().replace(/\s+/g, ' '), prn = $('#isaPrn').value.trim().toUpperCase().replace(/\s+/g, ''), code = BK;
     const err = t => { $('#isaErr').textContent = t; b.disabled = false; b.textContent = 'Start the ISA'; }, b = $('#isaStart');
     if (name.length < 3) return err('Please enter your full name.');
-    if (!/^[A-Z0-9/-]{4,20}$/.test(prn)) return err('Please enter a valid PRN (letters and numbers only).');
+    if (!/^\d{13}$/.test(prn)) return err('PRN must be exactly 13 digits (numbers only).');
     if (!$('#isaAgree').checked) return err('Please tick the declaration.');
     b.disabled = true; b.textContent = 'Opening…';
     try { await loadData(); } catch (e) { return err('Could not load the paper. Check your internet and try again.'); }
-    try { BANK = await unseal(code, DATA.bank); } catch (e) { return err('Wrong exam code.'); }
+    try { BANK = await unseal(code, DATA.bank); } catch (e) { return err('Could not open the paper. Please refresh the page and try again.'); }
     const h = (await sha(EX + ':' + prn)).slice(0, 16);
     ST = { name, prn, h, code, min: tm, start: Date.now(), n: null, ans: {}, mk: {}, seen: {}, cur: 0, sw: 0, done: false, saved: false, test: mode == 'test' };
     if (mode == 'exam') {
@@ -306,14 +305,12 @@ ${x.p.map((o, d) => `<button class="isa-opt${sel === o ? ' sel' : ''}" data-o="$
     if (!BANK && ST.code) { try { await loadData(); BANK = await unseal(ST.code, DATA.bank); } catch (e) {} }
     const show = CFG().showScore || ST.test;
     const draw = () => {
-      R.innerHTML = `<div class="isa">${ST.test ? '<div class="isa-test">TEST MODE – nothing was saved</div>' : ''}<h2>ISA submitted ✅</h2>
+      R.innerHTML = `<div class="isa">${ST.test ? '<div class="isa-test">TEST MODE – nothing was saved</div>' : ''}<h2>🎉 Congratulations! Your ISA paper is submitted.</h2>
 <div class="card"><p>${ST.auto == 'switch' ? '<b>You left the exam page 3 times, so your paper was submitted automatically.</b><br>' : ST.auto ? '<b>Your time was over, so the paper was submitted automatically.</b><br>' : ''}<b>${E(ST.name)}</b> · PRN ${E(ST.prn)}</p>
 <p>Started ${fmtT(ST.start)} · submitted ${fmtT(ST.end)} (${Math.max(1, Math.round((ST.end - ST.start) / 60000))} min)</p>
-<p>Attempted: <b>${ST.paper.filter(x => ST.ans[x.s] != null).length}</b> / ${ST.paper.length}${show ? ` · Score: <b style="font-size:1.3em">${ST.score} / ${ST.paper.length}</b>` : ''}</p>
+${show ? `<p style="font-size:1.35em;margin:.4em 0">Marks scored: <b>${ST.score} / ${ST.paper.length}</b></p>` : ''}<p>Attempted: <b>${ST.paper.filter(x => ST.ans[x.s] != null).length}</b> / ${ST.paper.length}</p>
 <p id="isaSaved">${ST.test ? 'Test mode – not saved.' : ST.saved ? '<span class="ok">✓ Saved for the teacher.</span>' : '<span class="err">⏳ Saving… keep this page open and the internet on until it says “Saved”.</span>'}</p>
-${ST.test ? '<p><button class="btn" id="isaReview">See answers of this test paper</button> <button class="btn ghost" id="isaAgain">Test again</button></p><div id="isaRv"></div>' : ST.saved ? '<p class="muted">Another student on this device? <button class="btn ghost" id="isaAgain">Start for another student</button></p>' : ''}</div></div>`;
-      const ag = $('#isaAgain'); if (ag) ag.onclick = () => { LS.del(key()); ST = null; pISA(); };
-      const rv = $('#isaReview'); if (rv) rv.onclick = () => { $('#isaRv').innerHTML = keyHtml(BANK, ST.paper, ST.ans); rv.remove(); };
+</div></div>`;
     };
     draw();
     if (!ST.test && !ST.saved) {
@@ -400,7 +397,7 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${E(r.p)}</td><td>${E(r.nm)}</td>
   window.addEventListener('beforeunload', e => { if (ST && !ST.done && ST.paper && !ST.test && $('#isaQ')) { e.preventDefault(); e.returnValue = ''; } });
   function navTab() {
     const c = CFG(), n = document.getElementById('nav'); if (!n || n.querySelector('[data-v="isa"]')) return;
-    if (c.show || c.review) n.insertAdjacentHTML('beforeend', '<a href="#isa" data-v="isa">ISA</a>');
+    if (c.show) n.insertAdjacentHTML('beforeend', '<a href="#isa" data-v="isa">ISA</a>');
   }
   navTab(); document.addEventListener('DOMContentLoaded', navTab);
   window.pISA = pISA;
