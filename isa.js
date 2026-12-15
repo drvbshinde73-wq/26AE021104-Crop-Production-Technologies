@@ -6,7 +6,7 @@
    Routes: #isa (exam / review) · #isa/test or #isa/test/3 (teacher test, nothing saved, optional minutes) · #isa/results (teacher). */
 (function () {
   const CFG = () => Object.assign({ show: false, open: true, from: '', to: '', minutes: 25, review: '', showScore: true }, window.CPT_ISA || {});
-  const EX = 'isa1', FILE = 'isa/isa1.json?v=202612154';
+  const EX = 'isa1', FILE = 'isa/isa1.json?v=202612155';
   const KV = 'https://keyvalue.immanuel.co/api/KeyVal', KVK = '8qckutt8';
   const CNT = 'https://abacus.jasoncameron.dev', NS = 'cpt-26ae021104';
   const S = crypto.subtle, te = new TextEncoder(), td = new TextDecoder();
@@ -170,14 +170,15 @@
     const test = mode == 'test', tm = test && +location.hash.split('/')[2] || CFG().minutes;
     R.innerHTML = `<div class="isa">${test ? `<div class="isa-test">TEST MODE – for the teacher. Nothing is saved; timer ${tm} min.${tm == CFG().minutes ? ' (Add /2 to the link for a 2-minute test.)' : ''}</div>` : ''}
 <h2>Internal Assessment (ISA) – 20 marks</h2>
-<p class="muted">26AE021104 Crop Production Technologies · Unit II and Unit III (Lectures 11–26, up to Irrigation and Mulching) and related assignments</p>
+<p class="muted">26AE021104 Crop Production Technologies · Unit II and Unit III (Lectures 11–24, up to Special Horticultural Practices)</p>
 <div class="card"><b>Instructions</b><ul class="rules">
 <li><b>20 multiple-choice questions, 1 mark each.</b> No negative marking.</li>
 <li>Time: <b>${tm} minutes</b>, counted from the moment <b>you</b> press Start. The paper is <b>submitted automatically</b> when your time ends.</li>
 <li>You may submit earlier with the <b>Submit</b> button.</li>
 <li>Every student gets a <b>different paper</b> (different versions, order and options).</li>
 <li>Use the question panel to move between questions. <b>Green</b> = answered, <b>red</b> = not answered, <b>purple</b> = marked for review, <b>grey</b> = not visited.</li>
-<li>Do not leave or close this page. Leaving the page is recorded. If the page closes by mistake, open it again on the <b>same phone</b> and enter the same PRN – your time keeps running.</li>
+<li><b>Do not leave this page</b> (no other app, tab, call or screen lock). The 1st and 2nd time you leave, you get a warning. <b>The 3rd time, your paper is submitted automatically.</b></li>
+<li>If the page closes by mistake, open it again on the <b>same phone</b> and enter the same PRN – your time keeps running (this also counts as leaving the page).</li>
 <li>You can attempt the ISA only <b>once</b>.</li></ul></div>
 <div class="card"><label class="f"><span>Full name</span><input type="text" id="isaName" autocomplete="name" maxlength="60" placeholder="e.g. Patil Rohan Sanjay"></label>
 <label class="f"><span>PRN</span><input type="text" id="isaPrn" autocomplete="off" maxlength="20" placeholder="Your PRN" style="text-transform:uppercase"></label>
@@ -278,7 +279,7 @@ ${x.p.map((o, d) => `<button class="isa-opt${sel === o ? ' sel' : ''}" data-o="$
 
   /* ---------- saving ---------- */
   function record(final, auto) {
-    return { e: EX, nm: ST.name, p: ST.prn, st: ST.start, en: final ? ST.end : 0, f: final ? (auto ? 2 : 1) : 0, sw: ST.sw, t: Date.now(),
+    return { e: EX, nm: ST.name, p: ST.prn, st: ST.start, en: final ? ST.end : 0, f: final ? (auto == 'switch' ? 3 : auto ? 2 : 1) : 0, sw: ST.sw, t: Date.now(),
       a: ST.paper.map(x => [x.s, x.v, ST.ans[x.s] ?? -1]) };
   }
   function queueSave() { clearTimeout(saveT); saveT = setTimeout(() => save(false), 4000); }
@@ -296,7 +297,7 @@ ${x.p.map((o, d) => `<button class="isa-opt${sel === o ? ' sel' : ''}" data-o="$
   async function submit(auto) {
     if (!ST || ST.done) return;
     clearInterval(timer); clearTimeout(saveT);
-    ST.done = true; ST.auto = !!auto; ST.end = Math.min(Date.now(), deadline()); ST.score = scoreOf(BANK, ST.paper, ST.ans);
+    ST.done = true; ST.auto = auto || false; ST.end = Math.min(Date.now(), deadline()); ST.score = scoreOf(BANK, ST.paper, ST.ans);
     persist();
     finished(root(), auto);
   }
@@ -306,7 +307,7 @@ ${x.p.map((o, d) => `<button class="isa-opt${sel === o ? ' sel' : ''}" data-o="$
     const show = CFG().showScore || ST.test;
     const draw = () => {
       R.innerHTML = `<div class="isa">${ST.test ? '<div class="isa-test">TEST MODE – nothing was saved</div>' : ''}<h2>ISA submitted ✅</h2>
-<div class="card"><p>${auto ? '<b>Your time was over, so the paper was submitted automatically.</b><br>' : ''}<b>${E(ST.name)}</b> · PRN ${E(ST.prn)}</p>
+<div class="card"><p>${ST.auto == 'switch' ? '<b>You left the exam page 3 times, so your paper was submitted automatically.</b><br>' : ST.auto ? '<b>Your time was over, so the paper was submitted automatically.</b><br>' : ''}<b>${E(ST.name)}</b> · PRN ${E(ST.prn)}</p>
 <p>Started ${fmtT(ST.start)} · submitted ${fmtT(ST.end)} (${Math.max(1, Math.round((ST.end - ST.start) / 60000))} min)</p>
 <p>Attempted: <b>${ST.paper.filter(x => ST.ans[x.s] != null).length}</b> / ${ST.paper.length}${show ? ` · Score: <b style="font-size:1.3em">${ST.score} / ${ST.paper.length}</b>` : ''}</p>
 <p id="isaSaved">${ST.test ? 'Test mode – not saved.' : ST.saved ? '<span class="ok">✓ Saved for the teacher.</span>' : '<span class="err">⏳ Saving… keep this page open and the internet on until it says “Saved”.</span>'}</p>
@@ -331,7 +332,7 @@ ${paper ? `<div>${it.my == null ? '<b style="color:#c62828">Not answered</b>' : 
   async function review(R) {
     R.innerHTML = '<div class="isa"><p>Loading…</p></div>';
     try { await loadData(); const bank = await unseal(String(CFG().review).toUpperCase(), DATA.bank);
-      R.innerHTML = `<div class="isa"><h2>ISA – questions with answers</h2><p class="muted">Unit II and Unit III (Lectures 11–26). Every question had two versions (a and b); each student received one of them.</p><div class="card">${keyHtml(bank)}</div></div>`;
+      R.innerHTML = `<div class="isa"><h2>ISA – questions with answers</h2><p class="muted">Unit II and Unit III (Lectures 11–24). Every question had two versions (a and b); each student received one of them.</p><div class="card">${keyHtml(bank)}</div></div>`;
     } catch (e) { R.innerHTML = '<div class="isa"><p>The answers are not available yet.</p></div>'; }
   }
 
@@ -352,7 +353,7 @@ ${paper ? `<div>${it.my == null ? '<b style="color:#c62828">Not answered</b>' : 
       for (const r of recs) {
         r.score = r.a.reduce((t, [s, v, c]) => t + (c >= 0 && c === bank[s][v].a ? 1 : 0), 0);
         r.att = r.a.filter(x => x[2] >= 0).length;
-        r.stat = r.f == 1 ? 'Submitted' : r.f == 2 ? 'Auto-submitted (time over)' : now > r.st + lim ? 'Not submitted – last saved answers' : 'Writing now…';
+        r.stat = r.f == 1 ? 'Submitted' : r.f == 2 ? 'Auto-submitted (time over)' : r.f == 3 ? 'Auto-submitted (left page 3 times)' : now > r.st + lim ? 'Not submitted – last saved answers' : 'Writing now…';
         const o = byP[r.p]; if (!o || (r.f && !o.f) || (!!r.f == !!o.f && r.t > o.t)) byP[r.p] = r;
       }
       const rows = Object.values(byP).sort((a, b) => String(a.p).localeCompare(String(b.p), undefined, { numeric: true }));
@@ -384,8 +385,17 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${E(r.p)}</td><td>${E(r.nm)}</td>
 
   /* ---------- page-leave tracking, nav tab ---------- */
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && ST && !ST.done && ST.paper && root() && $('#isaQ')) { ST.sw = (ST.sw || 0) + 1; persist(); queueSave(); }
-    else if (!document.hidden && ST && !ST.done && $('#isaQ')) { toast(`You left the exam page (${ST.sw} time${ST.sw == 1 ? '' : 's'}). This is recorded.`); tick(); }
+    if (document.hidden && ST && !ST.done && ST.paper && root() && $('#isaQ')) {
+      ST.sw = (ST.sw || 0) + 1; persist();
+      if (ST.sw >= 3) submit('switch'); else queueSave();
+    }
+    else if (!document.hidden && ST && !ST.done && $('#isaQ') && ST.sw) {
+      tick(); if (ST.done) return;
+      document.querySelector('.isa-modal.lw')?.remove();
+      const d = document.createElement('div'); d.className = 'isa-modal lw';
+      d.innerHTML = `<div style="border:3px solid #c62828"><h3 style="margin-top:0;color:#c62828">⚠ Warning ${ST.sw} of 2</h3><p>You left the exam page (${ST.sw} time${ST.sw == 1 ? '' : 's'}).</p><p><b>${ST.sw == 1 ? 'If you leave 2 more times' : 'If you leave once more'}, your paper will be submitted automatically.</b></p><button class="btn" data-ok>Continue the exam</button></div>`;
+      document.body.appendChild(d); d.querySelector('[data-ok]').onclick = () => d.remove();
+    }
   });
   window.addEventListener('beforeunload', e => { if (ST && !ST.done && ST.paper && !ST.test && $('#isaQ')) { e.preventDefault(); e.returnValue = ''; } });
   function navTab() {
