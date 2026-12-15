@@ -6,7 +6,7 @@
    Routes: #isa (exam / review) · #isa/test or #isa/test/3 (teacher test, nothing saved, optional minutes) · #isa/results (teacher). */
 (function () {
   const CFG = () => Object.assign({ show: false, open: true, from: '', to: '', minutes: 25, review: '', showScore: true }, window.CPT_ISA || {});
-  const EX = 'isa1', FILE = 'isa/isa1.json?v=202612151';
+  const EX = 'isa1', FILE = 'isa/isa1.json?v=202612152';
   const KV = 'https://keyvalue.immanuel.co/api/KeyVal', KVK = '8qckutt8';
   const CNT = 'https://abacus.jasoncameron.dev', NS = 'cpt-26ae021104';
   const S = crypto.subtle, te = new TextEncoder(), td = new TextDecoder();
