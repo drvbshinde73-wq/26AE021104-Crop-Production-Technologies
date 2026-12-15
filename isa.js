@@ -6,7 +6,7 @@
    Routes: #isa (exam / review) · #isa/test or #isa/test/3 (teacher test, nothing saved, optional minutes) · #isa/results (teacher). */
 (function () {
   const CFG = () => Object.assign({ show: false, open: true, from: '', to: '', minutes: 25, review: '', showScore: true }, window.CPT_ISA || {});
-  const EX = 'isa1', FILE = 'isa/isa1.json?v=202612152';
+  const EX = 'isa1', FILE = 'isa/isa1.json?v=202612153';
   const KV = 'https://keyvalue.immanuel.co/api/KeyVal', KVK = '8qckutt8';
   const CNT = 'https://abacus.jasoncameron.dev', NS = 'cpt-26ae021104';
   const S = crypto.subtle, te = new TextEncoder(), td = new TextDecoder();
@@ -15,8 +15,8 @@
   const LS = { get: k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
   const ub = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
   const bu = u => { let s = ''; new Uint8Array(u).forEach(x => s += String.fromCharCode(x)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
-  const fmtT = ms => new Date(ms).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  const fmtD = ms => new Date(ms).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const fmtT = ms => new Date(ms).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const fmtD = ms => new Date(ms).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 
   /* ---------- styles ---------- */
   const css = document.createElement('style');
@@ -155,7 +155,7 @@
     if (ST && ST.paper) { try { await loadData(); BANK = await unseal(ST.code, DATA.bank); return exam(R); } catch (e) { LS.del(key()); ST = null; } }
     if (mode == 'exam' && windowState() != 'open') {
       const w = windowState(), c = CFG();
-      R.innerHTML = `<div class="isa"><h2>Internal Assessment (ISA)</h2><div class="card"><p>${w == 'early' ? `The ISA opens on <b>${E(fmtD(Date.parse(c.from)))}</b>.` : 'The ISA is <b>not open</b> at present.'}</p><p class="muted">Your teacher will tell you when to start.</p></div></div>`;
+      R.innerHTML = `<div class="isa"><h2>Internal Assessment (ISA)</h2><div class="card"><p>${w == 'early' ? `The ISA opens on <b>${E(fmtD(Date.parse(c.from)))}</b>.${c.to ? ` You can start it until <b>${E(fmtD(Date.parse(c.to)))}</b>; you get ${c.minutes} minutes from your start.` : ''}` : c.to && Date.now() > Date.parse(c.to) ? `The time to start the ISA ended at <b>${E(fmtD(Date.parse(c.to)))}</b>.` : 'The ISA is <b>not open</b> at present.'}</p><p class="muted">Your teacher will tell you when to start.</p></div></div>`;
       return;
     }
     startForm(R);
