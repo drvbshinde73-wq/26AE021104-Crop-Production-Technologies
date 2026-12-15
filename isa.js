@@ -87,6 +87,7 @@ body.isa-focus header.top,body.isa-focus footer,body.isa-focus #cpt-vc,body.isa-
 .isa-nm span{display:block;font-weight:700;margin-bottom:2px}.isa-nm b{font-weight:600;color:var(--muted,#777)}
 .isa-nm.ok{border:1.5px solid #2e7d32;background:#2e7d3214}.isa-nm.ok b{color:#2e7d32;font-weight:800;font-size:17px}.isa-nm.ok b::before{content:'✓ '}
 .isa-nm.bad{border-color:#c62828}.isa-nm.bad b{color:#c62828}
+.isa-otp{margin:6px 0 4px}.isa-otpm{font-size:14.5px;margin:8px 0;max-width:460px}.isa-otpm.ok{color:#2e7d32;font-weight:700}.isa-otpm.err{color:#c62828;font-weight:700}
 .isa-cl{margin:12px 0 0;font-size:14.5px}
 .isa-done{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 20px;margin:10px auto;max-width:560px}
 .isa-done .tick{width:74px;height:74px;border-radius:50%;background:#2e7d32;color:#fff;font-size:42px;display:grid;place-items:center;margin:0 auto 10px}
@@ -247,9 +248,12 @@ body.isa-focus header.top,body.isa-focus footer,body.isa-focus #cpt-vc,body.isa-
 <div class="isa-nm" id="isaNmBox"><span>2. Name</span><b id="isaName">Enter your Roll No – your name appears here</b></div>
 <label class="f"><span>3. PRN (13 digits)</span><input type="text" id="isaPrn" autocomplete="off" maxlength="13" inputmode="numeric" pattern="[0-9]*" placeholder="13-digit PRN"></label>
 <label class="f"><span>4. Email ID</span><input type="email" id="isaMail" autocomplete="email" maxlength="80" inputmode="email" placeholder="e.g. yourname@gmail.com"></label>
+${CFG().otp ? `<div class="isa-otp"><button class="btn ghost" id="isaSend" type="button">✉ Send code to my email</button><div id="isaOtpMsg" class="isa-otpm"></div>
+<label class="f" id="isaCodeL" hidden><span>5. Code from your email (6 digits)</span><input type="text" id="isaCode" autocomplete="one-time-code" maxlength="6" inputmode="numeric" pattern="[0-9]*" placeholder="6-digit code" style="max-width:200px;letter-spacing:4px;font-weight:800"></label></div>` : ''}
 <label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0"><input type="checkbox" id="isaAgree"> <span>I have read the instructions and will not use any unfair means.</span></label>
 <div class="err" id="isaErr"></div><button class="btn" id="isaStart">Start the ISA</button>${!test && CFG().to ? `<p class="isa-cl">⏳ Start closes in <b id="isaCd2"></b> (at ${E(fmtHM(Date.parse(CFG().to)))})</p>` : ''}</div></div>`;
     $('#isaStart').onclick = () => begin(tm);
+    if (CFG().otp) $('#isaSend').onclick = sendCode;
     $('#isaRoll').oninput = e => {
       const v = e.target.value = e.target.value.replace(/\D/g, ''), nm = ROSTER[+v], box = $('#isaNmBox');
       box.className = 'isa-nm' + (nm ? ' ok' : v ? ' bad' : '');
@@ -258,22 +262,54 @@ body.isa-focus header.top,body.isa-focus footer,body.isa-focus #cpt-vc,body.isa-
     if (!test && CFG().to) cdRun(Date.parse(CFG().to), () => { if (!ST) pISA(); }, '#isaCd2');
   }
 
+  /* ---------- email code (CPT_ISA.otp = Google Apps Script web-app URL, run from the teacher's Google account) ---------- */
+  const mailOk = m => /^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(m);
+  const otpCall = async q => (await tfetch(CFG().otp + '?' + new URLSearchParams(q), {}, 30000)).json();
+  async function sendCode() {
+    const roll = +$('#isaRoll').value, mail = $('#isaMail').value.trim().toLowerCase(), b = $('#isaSend'), msg = $('#isaOtpMsg');
+    const say = (t, ok) => { msg.className = 'isa-otpm ' + (ok ? 'ok' : 'err'); msg.textContent = t; };
+    if (!ROSTER[roll]) return say('First enter a correct Roll No.');
+    if (!mailOk(mail)) return say('First enter a valid email ID.');
+    b.disabled = true; b.textContent = 'Sending…'; say('', 1);
+    try {
+      const r = await otpCall({ a: 'send', roll, email: mail, name: ROSTER[roll] });
+      if (!r.ok) throw new Error(r.msg || '');
+      say(`✓ Code sent to ${mail}. Open your email (check Spam too), then type the 6-digit code below. It is valid for 15 minutes.`, 1);
+      $('#isaCodeL').hidden = false; $('#isaCode').focus();
+      let w = 60; const t = setInterval(() => { if (!document.body.contains(b)) return clearInterval(t); b.textContent = `Send again (${--w} s)`; if (w <= 0) { clearInterval(t); b.disabled = false; b.textContent = '✉ Send the code again'; } }, 1000);
+    } catch (e) {
+      b.disabled = false; b.textContent = '✉ Send code to my email';
+      say(e.message == 'wait' ? 'A code was just sent. Wait one minute before asking again.' : e.message == 'roll' ? 'This Roll No has already received a code on another email. Contact the teacher.' : 'Could not send the code. Check your internet and try again.');
+    }
+  }
+
   async function begin(tm) {
     const roll = +$('#isaRoll').value, name = ROSTER[roll] || '', mail = $('#isaMail').value.trim().toLowerCase(), prn = $('#isaPrn').value.trim().toUpperCase().replace(/\s+/g, ''), code = BK;
     const err = t => { $('#isaErr').textContent = t; b.disabled = false; b.textContent = 'Start the ISA'; }, b = $('#isaStart');
     if (!name) return err('Please enter a correct Roll No – your name must appear.');
     if (!/^\d{13}$/.test(prn)) return err('PRN must be exactly 13 digits (numbers only).');
-    if (!/^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(mail)) return err('Please enter a valid email ID (e.g. yourname@gmail.com).');
+    if (!mailOk(mail)) return err('Please enter a valid email ID (e.g. yourname@gmail.com).');
+    const otp = CFG().otp ? ($('#isaCode')?.value || '').trim() : '';
+    if (CFG().otp && !/^\d{6}$/.test(otp)) return err('Press “Send code to my email” and type the 6-digit code from your email.');
     if (!$('#isaAgree').checked) return err('Please tick the declaration.');
-    b.disabled = true; b.textContent = 'Opening…';
+    b.disabled = true;
+    if (CFG().otp) {
+      b.textContent = 'Checking code…';
+      try { const r = await otpCall({ a: 'check', roll, email: mail, code: otp }); if (!r.ok) return err(r.msg == 'tries' ? 'Too many wrong codes. Press “Send the code again” for a new code.' : 'Wrong or expired code. Check the latest email, or send the code again.'); }
+      catch (e) { return err('Could not check the code. Check your internet and try again.'); }
+    }
+    b.textContent = 'Opening…';
     try { await loadData(); } catch (e) { return err('Could not load the paper. Check your internet and try again.'); }
     try { BANK = await unseal(code, DATA.bank); } catch (e) { return err('Could not open the paper. Please refresh the page and try again.'); }
     const h = (await sha(EX + ':' + prn)).slice(0, 16);
-    ST = { name, roll, mail, prn, h, code, min: tm, start: Date.now(), n: null, ans: {}, mk: {}, seen: {}, cur: 0, sw: 0, done: false, saved: false, test: mode == 'test' };
+    ST = { name, roll, mail, ev: !!CFG().otp, prn, h, code, min: tm, start: Date.now(), n: null, ans: {}, mk: {}, seen: {}, cur: 0, sw: 0, done: false, saved: false, test: mode == 'test' };
     if (mode == 'exam') {
       b.textContent = 'Registering…';
       try {
+        const rv = await kvGet(EX + 'R' + roll);     // one Roll No = one PRN
+        if (rv && rv !== h) { ST = null; return err(`Roll No ${roll} has already been used with another PRN. Contact the teacher.`); }
         const v = await kvGet(EX + 't' + h);
+        if (!rv) await kvSet(EX + 'R' + roll, h);
         if (/^D/.test(v)) { ST = null; return err('This PRN has already submitted the ISA. Contact the teacher if this is a mistake.'); }
         const m = /^(\d+)-(\d+)$/.exec(v || '');
         if (m) { ST.start = +m[1]; ST.n = +m[2]; toast('Resuming your attempt – the timer started at ' + fmtT(ST.start)); }
@@ -362,7 +398,7 @@ ${x.p.map((o, d) => `<button class="isa-opt${sel === o ? ' sel' : ''}" data-o="$
 
   /* ---------- saving ---------- */
   function record(final, auto) {
-    return { e: EX, nm: ST.name, r: ST.roll, m: ST.mail, p: ST.prn, st: ST.start, en: final ? ST.end : 0, f: final ? (auto == 'switch' ? 3 : auto ? 2 : 1) : 0, sw: ST.sw, t: Date.now(),
+    return { e: EX, nm: ST.name, r: ST.roll, m: ST.mail, v: ST.ev ? 1 : 0, p: ST.prn, st: ST.start, en: final ? ST.end : 0, f: final ? (auto == 'switch' ? 3 : auto ? 2 : 1) : 0, sw: ST.sw, t: Date.now(),
       a: ST.paper.map(x => [x.s, x.v, ST.ans[x.s] ?? -1]) };
   }
   function queueSave() { clearTimeout(saveT); saveT = setTimeout(() => save(false), 20000); }   // batched: one save per 20 s of changes (light on slow networks)
