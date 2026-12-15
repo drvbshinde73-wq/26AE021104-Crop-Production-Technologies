@@ -43,9 +43,11 @@ window.CPT_PPT = {
 window.CPT_UNIT_PDF = { 1: true, 2: true, 3: false };
 
 /* Feedback comments hidden from the Beyond page. Add either the comment id ("c12")
-   or {name:"…", text:"…"} (text optional = hide every comment by that name). */
+   or {name:"…", text:"…"} (text optional = hide every comment by that name; name optional = hide every comment with that text). */
 window.CPT_HIDE_COMMENTS = [
-  { name: "ABC", text: "Very good" }
+  { name: "ABC", text: "Very good" },
+  { name: "tgrdgr" },
+  { text: "tgrdgr" }
 ];
 
 /* ISA online exam (#isa). See isa.js.

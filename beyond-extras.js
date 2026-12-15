@@ -215,7 +215,7 @@
     const HC = window.CPT_HIDE_COMMENTS || [], norm = v => String(v || '').trim().toLowerCase();
     const hidden = new Set(HC.filter(h => typeof h == 'string'));
     const hideObj = HC.filter(h => h && typeof h == 'object');
-    const isHidden = x => hidden.has(x.id) || hideObj.some(h => norm(h.name) == norm(x.name) && (!h.text || norm(h.text) == norm(x.text)));
+    const isHidden = x => hidden.has(x.id) || hideObj.some(h => (!h.name || norm(h.name) == norm(x.name)) && (!h.text || norm(h.text) == norm(x.text)) && (h.name || h.text));
     ST.comments = list.filter(x => x && x.text && !isHidden(x)).sort((a, b) => String(b.time).localeCompare(String(a.time)) || String(b.id || '').localeCompare(String(a.id || ''), undefined, { numeric: true }));
     ST.loaded = true;
   }

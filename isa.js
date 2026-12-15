@@ -7,7 +7,7 @@
 (function () {
   const CFG = () => Object.assign({ show: false, open: true, from: '', to: '', minutes: 25, review: '', showScore: true }, window.CPT_ISA || {});
   const BK = '2BSQWZ';   // paper key (students no longer type an exam code)
-  const EX = 'isa1', FILE = 'isa/isa1.json?v=202612156';
+  const EX = 'isa1', FILE = 'isa/isa1.json?v=202612157';
   const KV = 'https://keyvalue.immanuel.co/api/KeyVal', KVK = '8qckutt8';
   const CNT = 'https://abacus.jasoncameron.dev', NS = 'cpt-26ae021104';
   const S = crypto.subtle, te = new TextEncoder(), td = new TextDecoder();
@@ -17,6 +17,7 @@
   const ub = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
   const bu = u => { let s = ''; new Uint8Array(u).forEach(x => s += String.fromCharCode(x)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   const fmtT = ms => new Date(ms).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const fmtHM = ms => new Date(ms).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' });
   const fmtD = ms => new Date(ms).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 
   /* ---------- styles ---------- */
@@ -33,21 +34,38 @@
 .isa .err{color:#c62828;font-weight:700;margin:8px 0}.isa .ok{color:#2e7d32;font-weight:700}
 .isa ul.rules{margin:.4em 0;padding-left:1.2em}.isa ul.rules li{margin:.25em 0}
 .isa-test{background:#fff3cd;color:#5c4400;border:1px solid #e0c36a;border-radius:12px;padding:8px 14px;font-weight:700;margin-bottom:10px}
-.isa-top{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:12px}
-.isa-top .who{font-size:14px;line-height:1.3}.isa-top .who b{font-size:16px}
-.isa-clock{font:800 26px/1 ui-monospace,Consolas,monospace;padding:8px 14px;border-radius:12px;background:#2d5a3d;color:#fff;letter-spacing:1px}
+.isa-hero{background:linear-gradient(135deg,#2d5a3d,#3f7a52);color:#fff;border-radius:20px;padding:20px 22px;margin:6px 0 14px}
+.isa-hero h2{margin:0 0 4px;color:#fff}.isa-hero p{margin:0;opacity:.9}
+.isa-hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.isa-hero .chips span{background:#ffffff26;border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px}
+.isa-top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 0 0;margin-bottom:12px}
+.isa-top .row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.isa-top .who{font-size:13px;line-height:1.3;min-width:0;overflow:hidden}.isa-top .who b{font-size:15px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.isa-top .right{display:flex;gap:8px;align-items:center;flex:none}
+.isa-clock{font:800 22px/1 ui-monospace,Consolas,monospace;padding:8px 12px;border-radius:12px;background:#2d5a3d;color:#fff;letter-spacing:1px;display:flex;align-items:center;gap:6px}
 .isa-clock.low{background:#c62828;animation:isaBlink 1s steps(2) infinite}@keyframes isaBlink{50%{opacity:.6}}
-.isa-wrap{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;align-items:start}
+.isa-bar{height:6px;background:var(--line);border-radius:6px;margin:8px 0 0;overflow:hidden}.isa-bar i{display:block;height:100%;background:#2e7d32;width:0;transition:width .3s}
+.isa-net{font-size:12.5px;font-weight:700;margin:5px 0 6px;display:flex;gap:6px;align-items:center;color:var(--muted,#777)}
+.isa-net i{width:9px;height:9px;border-radius:50%;background:#2e7d32;display:inline-block}.isa-net.off i{background:#e53935}.isa-net.off{color:#c62828}
+.isa-wrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:start}
 .isa-q{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;user-select:none;-webkit-user-select:none}
-.isa-q .qn{font-size:14px;color:var(--muted,#777);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.isa-q .qt{font-size:19px;line-height:1.5;margin:10px 0 14px;font-weight:600}
-.isa-opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:inherit;font-size:17px;line-height:1.4;margin:8px 0;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:inherit;cursor:pointer}
-.isa-opt .k{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-weight:800;font-size:14px}
-.isa-opt.sel{border-color:#2e7d32;background:#2e7d3218}.isa-opt.sel .k{background:#2e7d32;border-color:#2e7d32;color:#fff}
-.isa-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.isa-side{position:sticky;top:80px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
-.isa-side h3{margin:0 0 10px;font-size:16px}
-.isa-pal{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.isa-q .qn{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.isa-q .qn .no{background:#2d5a3d;color:#fff;border-radius:999px;padding:4px 12px;font-weight:800}
+.isa-q .qn .mkd{color:#6a1b9a;font-weight:700}
+.isa-q .qt{font-size:19px;line-height:1.5;margin:12px 0 14px;font-weight:600}
+.isa-opt{display:flex;gap:12px;align-items:center;width:100%;min-height:54px;text-align:left;font:inherit;font-size:17px;line-height:1.35;margin:9px 0;padding:11px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:inherit;cursor:pointer;transition:border-color .15s,background .15s;-webkit-tap-highlight-color:transparent}
+.isa-opt:hover{border-color:#7aa886}
+.isa-opt .k{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid #9aa59c;display:grid;place-items:center;font-weight:800;font-size:15px}
+.isa-opt .t{flex:1}.isa-opt .ck{flex:none;font-weight:900;color:#2e7d32;opacity:0;font-size:20px}
+.isa-opt.sel{border-color:#2e7d32;background:#2e7d321a}.isa-opt.sel .k{background:#2e7d32;border-color:#2e7d32;color:#fff}.isa-opt.sel .ck{opacity:1}
+.isa-clr{background:none;border:0;color:#c62828;font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:4px 0;text-decoration:underline}
+.isa-clr[disabled]{visibility:hidden}
+.isa-nav{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;margin-top:14px}
+.isa-nav .btn{justify-content:center;padding:12px 10px}
+.isa .btn.mk{background:none;border-color:#6a1b9a;color:#6a1b9a}.isa .btn.mk.on{background:#6a1b9a;color:#fff}
+.isa-side{position:sticky;top:110px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.isa-side summary{font-weight:800;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.isa-side summary::-webkit-details-marker{display:none}.isa-side summary .arr{transition:transform .2s}.isa-side details[open] summary .arr{transform:rotate(180deg)}
+.isa-pal{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:12px}
 .isa-pal button{font:700 15px inherit;font-family:inherit;aspect-ratio:1;border-radius:10px;border:2px solid transparent;cursor:pointer;position:relative;padding:0}
 .st-nv{background:#e7e3dc;color:#444}.st-na{background:#e53935;color:#fff}.st-an{background:#2e7d32;color:#fff}.st-mk{background:#6a1b9a;color:#fff}
 .st-am{background:#6a1b9a;color:#fff}.st-am::after{content:'';position:absolute;right:3px;bottom:3px;width:9px;height:9px;border-radius:50%;background:#7cd67f;border:1.5px solid #fff}
@@ -57,16 +75,23 @@
 .isa-leg b{text-align:right}
 .isa-modal{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:9999;padding:16px}
 .isa-modal>div{background:var(--bg);color:inherit;border-radius:18px;padding:20px 22px;max-width:440px;width:100%}
-.isa-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;z-index:9998;font-weight:700;max-width:92vw;text-align:center}
+.isa-toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;z-index:9998;font-weight:700;max-width:92vw;text-align:center}
+body.isa-focus header.top,body.isa-focus footer,body.isa-focus #cpt-vc,body.isa-focus .bk-top{display:none!important}
+.isa-done{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 20px;margin:10px auto;max-width:560px}
+.isa-done .tick{width:74px;height:74px;border-radius:50%;background:#2e7d32;color:#fff;font-size:42px;display:grid;place-items:center;margin:0 auto 10px}
+.isa-done h2{color:#2e7d32}
+.isa-done .score{font-size:44px;font-weight:900;color:#2d5a3d;margin:8px 0 0}.isa-done .score small{font-size:20px;color:var(--muted,#777)}
+.isa-done .meta{display:grid;grid-template-columns:auto auto;gap:4px 14px;justify-content:center;text-align:left;font-size:15px;margin:14px 0}
 .isa-tab{width:100%;border-collapse:collapse;font-size:14px}.isa-tab th,.isa-tab td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
 .isa-tab th{background:#2d5a3d;color:#fff;position:sticky;top:0}
 .isa-key{counter-reset:k}.isa-key .kq{border-top:1px dashed var(--line);padding:10px 0}
 .isa-key .kq ol{margin:.3em 0 .3em 1.2em;padding:0}.isa-key .kq li.c{color:#2e7d32;font-weight:800}
 .isa-key small{color:var(--muted,#777)}
-@media (max-width:820px){.isa-wrap{grid-template-columns:1fr}.isa-side{position:static;order:-1;padding:10px}
- .isa-pal{grid-template-columns:repeat(10,1fr);gap:5px}.isa-pal button{font-size:13px;border-radius:8px}.isa-leg{grid-template-columns:auto 1fr auto auto 1fr auto;font-size:12.5px}
- #isaSub2{display:none}.isa-side h3{display:none}.isa-leg{margin:8px 0 0}
- .isa-q .qt{font-size:17.5px}.isa-opt{font-size:16px}.isa-clock{font-size:22px}}
+@media (max-width:820px){.isa{padding:10px 12px 96px}.isa-wrap{grid-template-columns:1fr;gap:10px}.isa-side{position:static;order:-1;padding:10px 12px;border-radius:14px}
+ .isa-pal{grid-template-columns:repeat(10,1fr);gap:5px}.isa-pal button{font-size:13px;border-radius:8px}.isa-leg{grid-template-columns:auto 1fr auto auto 1fr auto;font-size:12.5px;margin:10px 0 0}
+ #isaSub2{display:none}.isa-q{padding:14px}.isa-q .qt{font-size:17.5px}.isa-opt{font-size:16px}.isa-clock{font-size:19px;padding:7px 10px}
+ .isa-top .btn{padding:8px 13px;font-size:14px}
+ .isa-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));margin:0;box-shadow:0 -4px 14px #0002}}
 `;
   document.head.appendChild(css);
 
@@ -98,11 +123,16 @@
   const sha = async s => [...new Uint8Array(await S.digest('SHA-256', te.encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
 
   /* ---------- shared store (same free services as the feedback comments) ---------- */
-  const kvGet = async k => { const r = await fetch(`${KV}/GetValue/${KVK}/${k}`); if (!r.ok) throw new Error('store'); return (await r.json()) || ''; };
-  const kvSet = async (k, v) => { const r = await fetch(`${KV}/UpdateValue/${KVK}/${k}/${v}`, { method: 'POST' }); if (!r.ok) throw new Error('store'); };
+  /* fetch with a time limit (slow mobile networks): a stuck request fails after `ms` and is retried by the caller */
+  async function tfetch(url, opt = {}, ms = 20000) {
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
+    try { return await fetch(url, Object.assign({ signal: ac.signal, cache: 'no-store' }, opt)); } finally { clearTimeout(t); }
+  }
+  const kvGet = async k => { const r = await tfetch(`${KV}/GetValue/${KVK}/${k}`); if (!r.ok) throw new Error('store'); return (await r.json()) || ''; };
+  const kvSet = async (k, v) => { const r = await tfetch(`${KV}/UpdateValue/${KVK}/${k}/${v}`, { method: 'POST' }); if (!r.ok) throw new Error('store'); };
   async function kvWriteBig(k, v) {
     const parts = v.match(/.{1,200}/g);
-    for (const [i, p] of parts.entries()) await kvSet(`${k}p${i}`, p);
+    await Promise.all(parts.map((p, i) => kvSet(`${k}p${i}`, p)));   // parts in parallel: fewer round trips on slow networks
     await kvSet(k, 'P' + parts.length);
   }
   async function kvReadBig(k) {
@@ -111,12 +141,18 @@
     const parts = await Promise.all([...Array(+v.slice(1)).keys()].map(i => kvGet(`${k}p${i}`)));
     return parts.some(x => !x) ? '' : parts.join('');
   }
-  const counterHit = async () => { const r = await fetch(`${CNT}/hit/${NS}/${EX}-n`); const n = Number((await r.json()).value); if (!n) throw new Error('count'); return n; };
-  const counterGet = async () => { const r = await fetch(`${CNT}/get/${NS}/${EX}-n`); if (r.status === 404) return 0; return Number((await r.json()).value) || 0; };
+  const counterHit = async () => { const r = await tfetch(`${CNT}/hit/${NS}/${EX}-n`); const n = Number((await r.json()).value); if (!n) throw new Error('count'); return n; };
+  const counterGet = async () => { const r = await tfetch(`${CNT}/get/${NS}/${EX}-n`); if (r.status === 404) return 0; return Number((await r.json()).value) || 0; };
 
   /* ---------- paper ---------- */
   let DATA = null;
-  const loadData = async () => DATA || (DATA = await (await fetch(FILE)).json());
+  async function loadData() {            // small file (~15 KB); retried up to 4 times on a weak network
+    if (DATA) return DATA;
+    for (let k = 0; ; k++) {
+      try { const r = await tfetch(FILE, { cache: 'default' }, 25000); if (!r.ok) throw 0; return DATA = await r.json(); }
+      catch (e) { if (k >= 3) throw e; await new Promise(r => setTimeout(r, 2000 * (k + 1))); }
+    }
+  }
   function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   const shuffle = (arr, r) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   /* Version pattern: 256 twenty-bit code words, any two of which differ in at least 8 positions.
@@ -150,7 +186,7 @@
 
   /* ---------- pages ---------- */
   async function pISA() {
-    clearInterval(timer);
+    clearInterval(timer); document.body.classList.remove('isa-focus');
     const parts = location.hash.slice(1).split('/');
     mode = parts[1] == 'test' ? 'test' : parts[1] == 'results' ? 'results' : 'exam';
     const R = root(); if (!R) return;
@@ -169,8 +205,8 @@
   function startForm(R) {
     const test = mode == 'test', tm = test && +location.hash.split('/')[2] || CFG().minutes;
     R.innerHTML = `<div class="isa">${test ? `<div class="isa-test">TEST MODE – for the teacher. Nothing is saved; timer ${tm} min.${tm == CFG().minutes ? ' (Add /2 to the link for a 2-minute test.)' : ''}</div>` : ''}
-<h2>Internal Assessment (ISA) – 20 marks</h2>
-<p class="muted">26AE021104 Crop Production Technologies · Unit II and Unit III (Lectures 11–24, up to Special Horticultural Practices)</p>
+<div class="isa-hero"><h2>Internal Assessment (ISA)</h2><p>26AE021104 Crop Production Technologies · Unit II and Unit III (Lectures 11–24)</p>
+<div class="chips"><span>📝 20 MCQs</span><span>✅ 20 marks</span><span>⏱ ${tm} minutes</span><span>🚫 No negative marking</span></div></div>
 <div class="card"><b>Instructions</b><ul class="rules">
 <li><b>20 multiple-choice questions, 1 mark each.</b> No negative marking.</li>
 <li>Time: <b>${tm} minutes</b>, counted from the moment <b>you</b> press Start. The paper is <b>submitted automatically</b> when your time ends.</li>
@@ -179,7 +215,8 @@
 <li>Use the question panel to move between questions. <b>Green</b> = answered, <b>red</b> = not answered, <b>purple</b> = marked for review, <b>grey</b> = not visited.</li>
 <li><b>Do not leave this page</b> (no other app, tab, call or screen lock). The 1st and 2nd time you leave, you get a warning. <b>The 3rd time, your paper is submitted automatically.</b></li>
 <li>If the page closes by mistake, open it again on the <b>same phone</b> and enter the same PRN – your time keeps running (this also counts as leaving the page).</li>
-<li>Enter your <b>13-digit PRN</b> correctly. You can attempt the ISA only <b>once</b>.</li></ul></div>
+<li>Enter your <b>13-digit PRN</b> correctly. You can attempt the ISA only <b>once</b>.</li>
+<li><b>Weak internet?</b> Once the paper opens, it works even if the network drops. Your answers stay on the phone and are sent when the network returns – just keep the page open.</li></ul></div>
 <div class="card"><label class="f"><span>Full name</span><input type="text" id="isaName" autocomplete="name" maxlength="60" placeholder="e.g. Patil Rohan Sanjay"></label>
 <label class="f"><span>PRN (13 digits)</span><input type="text" id="isaPrn" autocomplete="off" maxlength="13" inputmode="numeric" pattern="[0-9]*" placeholder="13-digit PRN"></label>
 <label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0"><input type="checkbox" id="isaAgree"> <span>I have read the instructions and will not use any unfair means.</span></label>
@@ -215,17 +252,27 @@
 
   /* ---------- exam screen ---------- */
   function exam(R) {
+    const wide = matchMedia('(min-width:821px)').matches; document.body.classList.add('isa-focus'); scrollTo(0, 0);
     R.innerHTML = `<div class="isa">${ST.test ? '<div class="isa-test">TEST MODE – nothing is saved</div>' : ''}
-<div class="isa-top"><div class="who"><b>${E(ST.name)}</b><br>PRN ${E(ST.prn)} · started ${fmtT(ST.start)} · ends ${fmtT(deadline())}</div>
-<div style="display:flex;gap:10px;align-items:center"><div class="isa-clock" id="isaClock">--:--</div><button class="btn warn" id="isaSub">Submit</button></div></div>
+<div class="isa-top"><div class="row"><div class="who"><b>${E(ST.name)}</b>PRN ${E(ST.prn)} · ends ${fmtHM(deadline())}</div>
+<div class="right"><div class="isa-clock" id="isaClock" title="Time left">⏱ --:--</div><button class="btn warn" id="isaSub">Submit</button></div></div>
+<div class="isa-bar"><i id="isaBar"></i></div><div class="isa-net" id="isaNet"></div></div>
 <div class="isa-wrap"><div class="isa-q" id="isaQ"></div>
-<aside class="isa-side"><h3>Questions</h3><div class="isa-pal" id="isaPal"></div><div class="isa-leg" id="isaLeg"></div>
-<button class="btn warn" style="width:100%;justify-content:center" id="isaSub2">Submit ISA</button></aside></div></div>`;
+<aside class="isa-side"><details id="isaDet" ${wide ? 'open' : ''}><summary><span id="isaSum">Questions</span><span class="arr">▾</span></summary>
+<div class="isa-pal" id="isaPal"></div><div class="isa-leg" id="isaLeg"></div>
+<button class="btn warn" style="width:100%;justify-content:center" id="isaSub2">Submit ISA</button></details></aside></div></div>`;
     $('#isaSub').onclick = $('#isaSub2').onclick = confirmSubmit;
     $('#isaPal').onclick = e => { const b = e.target.closest('button[data-i]'); if (b) go(+b.dataset.i); };
     $('#isaQ').addEventListener('contextmenu', e => e.preventDefault());
     $('#isaQ').addEventListener('copy', e => e.preventDefault());
-    go(ST.cur || 0); tick(); clearInterval(timer); timer = setInterval(tick, 500);
+    go(ST.cur || 0); tick(); net(); clearInterval(timer); timer = setInterval(tick, 500);
+  }
+  function net() {                       // connection + save status line
+    const d = $('#isaNet'); if (!d || !ST) return;
+    const on = navigator.onLine !== false;
+    d.className = 'isa-net' + (on ? '' : ' off');
+    d.innerHTML = on ? ST.test ? '<i></i> Online · test mode, answers are not sent' : `<i></i> Online${ST.lastSave ? ' · answers saved at ' + fmtHM(ST.lastSave) : ''}`
+      : '<i></i> No internet – keep writing. Answers are kept on this phone and sent when the network returns.';
   }
   function status(i) {
     const s = ST.paper[i].s, a = ST.ans[s] != null, m = ST.mk[s];
@@ -235,23 +282,25 @@
     const P = $('#isaPal'); if (!P) return;
     P.innerHTML = ST.paper.map((x, i) => `<button data-i="${i}" class="st-${status(i)}${i == ST.cur ? ' cur' : ''}" title="Question ${i + 1}">${i + 1}</button>`).join('');
     const c = { an: 0, na: 0, nv: 0, mk: 0, am: 0 }; ST.paper.forEach((x, i) => c[status(i)]++);
+    const done = c.an + c.am, n = ST.paper.length;
+    $('#isaSum').innerHTML = `Questions · attempted <b>${done}/${n}</b>`; $('#isaBar').style.width = (100 * done / n) + '%';
     $('#isaLeg').innerHTML = [['an', 'Answered', c.an], ['na', 'Not answered', c.na], ['nv', 'Not visited', c.nv], ['mk', 'Marked for review', c.mk], ['am', 'Answered + marked', c.am]]
       .map(([k, t, n]) => `<i class="st-${k}"></i><span>${t}</span><b>${n}</b>`).join('') + `<span></span><span><b>Attempted</b></span><b>${c.an + c.am} / ${ST.paper.length}</b>`;
   }
   function go(i) {
-    i = Math.max(0, Math.min(ST.paper.length - 1, i)); ST.cur = i;
+    i = Math.max(0, Math.min(ST.paper.length - 1, i)); if (i != ST.cur) scrollTo(0, 0); ST.cur = i;
     const x = ST.paper[i], q = BANK[x.s][x.v]; ST.seen[x.s] = 1; persist();
     const sel = ST.ans[x.s];
-    $('#isaQ').innerHTML = `<div class="qn"><span>Question <b>${i + 1}</b> of ${ST.paper.length} · 1 mark</span><span>${ST.mk[x.s] ? '🟣 Marked for review' : ''}</span></div>
+    $('#isaQ').innerHTML = `<div class="qn"><span class="no">Question ${i + 1} / ${ST.paper.length}</span><span class="mkd">${ST.mk[x.s] ? '★ Marked for review' : ''}</span><span class="muted">1 mark</span></div>
 <div class="qt">${E(q.q)}</div>
-${x.p.map((o, d) => `<button class="isa-opt${sel === o ? ' sel' : ''}" data-o="${o}"><span class="k">${'ABCD'[d]}</span><span>${E(q.o[o])}</span></button>`).join('')}
-<div class="isa-nav"><button class="btn ghost" id="isaPrev" ${i == 0 ? 'disabled' : ''}>← Previous</button>
-<button class="btn ghost" id="isaClr" ${sel == null ? 'disabled' : ''}>Clear answer</button>
-<button class="btn ghost" id="isaMk">${ST.mk[x.s] ? 'Unmark review' : 'Mark for review'}</button>
-<button class="btn" id="isaNext">${i == ST.paper.length - 1 ? 'Save' : 'Save &amp; Next →'}</button></div>`;
+${x.p.map((o, d) => `<button class="isa-opt${sel === o ? ' sel' : ''}" data-o="${o}"><span class="k">${'ABCD'[d]}</span><span class="t">${E(q.o[o])}</span><span class="ck">✓</span></button>`).join('')}
+<button class="isa-clr" id="isaClr" ${sel == null ? 'disabled' : ''}>✕ Clear my answer</button>
+<div class="isa-nav"><button class="btn ghost" id="isaPrev" ${i == 0 ? 'disabled' : ''}>‹ Prev</button>
+<button class="btn mk${ST.mk[x.s] ? ' on' : ''}" id="isaMk">★ ${ST.mk[x.s] ? 'Marked' : 'Review'}</button>
+<button class="btn" id="isaNext">${i == ST.paper.length - 1 ? 'Finish ✓' : 'Next ›'}</button></div>`;
     $('#isaQ').querySelectorAll('.isa-opt').forEach(b => b.onclick = () => { ST.ans[x.s] = +b.dataset.o; persist(); queueSave(); go(i); });
     $('#isaPrev').onclick = () => go(i - 1);
-    $('#isaNext').onclick = () => i == ST.paper.length - 1 ? (palette(), toast('Answer saved. Press Submit when you are ready.')) : go(i + 1);
+    $('#isaNext').onclick = () => i == ST.paper.length - 1 ? confirmSubmit() : go(i + 1);
     $('#isaClr').onclick = () => { delete ST.ans[x.s]; persist(); queueSave(); go(i); };
     $('#isaMk').onclick = () => { ST.mk[x.s] = ST.mk[x.s] ? 0 : 1; persist(); go(i); };
     palette();
@@ -262,7 +311,7 @@ ${x.p.map((o, d) => `<button class="isa-opt${sel === o ? ' sel' : ''}" data-o="$
     const left = deadline() - Date.now(), c = $('#isaClock');
     if (left <= 0) { clearInterval(timer); return submit(true); }
     if (!c) return;
-    const s = Math.ceil(left / 1000); c.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    const s = Math.ceil(left / 1000); c.textContent = `⏱ ${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
     c.classList.toggle('low', left < 120000);
     if (left < 300000 && !warned5) { warned5 = true; toast('5 minutes left'); }
     if (left < 60000 && !warned1) { warned1 = true; toast('1 minute left – the paper will be submitted automatically'); }
@@ -281,7 +330,7 @@ ${x.p.map((o, d) => `<button class="isa-opt${sel === o ? ' sel' : ''}" data-o="$
     return { e: EX, nm: ST.name, p: ST.prn, st: ST.start, en: final ? ST.end : 0, f: final ? (auto == 'switch' ? 3 : auto ? 2 : 1) : 0, sw: ST.sw, t: Date.now(),
       a: ST.paper.map(x => [x.s, x.v, ST.ans[x.s] ?? -1]) };
   }
-  function queueSave() { clearTimeout(saveT); saveT = setTimeout(() => save(false), 4000); }
+  function queueSave() { clearTimeout(saveT); saveT = setTimeout(() => save(false), 20000); }   // batched: one save per 20 s of changes (light on slow networks)
   let saving = false;
   async function save(final) {
     if (!ST || ST.test || saving) return final ? false : undefined;
@@ -289,32 +338,37 @@ ${x.p.map((o, d) => `<button class="isa-opt${sel === o ? ' sel' : ''}" data-o="$
     try {
       if (ST.n == null) { ST.n = await counterHit(); await kvSet(EX + 't' + ST.h, `${ST.start}-${ST.n}`); persist(); }
       await kvWriteBig(EX + 'r' + ST.n, await encFor(DATA.pub, record(final || ST.done, ST.auto)));
-      if (final || ST.done) { await kvSet(EX + 't' + ST.h, 'D' + ST.n); ST.saved = true; persist(); }
-      saving = false; return true;
-    } catch (e) { saving = false; return false; }
+      if (final || ST.done) { await kvSet(EX + 't' + ST.h, 'D' + ST.n); ST.saved = true; }
+      ST.lastSave = Date.now(); persist(); saving = false; net(); return true;
+    } catch (e) { saving = false; if (!final) { clearTimeout(saveT); saveT = setTimeout(() => save(false), 30000); } return false; }
   }
   async function submit(auto) {
     if (!ST || ST.done) return;
     clearInterval(timer); clearTimeout(saveT);
     ST.done = true; ST.auto = auto || false; ST.end = Math.min(Date.now(), deadline()); ST.score = scoreOf(BANK, ST.paper, ST.ans);
     persist();
-    finished(root(), auto);
+    document.body.classList.remove('isa-focus'); finished(root(), auto);
   }
   async function finished(R, auto) {
     if (!R) return;
     if (!BANK && ST.code) { try { await loadData(); BANK = await unseal(ST.code, DATA.bank); } catch (e) {} }
     const show = CFG().showScore || ST.test;
     const draw = () => {
-      R.innerHTML = `<div class="isa">${ST.test ? '<div class="isa-test">TEST MODE – nothing was saved</div>' : ''}<h2>🎉 Congratulations! Your ISA paper is submitted.</h2>
-<div class="card"><p>${ST.auto == 'switch' ? '<b>You left the exam page 3 times, so your paper was submitted automatically.</b><br>' : ST.auto ? '<b>Your time was over, so the paper was submitted automatically.</b><br>' : ''}<b>${E(ST.name)}</b> · PRN ${E(ST.prn)}</p>
-<p>Started ${fmtT(ST.start)} · submitted ${fmtT(ST.end)} (${Math.max(1, Math.round((ST.end - ST.start) / 60000))} min)</p>
-${show ? `<p style="font-size:1.35em;margin:.4em 0">Marks scored: <b>${ST.score} / ${ST.paper.length}</b></p>` : ''}<p>Attempted: <b>${ST.paper.filter(x => ST.ans[x.s] != null).length}</b> / ${ST.paper.length}</p>
-<p id="isaSaved">${ST.test ? 'Test mode – not saved.' : ST.saved ? '<span class="ok">✓ Saved for the teacher.</span>' : '<span class="err">⏳ Saving… keep this page open and the internet on until it says “Saved”.</span>'}</p>
+      R.innerHTML = `<div class="isa">${ST.test ? '<div class="isa-test">TEST MODE – nothing was saved</div>' : ''}<div class="isa-done"><div class="tick">✓</div>
+<h2>🎉 Congratulations!<br>Your ISA paper is submitted.</h2>
+${ST.auto == 'switch' ? '<p class="err">You left the exam page 3 times, so your paper was submitted automatically.</p>' : ST.auto ? '<p><b>Your time was over, so the paper was submitted automatically.</b></p>' : ''}
+${show ? `<div class="muted">Marks scored</div><div class="score">${ST.score} <small>/ ${ST.paper.length}</small></div>` : ''}
+<div class="meta"><span>Name</span><b>${E(ST.name)}</b><span>PRN</span><b>${E(ST.prn)}</b><span>Attempted</span><b>${ST.paper.filter(x => ST.ans[x.s] != null).length} / ${ST.paper.length}</b>
+<span>Time</span><b>${fmtHM(ST.start)} – ${fmtHM(ST.end)} (${Math.max(1, Math.round((ST.end - ST.start) / 60000))} min)</b></div>
+<p id="isaSaved">${ST.test ? 'Test mode – not saved.' : ST.saved ? '<span class="ok">✓ Saved for the teacher. You may close this page.</span>' : `<span class="err">⏳ Sending to the teacher… ${navigator.onLine === false ? 'No internet now – it will be sent automatically when the network returns.' : ''} Keep this page open until it says “Saved”.</span>`}</p>
 </div></div>`;
     };
     draw();
     if (!ST.test && !ST.saved) {
-      for (let k = 0; k < 40 && !ST.saved; k++) { if (await save(true)) break; await new Promise(r => setTimeout(r, 5000)); }
+      for (let k = 0; k < 120 && ST && !ST.saved; k++) {          // keep trying for ~30 min; wakes early when the network returns
+        if (await save(true)) break; if (root() && ST) draw();
+        await new Promise(r => { const t = setTimeout(r, Math.min(5000 * (k + 1), 20000)); addEventListener('online', () => { clearTimeout(t); r(); }, { once: true }); });
+      }
       if (root() && ST) draw();
     }
   }
@@ -394,6 +448,9 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${E(r.p)}</td><td>${E(r.nm)}</td>
       document.body.appendChild(d); d.querySelector('[data-ok]').onclick = () => d.remove();
     }
   });
+  addEventListener('online', () => { net(); if (ST && !ST.done && !ST.test && ST.paper) save(false); });
+  addEventListener('offline', net);
+  addEventListener('hashchange', () => { if (!/^#isa/.test(location.hash)) document.body.classList.remove('isa-focus'); });
   window.addEventListener('beforeunload', e => { if (ST && !ST.done && ST.paper && !ST.test && $('#isaQ')) { e.preventDefault(); e.returnValue = ''; } });
   function navTab() {
     const c = CFG(), n = document.getElementById('nav'); if (!n || n.querySelector('[data-v="isa"]')) return;
