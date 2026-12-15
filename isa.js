@@ -8,6 +8,8 @@
   const CFG = () => Object.assign({ show: false, open: true, from: '', to: '', minutes: 25, review: '', showScore: true }, window.CPT_ISA || {});
   const BK = '2BSQWZ';   // paper key (students no longer type an exam code)
   const EX = 'isa1', FILE = 'isa/isa1.json?v=202612157';
+  /* Class list (B.Tech Agril Engg Sem I, Div-1): roll number → name. Student types the roll number; the name fills in. */
+  const ROSTER = {"1":"Shree Vikas Adake","2":"Pranav Govind Alankar","3":"Maithili Ramesh Arbole","4":"Arun Balu Kore","5":"Nilesh Sachin Ayare","6":"Ayush Sachin Daphale","7":"Hema Pradeep Barage","8":"Mahadev Kedari Biradar","10":"Aditya Dattatray Deshmane","11":"Shreya Pravin Gaikwad","12":"Yash Sushant Harge","13":"Aditya Yashovijay Kage","14":"Shivraj Anandrao Kalase Patil","15":"Shivam Shashikant Kamble","16":"Mansi Nivas Karande","17":"Sneha Prashant Khobare","18":"Rutuja Dilip Koravi","19":"Tejas Vishwas Kore","20":"Krushnat Prakash Kondekar","22":"Sayali Pandurang Kumbhar","23":"Siddhesh Gurubasappa Kumbhar","24":"Sourabh Ravindra Malkar","25":"Siddhesh Satish Mohite","26":"Avdhut Prakash Naik","27":"Prathamesh Ashok Nalavade","28":"Nalavade Vedant Mahadev","29":"Himmat Nisar Nandgave","30":"Atharva Rohan Nimbalkar","31":"Nisha Nitin Vanakudre","32":"Omkar Ananda Ghadge","33":"Aishwarya Dhananjay Patil","34":"Durvank Sandip Patil","35":"Parshw Rajgonda Patil","36":"Piyush Prakash Patil","37":"Pranav Shahaji Patil","38":"Sachin Pramod Patil","39":"Satyajit Pintu Patil","40":"Yash Kallappa Patil","41":"Varad Rahul Pawale","42":"Athin Somnath Pujari","43":"Sandesh Sakharam Rane","44":"Mahesh Maruti Sagar","45":"Pruthviraj Vishnu Salunkhe","46":"Shreya Rajagouda Patil","47":"Ayush Suresh Sutar","48":"Pragati Dhanajirao Thorat","49":"Samruddhi Mahendra Vatharakar","50":"Aaryan Pandurang Yadav","51":"Ganesh Iragounda Patil","52":"Neel Mahesh Mulik","53":"Priyanka Pravin Kharat","54":"Samruddhi Govind Jadhav","55":"Suyog Samir Patil","56":"Tanishka Amarsinh Patil","57":"Shivtej Santosh Deshmukh","58":"Sairaj Shamrao Patil","59":"Pranav Mahesh Kanase","60":"Om Subhash Talap"};
   const KV = 'https://keyvalue.immanuel.co/api/KeyVal', KVK = '8qckutt8';
   const CNT = 'https://abacus.jasoncameron.dev', NS = 'cpt-26ae021104';
   const S = crypto.subtle, te = new TextEncoder(), td = new TextDecoder();
@@ -27,7 +29,7 @@
 .isa h2{margin:.2em 0 .4em}
 .isa .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin:14px 0}
 .isa label.f{display:block;margin:10px 0}.isa label.f span{display:block;font-weight:700;margin-bottom:4px}
-.isa input[type=text],.isa input[type=password]{width:100%;max-width:420px;box-sizing:border-box;font:inherit;font-size:17px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:inherit}
+.isa input[type=text],.isa input[type=password],.isa input[type=email]{width:100%;max-width:420px;box-sizing:border-box;font:inherit;font-size:17px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:inherit}
 .isa .btn{display:inline-flex;align-items:center;gap:6px;font:700 15px inherit;font-family:inherit;padding:10px 18px;border-radius:999px;border:1.5px solid var(--soil);background:var(--soil);color:var(--bg);cursor:pointer}
 .isa .btn.ghost{background:none;color:var(--soil)}.isa .btn.warn{background:#c62828;border-color:#c62828;color:#fff}
 .isa .btn[disabled]{opacity:.45;cursor:not-allowed}
@@ -81,6 +83,10 @@ body.isa-focus header.top,body.isa-focus footer,body.isa-focus #cpt-vc,body.isa-
 .isa-cd .cdl{font-weight:700;opacity:.9}.isa-cd .cd{display:flex;justify-content:center;gap:10px;margin:12px 0;flex-wrap:wrap}
 .isa-cd .cd span{background:#ffffff22;border-radius:14px;padding:10px 4px;min-width:72px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
 .isa-cd .cd b{display:block;font:900 38px/1.1 ui-monospace,Consolas,monospace;letter-spacing:0;text-transform:none}
+.isa-nm{margin:10px 0;padding:10px 12px;border:1.5px dashed var(--line);border-radius:10px;max-width:420px;box-sizing:border-box}
+.isa-nm span{display:block;font-weight:700;margin-bottom:2px}.isa-nm b{font-weight:600;color:var(--muted,#777)}
+.isa-nm.ok{border:1.5px solid #2e7d32;background:#2e7d3214}.isa-nm.ok b{color:#2e7d32;font-weight:800;font-size:17px}.isa-nm.ok b::before{content:'✓ '}
+.isa-nm.bad{border-color:#c62828}.isa-nm.bad b{color:#c62828}
 .isa-cl{margin:12px 0 0;font-size:14.5px}
 .isa-done{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 20px;margin:10px auto;max-width:560px}
 .isa-done .tick{width:74px;height:74px;border-radius:50%;background:#2e7d32;color:#fff;font-size:42px;display:grid;place-items:center;margin:0 auto 10px}
@@ -234,28 +240,36 @@ body.isa-focus header.top,body.isa-focus footer,body.isa-focus #cpt-vc,body.isa-
 <li>Every student gets a <b>different paper</b> (different versions, order and options).</li>
 <li>Use the question panel to move between questions. <b>Green</b> = answered, <b>red</b> = not answered, <b>purple</b> = marked for review, <b>grey</b> = not visited.</li>
 <li><b>Do not leave this page</b> (no other app, tab, call or screen lock). The 1st and 2nd time you leave, you get a warning. <b>The 3rd time, your paper is submitted automatically.</b></li>
-<li>If the page closes by mistake, open it again on the <b>same phone</b> and enter the same PRN – your time keeps running (this also counts as leaving the page).</li>
-<li>Enter your <b>13-digit PRN</b> correctly. You can attempt the ISA only <b>once</b>.</li>
+<li>If the page closes by mistake, open it again on the <b>same phone</b> and enter the same Roll No and PRN – your time keeps running (this also counts as leaving the page).</li>
+<li>Enter your <b>Roll No</b> (your name appears), your <b>13-digit PRN</b> and a <b>valid email ID</b>. You can attempt the ISA only <b>once</b>.</li>
 <li><b>Weak internet?</b> Once the paper opens, it works even if the network drops. Your answers stay on the phone and are sent when the network returns – just keep the page open.</li></ul></div>
-<div class="card"><label class="f"><span>Full name</span><input type="text" id="isaName" autocomplete="name" maxlength="60" placeholder="e.g. Patil Rohan Sanjay"></label>
-<label class="f"><span>PRN (13 digits)</span><input type="text" id="isaPrn" autocomplete="off" maxlength="13" inputmode="numeric" pattern="[0-9]*" placeholder="13-digit PRN"></label>
+<div class="card"><label class="f"><span>1. Roll No</span><input type="text" id="isaRoll" autocomplete="off" maxlength="2" inputmode="numeric" pattern="[0-9]*" placeholder="e.g. 7" style="max-width:140px"></label>
+<div class="isa-nm" id="isaNmBox"><span>2. Name</span><b id="isaName">Enter your Roll No – your name appears here</b></div>
+<label class="f"><span>3. PRN (13 digits)</span><input type="text" id="isaPrn" autocomplete="off" maxlength="13" inputmode="numeric" pattern="[0-9]*" placeholder="13-digit PRN"></label>
+<label class="f"><span>4. Email ID</span><input type="email" id="isaMail" autocomplete="email" maxlength="80" inputmode="email" placeholder="e.g. yourname@gmail.com"></label>
 <label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0"><input type="checkbox" id="isaAgree"> <span>I have read the instructions and will not use any unfair means.</span></label>
 <div class="err" id="isaErr"></div><button class="btn" id="isaStart">Start the ISA</button>${!test && CFG().to ? `<p class="isa-cl">⏳ Start closes in <b id="isaCd2"></b> (at ${E(fmtHM(Date.parse(CFG().to)))})</p>` : ''}</div></div>`;
     $('#isaStart').onclick = () => begin(tm);
+    $('#isaRoll').oninput = e => {
+      const v = e.target.value = e.target.value.replace(/\D/g, ''), nm = ROSTER[+v], box = $('#isaNmBox');
+      box.className = 'isa-nm' + (nm ? ' ok' : v ? ' bad' : '');
+      $('#isaName').textContent = nm || (v ? 'Roll No ' + v + ' is not in the class list – check it' : 'Enter your Roll No – your name appears here');
+    };
     if (!test && CFG().to) cdRun(Date.parse(CFG().to), () => { if (!ST) pISA(); }, '#isaCd2');
   }
 
   async function begin(tm) {
-    const name = $('#isaName').value.trim().replace(/\s+/g, ' '), prn = $('#isaPrn').value.trim().toUpperCase().replace(/\s+/g, ''), code = BK;
+    const roll = +$('#isaRoll').value, name = ROSTER[roll] || '', mail = $('#isaMail').value.trim().toLowerCase(), prn = $('#isaPrn').value.trim().toUpperCase().replace(/\s+/g, ''), code = BK;
     const err = t => { $('#isaErr').textContent = t; b.disabled = false; b.textContent = 'Start the ISA'; }, b = $('#isaStart');
-    if (name.length < 3) return err('Please enter your full name.');
+    if (!name) return err('Please enter a correct Roll No – your name must appear.');
     if (!/^\d{13}$/.test(prn)) return err('PRN must be exactly 13 digits (numbers only).');
+    if (!/^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(mail)) return err('Please enter a valid email ID (e.g. yourname@gmail.com).');
     if (!$('#isaAgree').checked) return err('Please tick the declaration.');
     b.disabled = true; b.textContent = 'Opening…';
     try { await loadData(); } catch (e) { return err('Could not load the paper. Check your internet and try again.'); }
     try { BANK = await unseal(code, DATA.bank); } catch (e) { return err('Could not open the paper. Please refresh the page and try again.'); }
     const h = (await sha(EX + ':' + prn)).slice(0, 16);
-    ST = { name, prn, h, code, min: tm, start: Date.now(), n: null, ans: {}, mk: {}, seen: {}, cur: 0, sw: 0, done: false, saved: false, test: mode == 'test' };
+    ST = { name, roll, mail, prn, h, code, min: tm, start: Date.now(), n: null, ans: {}, mk: {}, seen: {}, cur: 0, sw: 0, done: false, saved: false, test: mode == 'test' };
     if (mode == 'exam') {
       b.textContent = 'Registering…';
       try {
@@ -348,7 +362,7 @@ ${x.p.map((o, d) => `<button class="isa-opt${sel === o ? ' sel' : ''}" data-o="$
 
   /* ---------- saving ---------- */
   function record(final, auto) {
-    return { e: EX, nm: ST.name, p: ST.prn, st: ST.start, en: final ? ST.end : 0, f: final ? (auto == 'switch' ? 3 : auto ? 2 : 1) : 0, sw: ST.sw, t: Date.now(),
+    return { e: EX, nm: ST.name, r: ST.roll, m: ST.mail, p: ST.prn, st: ST.start, en: final ? ST.end : 0, f: final ? (auto == 'switch' ? 3 : auto ? 2 : 1) : 0, sw: ST.sw, t: Date.now(),
       a: ST.paper.map(x => [x.s, x.v, ST.ans[x.s] ?? -1]) };
   }
   function queueSave() { clearTimeout(saveT); saveT = setTimeout(() => save(false), 20000); }   // batched: one save per 20 s of changes (light on slow networks)
@@ -379,7 +393,7 @@ ${x.p.map((o, d) => `<button class="isa-opt${sel === o ? ' sel' : ''}" data-o="$
 <h2>🎉 Congratulations!<br>Your ISA paper is submitted.</h2>
 ${ST.auto == 'switch' ? '<p class="err">You left the exam page 3 times, so your paper was submitted automatically.</p>' : ST.auto ? '<p><b>Your time was over, so the paper was submitted automatically.</b></p>' : ''}
 ${show ? `<div class="muted">Marks scored</div><div class="score">${ST.score} <small>/ ${ST.paper.length}</small></div>` : ''}
-<div class="meta"><span>Name</span><b>${E(ST.name)}</b><span>PRN</span><b>${E(ST.prn)}</b><span>Attempted</span><b>${ST.paper.filter(x => ST.ans[x.s] != null).length} / ${ST.paper.length}</b>
+<div class="meta"><span>Roll No</span><b>${E(ST.roll ?? '')}</b><span>Name</span><b>${E(ST.name)}</b><span>PRN</span><b>${E(ST.prn)}</b>${ST.mail ? `<span>Email</span><b style="word-break:break-all">${E(ST.mail)}</b>` : ''}<span>Attempted</span><b>${ST.paper.filter(x => ST.ans[x.s] != null).length} / ${ST.paper.length}</b>
 <span>Time</span><b>${fmtHM(ST.start)} – ${fmtHM(ST.end)} (${Math.max(1, Math.round((ST.end - ST.start) / 60000))} min)</b></div>
 <p id="isaSaved">${ST.test ? 'Test mode – not saved.' : ST.saved ? '<span class="ok">✓ Saved for the teacher. You may close this page.</span>' : `<span class="err">⏳ Sending to the teacher… ${navigator.onLine === false ? 'No internet now – it will be sent automatically when the network returns.' : ''} Keep this page open until it says “Saved”.</span>`}</p>
 </div></div>`;
@@ -428,14 +442,14 @@ ${paper ? `<div>${it.my == null ? '<b style="color:#c62828">Not answered</b>' : 
         r.stat = r.f == 1 ? 'Submitted' : r.f == 2 ? 'Auto-submitted (time over)' : r.f == 3 ? 'Auto-submitted (left page 3 times)' : now > r.st + lim ? 'Not submitted – last saved answers' : 'Writing now…';
         const o = byP[r.p]; if (!o || (r.f && !o.f) || (!!r.f == !!o.f && r.t > o.t)) byP[r.p] = r;
       }
-      const rows = Object.values(byP).sort((a, b) => String(a.p).localeCompare(String(b.p), undefined, { numeric: true }));
+      const rows = Object.values(byP).sort((a, b) => (a.r || 999) - (b.r || 999) || String(a.p).localeCompare(String(b.p), undefined, { numeric: true }));
       const nS = bank.length, mins = r => r.en ? ((r.en - r.st) / 60000).toFixed(1) : '';
       window.__isaRows = { rows, bank, nS, mins };
       b.disabled = false; b.textContent = 'Refresh';
       $('#isaRes').innerHTML = `<div class="card"><p><b>${rows.length}</b> student(s) · average <b>${rows.length ? (rows.reduce((t, r) => t + r.score, 0) / rows.length).toFixed(1) : 0}</b> / ${nS}
  · exam code: <b>${E(T.code)}</b></p><p><button class="btn" id="isaCsv">Download Excel (CSV)</button> <button class="btn ghost" id="isaKey">Question paper with answers</button></p>
-<div class="table-wrap" style="max-height:70vh;overflow:auto"><table class="isa-tab"><thead><tr><th>#</th><th>PRN</th><th>Name</th><th>Marks /${nS}</th><th>Attempted</th><th>Status</th><th>Started</th><th>Submitted</th><th>Minutes</th><th>Left page</th><th></th></tr></thead><tbody>
-${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${E(r.p)}</td><td>${E(r.nm)}</td><td><b>${r.score}</b></td><td>${r.att}</td><td>${E(r.stat)}</td><td>${fmtD(r.st)}</td><td>${r.en ? fmtT(r.en) : '–'}</td><td>${mins(r)}</td><td>${r.sw || 0}</td><td><button class="btn ghost" style="padding:4px 10px;font-size:13px" data-sv="${i}">Answers</button></td></tr>`).join('')}
+<div class="table-wrap" style="max-height:70vh;overflow:auto"><table class="isa-tab"><thead><tr><th>#</th><th>Roll</th><th>PRN</th><th>Name</th><th>Email</th><th>Marks /${nS}</th><th>Attempted</th><th>Status</th><th>Started</th><th>Submitted</th><th>Minutes</th><th>Left page</th><th></th></tr></thead><tbody>
+${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${E(r.r ?? '')}</td><td>${E(r.p)}</td><td>${E(r.nm)}</td><td>${E(r.m ?? '')}</td><td><b>${r.score}</b></td><td>${r.att}</td><td>${E(r.stat)}</td><td>${fmtD(r.st)}</td><td>${r.en ? fmtT(r.en) : '–'}</td><td>${mins(r)}</td><td>${r.sw || 0}</td><td><button class="btn ghost" style="padding:4px 10px;font-size:13px" data-sv="${i}">Answers</button></td></tr>`).join('')}
 </tbody></table></div><div id="isaOne"></div></div>`;
       $('#isaCsv').onclick = csv;
       $('#isaKey').onclick = () => { $('#isaOne').innerHTML = `<h3>Question bank (Q1a/Q1b … = the two versions of each question)</h3>${keyHtml(bank)}`; $('#isaOne').scrollIntoView(); };
@@ -446,10 +460,10 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${E(r.p)}</td><td>${E(r.nm)}</td>
   }
   function csv() {
     const { rows, bank, nS, mins } = window.__isaRows, q = s => `"${String(s ?? '').replace(/"/g, '""')}"`;
-    const head = ['PRN', 'Name', 'Marks (/' + nS + ')', 'Attempted', 'Status', 'Started', 'Submitted', 'Minutes', 'Times left page', ...[...Array(nS).keys()].map(i => 'Q' + (i + 1))];
+    const head = ['Roll No', 'PRN', 'Name', 'Email', 'Marks (/' + nS + ')', 'Attempted', 'Status', 'Started', 'Submitted', 'Minutes', 'Times left page', ...[...Array(nS).keys()].map(i => 'Q' + (i + 1))];
     const lines = [head.map(q).join(',')].concat(rows.map(r => {
       const per = Array(nS).fill(''); r.a.forEach(([s, v, c]) => per[s] = c < 0 ? 'NA' : c === bank[s][v].a ? 1 : 0);
-      return [r.p, r.nm, r.score, r.att, r.stat, fmtD(r.st), r.en ? fmtT(r.en) : '', mins(r), r.sw || 0, ...per].map(q).join(',');
+      return [r.r ?? '', r.p, r.nm, r.m ?? '', r.score, r.att, r.stat, fmtD(r.st), r.en ? fmtT(r.en) : '', mins(r), r.sw || 0, ...per].map(q).join(',');
     }));
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' }));
     a.download = 'ISA_Units_II_III_results.csv'; a.click();
