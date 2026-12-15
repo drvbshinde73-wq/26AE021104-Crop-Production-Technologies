@@ -1,0 +1,393 @@
+/* ISA online MCQ exam (route #isa).
+   - Questions are stored encrypted in isa/isa1.json; they open only with the exam code given in class.
+   - Each student gets one of two versions of every question; question order and options are shuffled per PRN.
+   - Every student has their own timer (CPT_ISA.minutes from the moment they start) and is auto-submitted when it ends.
+   - Answers are saved while writing and on submit, encrypted for the teacher (only the teacher password can read them).
+   Routes: #isa (exam / review) · #isa/test or #isa/test/3 (teacher test, nothing saved, optional minutes) · #isa/results (teacher). */
+(function () {
+  const CFG = () => Object.assign({ show: false, open: true, from: '', to: '', minutes: 25, review: '', showScore: true }, window.CPT_ISA || {});
+  const EX = 'isa1', FILE = 'isa/isa1.json?v=202612151';
+  const KV = 'https://keyvalue.immanuel.co/api/KeyVal', KVK = '8qckutt8';
+  const CNT = 'https://abacus.jasoncameron.dev', NS = 'cpt-26ae021104';
+  const S = crypto.subtle, te = new TextEncoder(), td = new TextDecoder();
+  const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const $ = s => document.querySelector(s);
+  const LS = { get: k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
+  const ub = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const bu = u => { let s = ''; new Uint8Array(u).forEach(x => s += String.fromCharCode(x)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const fmtT = ms => new Date(ms).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const fmtD = ms => new Date(ms).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+  /* ---------- styles ---------- */
+  const css = document.createElement('style');
+  css.textContent = `
+.isa{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+.isa h2{margin:.2em 0 .4em}
+.isa .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin:14px 0}
+.isa label.f{display:block;margin:10px 0}.isa label.f span{display:block;font-weight:700;margin-bottom:4px}
+.isa input[type=text],.isa input[type=password]{width:100%;max-width:420px;box-sizing:border-box;font:inherit;font-size:17px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:inherit}
+.isa .btn{display:inline-flex;align-items:center;gap:6px;font:700 15px inherit;font-family:inherit;padding:10px 18px;border-radius:999px;border:1.5px solid var(--soil);background:var(--soil);color:var(--bg);cursor:pointer}
+.isa .btn.ghost{background:none;color:var(--soil)}.isa .btn.warn{background:#c62828;border-color:#c62828;color:#fff}
+.isa .btn[disabled]{opacity:.45;cursor:not-allowed}
+.isa .err{color:#c62828;font-weight:700;margin:8px 0}.isa .ok{color:#2e7d32;font-weight:700}
+.isa ul.rules{margin:.4em 0;padding-left:1.2em}.isa ul.rules li{margin:.25em 0}
+.isa-test{background:#fff3cd;color:#5c4400;border:1px solid #e0c36a;border-radius:12px;padding:8px 14px;font-weight:700;margin-bottom:10px}
+.isa-top{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:12px}
+.isa-top .who{font-size:14px;line-height:1.3}.isa-top .who b{font-size:16px}
+.isa-clock{font:800 26px/1 ui-monospace,Consolas,monospace;padding:8px 14px;border-radius:12px;background:#2d5a3d;color:#fff;letter-spacing:1px}
+.isa-clock.low{background:#c62828;animation:isaBlink 1s steps(2) infinite}@keyframes isaBlink{50%{opacity:.6}}
+.isa-wrap{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;align-items:start}
+.isa-q{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;user-select:none;-webkit-user-select:none}
+.isa-q .qn{font-size:14px;color:var(--muted,#777);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.isa-q .qt{font-size:19px;line-height:1.5;margin:10px 0 14px;font-weight:600}
+.isa-opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:inherit;font-size:17px;line-height:1.4;margin:8px 0;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:inherit;cursor:pointer}
+.isa-opt .k{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-weight:800;font-size:14px}
+.isa-opt.sel{border-color:#2e7d32;background:#2e7d3218}.isa-opt.sel .k{background:#2e7d32;border-color:#2e7d32;color:#fff}
+.isa-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.isa-side{position:sticky;top:80px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.isa-side h3{margin:0 0 10px;font-size:16px}
+.isa-pal{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.isa-pal button{font:700 15px inherit;font-family:inherit;aspect-ratio:1;border-radius:10px;border:2px solid transparent;cursor:pointer;position:relative;padding:0}
+.st-nv{background:#e7e3dc;color:#444}.st-na{background:#e53935;color:#fff}.st-an{background:#2e7d32;color:#fff}.st-mk{background:#6a1b9a;color:#fff}
+.st-am{background:#6a1b9a;color:#fff}.st-am::after{content:'';position:absolute;right:3px;bottom:3px;width:9px;height:9px;border-radius:50%;background:#7cd67f;border:1.5px solid #fff}
+.isa-pal button.cur{outline:3px solid #f59f00;outline-offset:1px}
+.isa-leg{display:grid;grid-template-columns:auto 1fr auto;gap:6px 8px;align-items:center;font-size:13.5px;margin:12px 0}
+.isa-leg i{width:18px;height:18px;border-radius:5px;display:inline-block;position:relative}
+.isa-leg b{text-align:right}
+.isa-modal{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:9999;padding:16px}
+.isa-modal>div{background:var(--bg);color:inherit;border-radius:18px;padding:20px 22px;max-width:440px;width:100%}
+.isa-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;z-index:9998;font-weight:700;max-width:92vw;text-align:center}
+.isa-tab{width:100%;border-collapse:collapse;font-size:14px}.isa-tab th,.isa-tab td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.isa-tab th{background:#2d5a3d;color:#fff;position:sticky;top:0}
+.isa-key{counter-reset:k}.isa-key .kq{border-top:1px dashed var(--line);padding:10px 0}
+.isa-key .kq ol{margin:.3em 0 .3em 1.2em;padding:0}.isa-key .kq li.c{color:#2e7d32;font-weight:800}
+.isa-key small{color:var(--muted,#777)}
+@media (max-width:820px){.isa-wrap{grid-template-columns:1fr}.isa-side{position:static;order:-1;padding:10px}
+ .isa-pal{grid-template-columns:repeat(10,1fr);gap:5px}.isa-pal button{font-size:13px;border-radius:8px}.isa-leg{grid-template-columns:auto 1fr auto auto 1fr auto;font-size:12.5px}
+ #isaSub2{display:none}.isa-side h3{display:none}.isa-leg{margin:8px 0 0}
+ .isa-q .qt{font-size:17.5px}.isa-opt{font-size:16px}.isa-clock{font-size:22px}}
+`;
+  document.head.appendChild(css);
+
+  /* ---------- crypto ---------- */
+  async function kdf(pw, salt) {
+    const base = await S.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveKey']);
+    return S.deriveKey({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  }
+  async function unseal(pw, box) {
+    const pt = await S.decrypt({ name: 'AES-GCM', iv: ub(box.i) }, await kdf(pw, ub(box.s)), ub(box.c));
+    return JSON.parse(td.decode(pt));
+  }
+  async function encFor(pubJwk, obj) {          // ECDH (P-256) + AES-GCM → only the teacher's private key can read it
+    const pub = await S.importKey('jwk', pubJwk, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+    const eph = await S.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
+    const key = await S.deriveKey({ name: 'ECDH', public: pub }, eph.privateKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await S.encrypt({ name: 'AES-GCM', iv }, key, te.encode(JSON.stringify(obj))));
+    const raw = new Uint8Array(await S.exportKey('raw', eph.publicKey));
+    const all = new Uint8Array(raw.length + 12 + ct.length); all.set(raw); all.set(iv, raw.length); all.set(ct, raw.length + 12);
+    return bu(all);
+  }
+  async function decFrom(privKey, s) {
+    const all = ub(s), raw = all.slice(0, 65), iv = all.slice(65, 77), ct = all.slice(77);
+    const pub = await S.importKey('raw', raw, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+    const key = await S.deriveKey({ name: 'ECDH', public: pub }, privKey, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    return JSON.parse(td.decode(await S.decrypt({ name: 'AES-GCM', iv }, key, ct)));
+  }
+  const sha = async s => [...new Uint8Array(await S.digest('SHA-256', te.encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
+
+  /* ---------- shared store (same free services as the feedback comments) ---------- */
+  const kvGet = async k => { const r = await fetch(`${KV}/GetValue/${KVK}/${k}`); if (!r.ok) throw new Error('store'); return (await r.json()) || ''; };
+  const kvSet = async (k, v) => { const r = await fetch(`${KV}/UpdateValue/${KVK}/${k}/${v}`, { method: 'POST' }); if (!r.ok) throw new Error('store'); };
+  async function kvWriteBig(k, v) {
+    const parts = v.match(/.{1,200}/g);
+    for (const [i, p] of parts.entries()) await kvSet(`${k}p${i}`, p);
+    await kvSet(k, 'P' + parts.length);
+  }
+  async function kvReadBig(k) {
+    const v = await kvGet(k); if (!v) return '';
+    if (!/^P\d+$/.test(v)) return v;
+    const parts = await Promise.all([...Array(+v.slice(1)).keys()].map(i => kvGet(`${k}p${i}`)));
+    return parts.some(x => !x) ? '' : parts.join('');
+  }
+  const counterHit = async () => { const r = await fetch(`${CNT}/hit/${NS}/${EX}-n`); const n = Number((await r.json()).value); if (!n) throw new Error('count'); return n; };
+  const counterGet = async () => { const r = await fetch(`${CNT}/get/${NS}/${EX}-n`); if (r.status === 404) return 0; return Number((await r.json()).value) || 0; };
+
+  /* ---------- paper ---------- */
+  let DATA = null;
+  const loadData = async () => DATA || (DATA = await (await fetch(FILE)).json());
+  function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const shuffle = (arr, r) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function makePaper(hash, nSlots) {
+    const r = rng(parseInt(hash.slice(0, 8), 16));
+    const order = shuffle([...Array(nSlots).keys()], r);
+    return order.map(s => ({ s, v: r() < 0.5 ? 0 : 1, p: shuffle([0, 1, 2, 3], r) }));   // p[displayed] = original option index
+  }
+  const scoreOf = (bank, paper, ans) => paper.reduce((t, x) => t + (ans[x.s] != null && ans[x.s] === bank[x.s][x.v].a ? 1 : 0), 0);
+
+  /* ---------- state ---------- */
+  let ST = null, BANK = null, timer = null, saveT = null, mode = 'exam', toastT = null;
+  const key = () => mode == 'test' ? EX + '_test' : EX + '_st';
+  const persist = () => ST && LS.set(key(), ST);
+  const minutes = () => ST && ST.min || CFG().minutes;
+  const deadline = () => ST.start + minutes() * 60000;
+  function toast(t, ms = 3500) { let d = $('.isa-toast'); if (!d) { d = document.createElement('div'); d.className = 'isa-toast'; document.body.appendChild(d); } d.textContent = t; d.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => d.hidden = true, ms); }
+  const root = () => document.getElementById('isa-root');
+
+  function windowState() {
+    const c = CFG(), now = Date.now();
+    if (!c.open) return 'closed';
+    if (c.from && now < Date.parse(c.from)) return 'early';
+    if (c.to && now > Date.parse(c.to)) return 'closed';
+    return 'open';
+  }
+
+  /* ---------- pages ---------- */
+  async function pISA() {
+    clearInterval(timer);
+    const parts = location.hash.slice(1).split('/');
+    mode = parts[1] == 'test' ? 'test' : parts[1] == 'results' ? 'results' : 'exam';
+    const R = root(); if (!R) return;
+    if (mode == 'results') return results(R);
+    if (mode == 'exam' && CFG().review) return review(R);
+    ST = LS.get(key());
+    if (ST && ST.done) return finished(R);
+    if (ST && ST.paper) { try { await loadData(); BANK = await unseal(ST.code, DATA.bank); return exam(R); } catch (e) { LS.del(key()); ST = null; } }
+    if (mode == 'exam' && windowState() != 'open') {
+      const w = windowState(), c = CFG();
+      R.innerHTML = `<div class="isa"><h2>Internal Assessment (ISA)</h2><div class="card"><p>${w == 'early' ? `The ISA opens on <b>${E(fmtD(Date.parse(c.from)))}</b>.` : 'The ISA is <b>not open</b> at present.'}</p><p class="muted">Your teacher will tell you when to start.</p></div></div>`;
+      return;
+    }
+    startForm(R);
+  }
+
+  function startForm(R) {
+    const test = mode == 'test', tm = test && +location.hash.split('/')[2] || CFG().minutes;
+    R.innerHTML = `<div class="isa">${test ? `<div class="isa-test">TEST MODE – for the teacher. Nothing is saved; timer ${tm} min.${tm == CFG().minutes ? ' (Add /2 to the link for a 2-minute test.)' : ''}</div>` : ''}
+<h2>Internal Assessment (ISA) – 20 marks</h2>
+<p class="muted">26AE021104 Crop Production Technologies · Unit II and Unit III (Lectures 11–26, up to Irrigation and Mulching) and related assignments</p>
+<div class="card"><b>Instructions</b><ul class="rules">
+<li><b>20 multiple-choice questions, 1 mark each.</b> No negative marking.</li>
+<li>Time: <b>${tm} minutes</b>, counted from the moment <b>you</b> press Start. The paper is <b>submitted automatically</b> when your time ends.</li>
+<li>You may submit earlier with the <b>Submit</b> button.</li>
+<li>Every student gets a <b>different paper</b> (different versions, order and options).</li>
+<li>Use the question panel to move between questions. <b>Green</b> = answered, <b>red</b> = not answered, <b>purple</b> = marked for review, <b>grey</b> = not visited.</li>
+<li>Do not leave or close this page. Leaving the page is recorded. If the page closes by mistake, open it again on the <b>same phone</b> and enter the same PRN – your time keeps running.</li>
+<li>You can attempt the ISA only <b>once</b>.</li></ul></div>
+<div class="card"><label class="f"><span>Full name</span><input type="text" id="isaName" autocomplete="name" maxlength="60" placeholder="e.g. Patil Rohan Sanjay"></label>
+<label class="f"><span>PRN</span><input type="text" id="isaPrn" autocomplete="off" maxlength="20" placeholder="Your PRN" style="text-transform:uppercase"></label>
+<label class="f"><span>Exam code (given by the teacher)</span><input type="text" id="isaCode" autocomplete="off" maxlength="20" style="text-transform:uppercase"></label>
+<label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0"><input type="checkbox" id="isaAgree"> <span>I have read the instructions and will not use any unfair means.</span></label>
+<div class="err" id="isaErr"></div><button class="btn" id="isaStart">Start the ISA</button></div></div>`;
+    $('#isaStart').onclick = () => begin(tm);
+  }
+
+  async function begin(tm) {
+    const name = $('#isaName').value.trim().replace(/\s+/g, ' '), prn = $('#isaPrn').value.trim().toUpperCase().replace(/\s+/g, ''), code = $('#isaCode').value.trim().toUpperCase();
+    const err = t => { $('#isaErr').textContent = t; b.disabled = false; b.textContent = 'Start the ISA'; }, b = $('#isaStart');
+    if (name.length < 3) return err('Please enter your full name.');
+    if (!/^[A-Z0-9/-]{4,20}$/.test(prn)) return err('Please enter a valid PRN (letters and numbers only).');
+    if (!$('#isaAgree').checked) return err('Please tick the declaration.');
+    b.disabled = true; b.textContent = 'Opening…';
+    try { await loadData(); } catch (e) { return err('Could not load the paper. Check your internet and try again.'); }
+    try { BANK = await unseal(code, DATA.bank); } catch (e) { return err('Wrong exam code.'); }
+    const h = (await sha(EX + ':' + prn)).slice(0, 16);
+    ST = { name, prn, h, code, min: tm, start: Date.now(), n: null, ans: {}, mk: {}, seen: {}, cur: 0, sw: 0, done: false, saved: false, test: mode == 'test' };
+    ST.paper = makePaper(h, BANK.length);
+    if (mode == 'exam') {
+      b.textContent = 'Registering…';
+      try {
+        const v = await kvGet(EX + 't' + h);
+        if (/^D/.test(v)) { ST = null; return err('This PRN has already submitted the ISA. Contact the teacher if this is a mistake.'); }
+        const m = /^(\d+)-(\d+)$/.exec(v || '');
+        if (m) { ST.start = +m[1]; ST.n = +m[2]; toast('Resuming your attempt – the timer started at ' + fmtT(ST.start)); }
+        else { ST.n = await counterHit(); await kvSet(EX + 't' + h, `${ST.start}-${ST.n}`); }
+      } catch (e) { ST.n = null; }   // offline: start anyway, register while saving
+      if (Date.now() >= deadline()) { persist(); return submit(true); }
+    }
+    persist(); save(false); exam(root());
+  }
+
+  /* ---------- exam screen ---------- */
+  function exam(R) {
+    R.innerHTML = `<div class="isa">${ST.test ? '<div class="isa-test">TEST MODE – nothing is saved</div>' : ''}
+<div class="isa-top"><div class="who"><b>${E(ST.name)}</b><br>PRN ${E(ST.prn)} · started ${fmtT(ST.start)} · ends ${fmtT(deadline())}</div>
+<div style="display:flex;gap:10px;align-items:center"><div class="isa-clock" id="isaClock">--:--</div><button class="btn warn" id="isaSub">Submit</button></div></div>
+<div class="isa-wrap"><div class="isa-q" id="isaQ"></div>
+<aside class="isa-side"><h3>Questions</h3><div class="isa-pal" id="isaPal"></div><div class="isa-leg" id="isaLeg"></div>
+<button class="btn warn" style="width:100%;justify-content:center" id="isaSub2">Submit ISA</button></aside></div></div>`;
+    $('#isaSub').onclick = $('#isaSub2').onclick = confirmSubmit;
+    $('#isaPal').onclick = e => { const b = e.target.closest('button[data-i]'); if (b) go(+b.dataset.i); };
+    $('#isaQ').addEventListener('contextmenu', e => e.preventDefault());
+    $('#isaQ').addEventListener('copy', e => e.preventDefault());
+    go(ST.cur || 0); tick(); clearInterval(timer); timer = setInterval(tick, 500);
+  }
+  function status(i) {
+    const s = ST.paper[i].s, a = ST.ans[s] != null, m = ST.mk[s];
+    return m && a ? 'am' : m ? 'mk' : a ? 'an' : ST.seen[s] ? 'na' : 'nv';
+  }
+  function palette() {
+    const P = $('#isaPal'); if (!P) return;
+    P.innerHTML = ST.paper.map((x, i) => `<button data-i="${i}" class="st-${status(i)}${i == ST.cur ? ' cur' : ''}" title="Question ${i + 1}">${i + 1}</button>`).join('');
+    const c = { an: 0, na: 0, nv: 0, mk: 0, am: 0 }; ST.paper.forEach((x, i) => c[status(i)]++);
+    $('#isaLeg').innerHTML = [['an', 'Answered', c.an], ['na', 'Not answered', c.na], ['nv', 'Not visited', c.nv], ['mk', 'Marked for review', c.mk], ['am', 'Answered + marked', c.am]]
+      .map(([k, t, n]) => `<i class="st-${k}"></i><span>${t}</span><b>${n}</b>`).join('') + `<span></span><span><b>Attempted</b></span><b>${c.an + c.am} / ${ST.paper.length}</b>`;
+  }
+  function go(i) {
+    i = Math.max(0, Math.min(ST.paper.length - 1, i)); ST.cur = i;
+    const x = ST.paper[i], q = BANK[x.s][x.v]; ST.seen[x.s] = 1; persist();
+    const sel = ST.ans[x.s];
+    $('#isaQ').innerHTML = `<div class="qn"><span>Question <b>${i + 1}</b> of ${ST.paper.length} · 1 mark</span><span>${ST.mk[x.s] ? '🟣 Marked for review' : ''}</span></div>
+<div class="qt">${E(q.q)}</div>
+${x.p.map((o, d) => `<button class="isa-opt${sel === o ? ' sel' : ''}" data-o="${o}"><span class="k">${'ABCD'[d]}</span><span>${E(q.o[o])}</span></button>`).join('')}
+<div class="isa-nav"><button class="btn ghost" id="isaPrev" ${i == 0 ? 'disabled' : ''}>← Previous</button>
+<button class="btn ghost" id="isaClr" ${sel == null ? 'disabled' : ''}>Clear answer</button>
+<button class="btn ghost" id="isaMk">${ST.mk[x.s] ? 'Unmark review' : 'Mark for review'}</button>
+<button class="btn" id="isaNext">${i == ST.paper.length - 1 ? 'Save' : 'Save &amp; Next →'}</button></div>`;
+    $('#isaQ').querySelectorAll('.isa-opt').forEach(b => b.onclick = () => { ST.ans[x.s] = +b.dataset.o; persist(); queueSave(); go(i); });
+    $('#isaPrev').onclick = () => go(i - 1);
+    $('#isaNext').onclick = () => i == ST.paper.length - 1 ? (palette(), toast('Answer saved. Press Submit when you are ready.')) : go(i + 1);
+    $('#isaClr').onclick = () => { delete ST.ans[x.s]; persist(); queueSave(); go(i); };
+    $('#isaMk').onclick = () => { ST.mk[x.s] = ST.mk[x.s] ? 0 : 1; persist(); go(i); };
+    palette();
+  }
+  let warned5 = false, warned1 = false;
+  function tick() {
+    if (!ST || ST.done) return clearInterval(timer);
+    const left = deadline() - Date.now(), c = $('#isaClock');
+    if (left <= 0) { clearInterval(timer); return submit(true); }
+    if (!c) return;
+    const s = Math.ceil(left / 1000); c.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    c.classList.toggle('low', left < 120000);
+    if (left < 300000 && !warned5) { warned5 = true; toast('5 minutes left'); }
+    if (left < 60000 && !warned1) { warned1 = true; toast('1 minute left – the paper will be submitted automatically'); }
+  }
+  function confirmSubmit() {
+    const n = ST.paper.length, a = ST.paper.filter(x => ST.ans[x.s] != null).length, m = ST.paper.filter(x => ST.mk[x.s]).length;
+    const d = document.createElement('div'); d.className = 'isa-modal';
+    d.innerHTML = `<div><h3 style="margin-top:0">Submit the ISA?</h3><p>Answered: <b>${a}</b> / ${n}<br>Not answered: <b>${n - a}</b><br>Marked for review: <b>${m}</b></p>
+<p class="muted">After submitting you cannot change your answers.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn warn" data-y>Yes, submit</button><button class="btn ghost" data-n>Back to questions</button></div></div>`;
+    document.body.appendChild(d);
+    d.onclick = e => { if (e.target.closest('[data-y]')) { d.remove(); submit(false); } else if (e.target.closest('[data-n]') || e.target == d) d.remove(); };
+  }
+
+  /* ---------- saving ---------- */
+  function record(final, auto) {
+    return { e: EX, nm: ST.name, p: ST.prn, st: ST.start, en: final ? ST.end : 0, f: final ? (auto ? 2 : 1) : 0, sw: ST.sw, t: Date.now(),
+      a: ST.paper.map(x => [x.s, x.v, ST.ans[x.s] ?? -1]) };
+  }
+  function queueSave() { clearTimeout(saveT); saveT = setTimeout(() => save(false), 4000); }
+  let saving = false;
+  async function save(final) {
+    if (!ST || ST.test || saving) return final ? false : undefined;
+    saving = true;
+    try {
+      if (ST.n == null) { ST.n = await counterHit(); await kvSet(EX + 't' + ST.h, `${ST.start}-${ST.n}`); persist(); }
+      await kvWriteBig(EX + 'r' + ST.n, await encFor(DATA.pub, record(final || ST.done, ST.auto)));
+      if (final || ST.done) { await kvSet(EX + 't' + ST.h, 'D' + ST.n); ST.saved = true; persist(); }
+      saving = false; return true;
+    } catch (e) { saving = false; return false; }
+  }
+  async function submit(auto) {
+    if (!ST || ST.done) return;
+    clearInterval(timer); clearTimeout(saveT);
+    ST.done = true; ST.auto = !!auto; ST.end = Math.min(Date.now(), deadline()); ST.score = scoreOf(BANK, ST.paper, ST.ans);
+    persist();
+    finished(root(), auto);
+  }
+  async function finished(R, auto) {
+    if (!R) return;
+    if (!BANK && ST.code) { try { await loadData(); BANK = await unseal(ST.code, DATA.bank); } catch (e) {} }
+    const show = CFG().showScore || ST.test;
+    const draw = () => {
+      R.innerHTML = `<div class="isa">${ST.test ? '<div class="isa-test">TEST MODE – nothing was saved</div>' : ''}<h2>ISA submitted ✅</h2>
+<div class="card"><p>${auto ? '<b>Your time was over, so the paper was submitted automatically.</b><br>' : ''}<b>${E(ST.name)}</b> · PRN ${E(ST.prn)}</p>
+<p>Started ${fmtT(ST.start)} · submitted ${fmtT(ST.end)} (${Math.max(1, Math.round((ST.end - ST.start) / 60000))} min)</p>
+<p>Attempted: <b>${ST.paper.filter(x => ST.ans[x.s] != null).length}</b> / ${ST.paper.length}${show ? ` · Score: <b style="font-size:1.3em">${ST.score} / ${ST.paper.length}</b>` : ''}</p>
+<p id="isaSaved">${ST.test ? 'Test mode – not saved.' : ST.saved ? '<span class="ok">✓ Saved for the teacher.</span>' : '<span class="err">⏳ Saving… keep this page open and the internet on until it says “Saved”.</span>'}</p>
+${ST.test ? '<p><button class="btn" id="isaReview">See answers of this test paper</button> <button class="btn ghost" id="isaAgain">Test again</button></p><div id="isaRv"></div>' : ST.saved ? '<p class="muted">Another student on this device? <button class="btn ghost" id="isaAgain">Start for another student</button></p>' : ''}</div></div>`;
+      const ag = $('#isaAgain'); if (ag) ag.onclick = () => { LS.del(key()); ST = null; pISA(); };
+      const rv = $('#isaReview'); if (rv) rv.onclick = () => { $('#isaRv').innerHTML = keyHtml(BANK, ST.paper, ST.ans); rv.remove(); };
+    };
+    draw();
+    if (!ST.test && !ST.saved) {
+      for (let k = 0; k < 40 && !ST.saved; k++) { if (await save(true)) break; await new Promise(r => setTimeout(r, 5000)); }
+      if (root() && ST) draw();
+    }
+  }
+
+  /* ---------- answer key / review ---------- */
+  function keyHtml(bank, paper, ans) {
+    const items = paper ? paper.map(x => ({ q: bank[x.s][x.v], my: ans[x.s] })) : bank.flatMap((sl, s) => sl.map((q, v) => ({ q, tag: `Q${s + 1}${'ab'[v]}` })));
+    return `<div class="isa-key">${items.map((it, i) => `<div class="kq"><small>${it.tag || 'Q' + (i + 1)} · ${E(it.q.t)}</small><div><b>${E(it.q.q)}</b></div>
+<ol type="A">${it.q.o.map((o, k) => `<li class="${k == it.q.a ? 'c' : ''}">${E(o)}${k == it.q.a ? ' ✔' : ''}${it.my === k && k != it.q.a ? ' ✘ (your answer)' : ''}</li>`).join('')}</ol>
+${paper ? `<div>${it.my == null ? '<b style="color:#c62828">Not answered</b>' : it.my == it.q.a ? '<b class="ok">Correct</b>' : '<b style="color:#c62828">Wrong</b>'}</div>` : ''}<small>${E(it.q.e)}</small></div>`).join('')}</div>`;
+  }
+  async function review(R) {
+    R.innerHTML = '<div class="isa"><p>Loading…</p></div>';
+    try { await loadData(); const bank = await unseal(String(CFG().review).toUpperCase(), DATA.bank);
+      R.innerHTML = `<div class="isa"><h2>ISA – questions with answers</h2><p class="muted">Unit II and Unit III (Lectures 11–26). Every question had two versions (a and b); each student received one of them.</p><div class="card">${keyHtml(bank)}</div></div>`;
+    } catch (e) { R.innerHTML = '<div class="isa"><p>The answers are not available yet.</p></div>'; }
+  }
+
+  /* ---------- teacher: results ---------- */
+  function results(R) {
+    R.innerHTML = `<div class="isa"><h2>ISA results (teacher)</h2><div class="card"><label class="f"><span>Teacher password</span><input type="password" id="isaTp" autocomplete="off"></label>
+<div class="err" id="isaTe"></div><button class="btn" id="isaTg">Open results</button></div><div id="isaRes"></div></div>`;
+    $('#isaTg').onclick = async () => {
+      const b = $('#isaTg'); b.disabled = true; b.textContent = 'Opening…'; $('#isaTe').textContent = '';
+      let T, bank, priv;
+      try { await loadData(); T = await unseal($('#isaTp').value.trim(), DATA.teacher); bank = await unseal(T.code, DATA.bank);
+        priv = await S.importKey('jwk', T.priv, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey']); }
+      catch (e) { $('#isaTe').textContent = 'Wrong password.'; b.disabled = false; b.textContent = 'Open results'; return; }
+      b.textContent = 'Loading answers…';
+      let N = 0; try { N = await counterGet(); } catch (e) { $('#isaTe').textContent = 'Could not reach the result store. Check the internet and try again.'; }
+      const recs = (await Promise.all([...Array(N).keys()].map(async i => { try { const v = await kvReadBig(EX + 'r' + (i + 1)); return v ? Object.assign(await decFrom(priv, v), { n: i + 1 }) : null; } catch (e) { return null; } }))).filter(Boolean);
+      const now = Date.now(), lim = CFG().minutes * 60000, byP = {};
+      for (const r of recs) {
+        r.score = r.a.reduce((t, [s, v, c]) => t + (c >= 0 && c === bank[s][v].a ? 1 : 0), 0);
+        r.att = r.a.filter(x => x[2] >= 0).length;
+        r.stat = r.f == 1 ? 'Submitted' : r.f == 2 ? 'Auto-submitted (time over)' : now > r.st + lim ? 'Not submitted – last saved answers' : 'Writing now…';
+        const o = byP[r.p]; if (!o || (r.f && !o.f) || (!!r.f == !!o.f && r.t > o.t)) byP[r.p] = r;
+      }
+      const rows = Object.values(byP).sort((a, b) => String(a.p).localeCompare(String(b.p), undefined, { numeric: true }));
+      const nS = bank.length, mins = r => r.en ? ((r.en - r.st) / 60000).toFixed(1) : '';
+      window.__isaRows = { rows, bank, nS, mins };
+      b.disabled = false; b.textContent = 'Refresh';
+      $('#isaRes').innerHTML = `<div class="card"><p><b>${rows.length}</b> student(s) · average <b>${rows.length ? (rows.reduce((t, r) => t + r.score, 0) / rows.length).toFixed(1) : 0}</b> / ${nS}
+ · exam code: <b>${E(T.code)}</b></p><p><button class="btn" id="isaCsv">Download Excel (CSV)</button> <button class="btn ghost" id="isaKey">Question paper with answers</button></p>
+<div class="table-wrap" style="max-height:70vh;overflow:auto"><table class="isa-tab"><thead><tr><th>#</th><th>PRN</th><th>Name</th><th>Marks /${nS}</th><th>Attempted</th><th>Status</th><th>Started</th><th>Submitted</th><th>Minutes</th><th>Left page</th><th></th></tr></thead><tbody>
+${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${E(r.p)}</td><td>${E(r.nm)}</td><td><b>${r.score}</b></td><td>${r.att}</td><td>${E(r.stat)}</td><td>${fmtD(r.st)}</td><td>${r.en ? fmtT(r.en) : '–'}</td><td>${mins(r)}</td><td>${r.sw || 0}</td><td><button class="btn ghost" style="padding:4px 10px;font-size:13px" data-sv="${i}">Answers</button></td></tr>`).join('')}
+</tbody></table></div><div id="isaOne"></div></div>`;
+      $('#isaCsv').onclick = csv;
+      $('#isaKey').onclick = () => { $('#isaOne').innerHTML = `<h3>Question bank (Q1a/Q1b … = the two versions of each question)</h3>${keyHtml(bank)}`; $('#isaOne').scrollIntoView(); };
+      $('#isaRes').onclick = e => { const x = e.target.closest('[data-sv]'); if (!x) return; const r = rows[+x.dataset.sv];
+        const paper = r.a.map(([s, v]) => ({ s, v })), ans = {}; r.a.forEach(([s, v, c]) => { if (c >= 0) ans[s] = c; });
+        $('#isaOne').innerHTML = `<h3>${E(r.nm)} · ${E(r.p)} · ${r.score}/${nS}</h3>${keyHtml(bank, paper, ans)}`; $('#isaOne').scrollIntoView(); };
+    };
+  }
+  function csv() {
+    const { rows, bank, nS, mins } = window.__isaRows, q = s => `"${String(s ?? '').replace(/"/g, '""')}"`;
+    const head = ['PRN', 'Name', 'Marks (/' + nS + ')', 'Attempted', 'Status', 'Started', 'Submitted', 'Minutes', 'Times left page', ...[...Array(nS).keys()].map(i => 'Q' + (i + 1))];
+    const lines = [head.map(q).join(',')].concat(rows.map(r => {
+      const per = Array(nS).fill(''); r.a.forEach(([s, v, c]) => per[s] = c < 0 ? 'NA' : c === bank[s][v].a ? 1 : 0);
+      return [r.p, r.nm, r.score, r.att, r.stat, fmtD(r.st), r.en ? fmtT(r.en) : '', mins(r), r.sw || 0, ...per].map(q).join(',');
+    }));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' }));
+    a.download = 'ISA_Units_II_III_results.csv'; a.click();
+  }
+
+  /* ---------- page-leave tracking, nav tab ---------- */
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && ST && !ST.done && ST.paper && root() && $('#isaQ')) { ST.sw = (ST.sw || 0) + 1; persist(); queueSave(); }
+    else if (!document.hidden && ST && !ST.done && $('#isaQ')) { toast(`You left the exam page (${ST.sw} time${ST.sw == 1 ? '' : 's'}). This is recorded.`); tick(); }
+  });
+  window.addEventListener('beforeunload', e => { if (ST && !ST.done && ST.paper && !ST.test && $('#isaQ')) { e.preventDefault(); e.returnValue = ''; } });
+  function navTab() {
+    const c = CFG(), n = document.getElementById('nav'); if (!n || n.querySelector('[data-v="isa"]')) return;
+    if (c.show || c.review) n.insertAdjacentHTML('beforeend', '<a href="#isa" data-v="isa">ISA</a>');
+  }
+  navTab(); document.addEventListener('DOMContentLoaded', navTab);
+  window.pISA = pISA;
+  if (/^#isa/.test(location.hash) && typeof window.route == 'function') window.route();   // first routing ran before this file loaded
+})();

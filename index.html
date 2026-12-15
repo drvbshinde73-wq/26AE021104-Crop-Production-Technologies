@@ -1296,6 +1296,7 @@ function route(){
  else if(v=='notes'){location.replace('#unit-1');return}
  else if(UJ[v]){curU=+v.slice(-1);app.innerHTML=`<div class="view">${pUnit(curU)}</div>`;key='u'+curU}
  else if(v=='admin'&&window.pAdmin){app.innerHTML=`<div class="view">${pAdmin()}</div>`;key='admin'}
+ else if(v=='isa'&&window.pISA){app.innerHTML='<div class="view"><div id="isa-root"></div></div>';key='isa';window.pISA()}
  else if(ALL().some(l=>l[0]==v)){lesson(v);key=v.startsWith('bx')?'beyond':v.startsWith('as')?'assignments':'u'+v[1]}
  else {app.innerHTML=`<div class="view">${home()}</div>`;key='home'}
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v==key));cin.th='all';cinInit();
@@ -1368,6 +1369,7 @@ window.CPT={L,L2,L3,AS,LB,SYL,CO,UNITS,isLk,getLesson,pSyllabus,esc,cache};
 <script src="pdf.js?v=202612111200"></script>
 <script src="widgets.js?v=202612111200"></script>
 <script src="unit3-sims.js?v=202612111200"></script>
+<script src="isa.js?v=202612151"></script>
 <script>
 (function(){
  function jrInit(){
