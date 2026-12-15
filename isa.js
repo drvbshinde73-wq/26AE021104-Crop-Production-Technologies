@@ -6,7 +6,7 @@
    Routes: #isa (exam / review) · #isa/test or #isa/test/3 (teacher test, nothing saved, optional minutes) · #isa/results (teacher). */
 (function () {
   const CFG = () => Object.assign({ show: false, open: true, from: '', to: '', minutes: 25, review: '', showScore: true }, window.CPT_ISA || {});
-  const EX = 'isa1', FILE = 'isa/isa1.json?v=202612153';
+  const EX = 'isa1', FILE = 'isa/isa1.json?v=202612154';
   const KV = 'https://keyvalue.immanuel.co/api/KeyVal', KVK = '8qckutt8';
   const CNT = 'https://abacus.jasoncameron.dev', NS = 'cpt-26ae021104';
   const S = crypto.subtle, te = new TextEncoder(), td = new TextDecoder();
@@ -118,10 +118,15 @@
   const loadData = async () => DATA || (DATA = await (await fetch(FILE)).json());
   function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   const shuffle = (arr, r) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  function makePaper(hash, nSlots) {
-    const r = rng(parseInt(hash.slice(0, 8), 16));
+  /* Version pattern: 256 twenty-bit code words, any two of which differ in at least 8 positions.
+     Student number n (from registration) picks a different word, so any two of the first 256 students
+     differ in at least 8 of the 20 questions (40 %). Question order and option order are shuffled per student. */
+  const CODE = [0,255,3855,4080,13107,13260,15420,15555,21845,21930,23130,23205,26214,26265,26985,27030,38505,38550,39270,39321,42330,42405,43605,43690,49980,50115,52275,52428,61455,61680,65280,65535,197462,197545,199769,199846,208997,209050,212842,212885,218627,218876,219404,219635,222512,222671,223807,223936,234815,234944,236080,236239,239116,239347,239875,240124,245866,245909,249701,249754,258905,258982,261206,261289,329059,329116,330348,330387,341584,341679,342367,342432,348214,348361,352057,352198,353029,353274,355338,355573,365322,365557,367621,367866,368697,368838,372534,372681,378463,378528,379216,379311,390508,390547,391779,391836,394805,394954,395578,395717,406790,407033,408073,408310,414560,414623,416879,416912,417875,417964,421724,421795,430172,430243,434003,434092,435055,435088,437344,437407,443657,443894,444934,445177,456250,456389,457013,457162,591418,591557,592181,592330,603401,603638,604678,604921,611183,611216,613472,613535,614492,614563,618323,618412,626771,626860,630620,630691,631648,631711,633967,634000,640262,640505,641545,641782,652853,653002,653626,653765,656748,656787,658019,658076,669279,669344,670032,670127,675897,676038,679734,679881,680714,680949,683013,683258,692997,693242,695306,695541,696374,696521,700217,700358,706128,706223,706911,706976,718179,718236,719468,719507,787289,787366,789590,789673,798826,798869,802661,802714,808460,808691,809219,809468,812351,812480,813616,813775,824624,824783,825919,826048,828931,829180,829708,829939,835685,835738,839530,839573,848726,848809,851033,851110,983055,983280,986880,987135,996156,996291,998451,998604,1004890,1004965,1006165,1006250,1009257,1009302,1010022,1010073,1021542,1021593,1022313,1022358,1025365,1025450,1026650,1026725,1033011,1033164,1035324,1035459,1044480,1044735,1048335,1048560];
+  function makePaper(hash, nSlots, n) {
+    const r = rng((parseInt(hash.slice(0, 8), 16) ^ Math.imul(n || 0, 2654435761)) >>> 0);
+    const w = n ? CODE[((n - 1) * 167 + 31) % 256] ^ 0x5A3C9 : null;
     const order = shuffle([...Array(nSlots).keys()], r);
-    return order.map(s => ({ s, v: r() < 0.5 ? 0 : 1, p: shuffle([0, 1, 2, 3], r) }));   // p[displayed] = original option index
+    return order.map(s => ({ s, v: w == null ? (r() < 0.5 ? 0 : 1) : (w >> s) & 1, p: shuffle([0, 1, 2, 3], r) }));   // p[displayed] = original option index
   }
   const scoreOf = (bank, paper, ans) => paper.reduce((t, x) => t + (ans[x.s] != null && ans[x.s] === bank[x.s][x.v].a ? 1 : 0), 0);
 
@@ -193,7 +198,6 @@
     try { BANK = await unseal(code, DATA.bank); } catch (e) { return err('Wrong exam code.'); }
     const h = (await sha(EX + ':' + prn)).slice(0, 16);
     ST = { name, prn, h, code, min: tm, start: Date.now(), n: null, ans: {}, mk: {}, seen: {}, cur: 0, sw: 0, done: false, saved: false, test: mode == 'test' };
-    ST.paper = makePaper(h, BANK.length);
     if (mode == 'exam') {
       b.textContent = 'Registering…';
       try {
@@ -203,8 +207,9 @@
         if (m) { ST.start = +m[1]; ST.n = +m[2]; toast('Resuming your attempt – the timer started at ' + fmtT(ST.start)); }
         else { ST.n = await counterHit(); await kvSet(EX + 't' + h, `${ST.start}-${ST.n}`); }
       } catch (e) { ST.n = null; }   // offline: start anyway, register while saving
-      if (Date.now() >= deadline()) { persist(); return submit(true); }
+      if (Date.now() >= deadline()) { ST.paper = makePaper(h, BANK.length, ST.n); persist(); return submit(true); }
     }
+    ST.paper = makePaper(h, BANK.length, mode == 'test' ? 1 + Math.floor(Math.random() * 256) : ST.n);
     persist(); save(false); exam(root());
   }
 
