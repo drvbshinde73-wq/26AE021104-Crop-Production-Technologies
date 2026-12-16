@@ -314,10 +314,10 @@ ${CFG().otp ? `<label class="f"><span>4. Email ID</span><input type="email" id="
     if (mode == 'exam') {
       b.textContent = 'Registering…';
       try {
-        const rv = await kvGet(EX + 'R' + roll);     // one Roll No = one PRN
+        const rv = await kvGet(EX + 'L' + roll);     // one Roll No = one PRN (key letter L: the store ignores letter case, so 'R' clashed with the 'r' answer records)
         if (rv && rv !== h) { ST = null; return err(`Roll No ${roll} has already been used with another PRN. Contact the teacher.`); }
         const v = await kvGet(EX + 't' + h);
-        if (!rv) await kvSet(EX + 'R' + roll, h);
+        if (!rv) await kvSet(EX + 'L' + roll, h);
         if (/^D/.test(v)) { ST = null; return err('This PRN has already submitted the ISA-II. Contact the teacher if this is a mistake.'); }
         const m = /^(\d+)-(\d+)$/.exec(v || '');
         if (m) { ST.start = +m[1]; ST.n = +m[2]; toast('Resuming your attempt – the timer started at ' + fmtT(ST.start)); }
