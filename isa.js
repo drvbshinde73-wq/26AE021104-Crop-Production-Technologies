@@ -591,7 +591,7 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${E(r.r ?? '')}</td><td>${E(r.p)}
   function navTab() {
     const c = CFG(), n = document.getElementById('nav'); if (!n || n.querySelector('[data-v="isa"]')) return;
     if (!c.show) return;
-    const a = n.querySelector('[data-v="assignments"]'), tab = `<a href="#isa" data-v="isa">ISA-II</a>`;
+    const a = n.querySelector('[data-v="assignments"]'), tab = `<a href="#isa" data-v="isa">ISA</a>`;
     a ? a.insertAdjacentHTML('afterend', tab) : n.insertAdjacentHTML('beforeend', tab);   // right after the Assignments tab
   }
 

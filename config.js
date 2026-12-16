@@ -51,7 +51,7 @@ window.CPT_HIDE_COMMENTS = [
 ];
 
 /* ISA online exam (#isa). See isa.js.
-   show   : true = "ISA-II" tab in the menu. While false, students can still open the exam only with the direct link (…/#isa).
+   show   : true = "ISA" tab in the menu. While false, students can still open the exam only with the direct link (…/#isa).
    open   : false = nobody can start (use after the exam).
    from/to: optional time window, e.g. "2026-12-17T10:00:00+05:30" (leave "" for no limit).
    minutes: time per student, counted from the moment that student presses Start.
