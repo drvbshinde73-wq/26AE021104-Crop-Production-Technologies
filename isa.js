@@ -3,7 +3,8 @@
    - Each student gets one of two versions of every question; question order and options are shuffled per PRN.
    - Every student has their own timer (CPT_ISA.minutes from the moment they start) and is auto-submitted when it ends.
    - Answers are saved while writing and on submit, encrypted for the teacher (only the teacher password can read them).
-   Routes: #isa (exam) · #isa/test or #isa/test/3 (teacher test, nothing saved, optional minutes) · #isa/results (teacher). */
+   Routes: #isa (exam) · #isa/test or #isa/test/3 (teacher test, nothing saved, optional minutes) · #isa/results (teacher) · #isa/result (class result, no password:
+   roll numbers and marks only, shown after the teacher presses Publish on the teacher page). */
 (function () {
   const CFG = () => Object.assign({ show: false, open: true, from: '', to: '', minutes: 25, review: '', showScore: true }, window.CPT_ISA || {});
   const BK = '2BSQWZ';   // paper key (students no longer type an exam code)
@@ -215,9 +216,10 @@ body.isa-focus header.top,body.isa-focus footer,body.isa-focus #cpt-vc,body.isa-
   async function pISA() {
     clearInterval(timer); document.body.classList.remove('isa-focus');
     const parts = location.hash.slice(1).split('/');
-    mode = parts[1] == 'test' ? 'test' : parts[1] == 'results' ? 'results' : 'exam';
+    mode = parts[1] == 'test' ? 'test' : parts[1] == 'results' ? 'results' : parts[1] == 'result' ? 'public' : 'exam';
     const R = root(); if (!R) return;
     if (mode == 'results') return results(R);
+    if (mode == 'public') return publicResult(R);
     ST = LS.get(key());
     if (ST && ST.done) { if (mode == 'test') { LS.del(key()); ST = null; } else return finished(R); }
     if (ST && ST.paper) { try { await loadData(); BANK = await unseal(ST.code, DATA.bank); return exam(R); } catch (e) { LS.del(key()); ST = null; } }
@@ -225,6 +227,7 @@ body.isa-focus header.top,body.isa-focus footer,body.isa-focus #cpt-vc,body.isa-
       const w = windowState(), c = CFG();
       R.innerHTML = `<div class="isa"><h2>Internal Assessment (ISA-II)</h2>${w == 'early' ? `<div class="isa-cd"><div class="cdl">The ISA-II starts in</div><div class="cd" id="isaCd"></div><div class="cdl">${E(fmtD(Date.parse(c.from)))} (IST)</div></div>` : ''}<div class="card">${w == 'early' ? `<p>You can <b>keep this page open</b> – the Start form appears here automatically when the countdown ends.</p>${c.to ? `<p>You can start it until <b>${E(fmtD(Date.parse(c.to)))}</b>; you get <b>${c.minutes} minutes</b> from your start.</p>` : ''}` : `<p>${c.to && Date.now() > Date.parse(c.to) ? `The time to start the ISA-II ended at <b>${E(fmtD(Date.parse(c.to)))}</b>.` : 'The ISA-II is <b>not open</b> at present.'}</p><p class="muted">Your teacher will tell you when to start.</p>`}</div></div>`;
       if (w == 'early') cdRun(Date.parse(c.from), () => pISA());
+      else publicResult(R, true);
       return;
     }
     startForm(R);
@@ -437,6 +440,7 @@ ${show ? `<div class="muted">Marks scored</div><div class="score">${ST.score} <s
 <div class="meta"><span>Roll No</span><b>${E(ST.roll ?? '')}</b><span>Name</span><b>${E(ST.name)}</b><span>PRN</span><b>${E(ST.prn)}</b>${ST.mail ? `<span>Email</span><b style="word-break:break-all">${E(ST.mail)}</b>` : ''}<span>Attempted</span><b>${ST.paper.filter(x => ST.ans[x.s] != null).length} / ${ST.paper.length}</b>
 <span>Time</span><b>${fmtHM(ST.start)} – ${fmtHM(ST.end)} (${Math.max(1, Math.round((ST.end - ST.start) / 60000))} min)</b></div>
 <p id="isaSaved">${ST.test ? 'Test mode – not saved.' : ST.saved ? '<span class="ok">✓ Saved for the teacher. You may close this page.</span>' : `<span class="err">⏳ Sending to the teacher… ${navigator.onLine === false ? 'No internet now – it will be sent automatically when the network returns.' : ''} Keep this page open until it says “Saved”.</span>`}</p>
+${ST.test ? '' : '<p><a class="btn ghost" href="#isa/result">Class result</a></p>'}
 </div></div>`;
     };
     draw();
@@ -461,6 +465,50 @@ ${paper ? `<div>${it.my == null ? '<b style="color:#c62828">Not answered</b>' : 
     try { await loadData(); const bank = await unseal(String(CFG().review).toUpperCase(), DATA.bank);
       R.innerHTML = `<div class="isa"><h2>ISA-II – questions with answers</h2><p class="muted">Unit II and Unit III (Lectures 11–24). Every question had two versions (a and b); each student received one of them.</p><div class="card">${keyHtml(bank)}</div></div>`;
     } catch (e) { R.innerHTML = '<div class="isa"><p>The answers are not available yet.</p></div>'; }
+  }
+
+  /* ---------- class result without password (signed by the teacher's key, so nobody else can publish or change it) ---------- */
+  const PUB = EX + 'pub', SIG = { name: 'ECDSA', hash: 'SHA-256' }, CRV = { name: 'ECDSA', namedCurve: 'P-256' };
+  async function publish(jwk, obj) {
+    const { kty, crv, x, y, d } = jwk, k = await S.importKey('jwk', { kty, crv, x, y, d }, CRV, false, ['sign']);
+    const body = bu(te.encode(JSON.stringify(obj)));
+    await kvWriteBig(PUB, body + '_-_' + bu(await S.sign(SIG, k, te.encode(body))));
+    const back = await published(); if (!back || back.t !== obj.t) throw new Error('store');
+  }
+  async function published() {           // → {t, of, rows:[[roll, marks], …]} or null when nothing is published
+    const v = await kvReadBig(PUB); if (!v) return null;
+    await loadData();
+    const c = v.length - 89, body = v.slice(0, c); if (c < 1 || v.slice(c, c + 3) != '_-_') return null;   // signature = 64 bytes = 86 letters
+    const { kty, crv, x, y } = DATA.pub, k = await S.importKey('jwk', { kty, crv, x, y }, CRV, false, ['verify']);
+    if (!await S.verify(SIG, k, ub(v.slice(c + 3)), te.encode(body))) return null;
+    return JSON.parse(td.decode(ub(body)));
+  }
+  async function publicResult(R, quiet) {  // quiet: keep the page as it is when no result is published
+    const box = t => `<div class="isa"><h2>ISA-II result</h2><div class="card">${t}</div></div>`, at = location.hash;
+    if (!quiet) R.innerHTML = box('<p>Loading the result…</p>');
+    let d = null, bad = false; try { d = await published(); } catch (e) { bad = true; }
+    if (location.hash != at || root() !== R) return;
+    if (!d || d.off) { if (!quiet) R.innerHTML = box(bad ? '<p class="err">Could not load the result. Check your internet and refresh the page.</p>' : '<p>The result is not published yet.</p>'); return; }
+    R.innerHTML = box(`<p>Crop Production Technologies (26AE021104) · <b>${d.rows.length}</b> students · marks out of <b>${d.of}</b><br><span class="muted">Published ${E(fmtD(d.t))}</span></p>
+<table class="isa-tab" style="max-width:420px;font-size:17px"><thead><tr><th style="top:auto;position:static">Roll No</th><th style="top:auto;position:static">Marks / ${d.of}</th></tr></thead><tbody>
+${d.rows.map(([r, m]) => `<tr><td>${E(r)}</td><td><b>${E(m)}</b></td></tr>`).join('')}</tbody></table>`);
+  }
+  async function pubPanel(T, rows, nS, N, got) {      // on the teacher page
+    const P = $('#isaPub'); if (!P) return;
+    const ok = rows.filter(r => r.r), busy = rows.filter(r => r.stat == 'Writing now…').length;
+    let cur = null, unk = false; try { cur = await published(); } catch (e) { unk = true; }
+    const live = cur && !cur.off;
+    P.innerHTML = `<h3 style="margin-top:0">Result for students (no password)</h3>
+<p>${unk ? 'Could not check whether a result is published.' : live ? `<span class="ok">✓ Published ${E(fmtD(cur.t))}</span> · ${cur.rows.length} students · <a href="#isa/result">open the result page</a>` : 'Not published yet.'}</p>
+<p class="muted">Students see only Roll No and marks. Names, PRN, email and answers stay private.</p>
+${busy ? `<p class="err">${busy} student(s) are still writing. Press Refresh after they finish.</p>` : ''}${got < N ? `<p class="err">${N - got} of ${N} registered attempts could not be read. Press Refresh, and check the table for missing students before publishing.</p>` : ''}
+<p><button class="btn" id="isaPubY" ${busy || !ok.length ? 'disabled' : ''}>${live ? 'Publish again with the latest marks' : `Publish result of ${ok.length} students`}</button>${live ? ' <button class="btn ghost" id="isaPubN">Remove the published result</button>' : ''}</p><div class="err" id="isaPubE"></div>`;
+    const run = (b, obj) => async () => { b.disabled = true; b.textContent = 'Saving…';
+      try { await publish(T.priv, obj()); await pubPanel(T, rows, nS, N, got); }
+      catch (e) { b.disabled = false; b.textContent = 'Try again'; $('#isaPubE').textContent = 'Could not save. Check the internet and try again.'; } };
+    const y = $('#isaPubY'), n = $('#isaPubN');
+    y.onclick = run(y, () => ({ t: Date.now(), of: nS, rows: ok.map(r => [r.r, r.score]) }));
+    if (n) n.onclick = run(n, () => ({ t: Date.now(), off: 1 }));
   }
 
   /* ---------- teacher: results ---------- */
@@ -489,10 +537,11 @@ ${paper ? `<div>${it.my == null ? '<b style="color:#c62828">Not answered</b>' : 
       b.disabled = false; b.textContent = 'Refresh';
       $('#isaRes').innerHTML = `<div class="card"><p><b>${rows.length}</b> student(s) · average <b>${rows.length ? (rows.reduce((t, r) => t + r.score, 0) / rows.length).toFixed(1) : 0}</b> / ${nS}
  · exam code: <b>${E(T.code)}</b></p><p><button class="btn" id="isaCsv">Download Excel (CSV)</button> <button class="btn ghost" id="isaKey">Question paper with answers</button></p>
+<div class="card" id="isaPub"></div>
 <div class="table-wrap" style="max-height:70vh;overflow:auto"><table class="isa-tab"><thead><tr><th>#</th><th>Roll</th><th>PRN</th><th>Name</th><th>Email</th><th>Marks /${nS}</th><th>Attempted</th><th>Status</th><th>Started</th><th>Submitted</th><th>Minutes</th><th>Left page</th><th></th></tr></thead><tbody>
 ${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${E(r.r ?? '')}</td><td>${E(r.p)}</td><td>${E(r.nm)}</td><td>${E(r.m ?? '')}</td><td><b>${r.score}</b></td><td>${r.att}</td><td>${E(r.stat)}</td><td>${fmtD(r.st)}</td><td>${r.en ? fmtT(r.en) : '–'}</td><td>${mins(r)}</td><td>${r.sw || 0}</td><td><button class="btn ghost" style="padding:4px 10px;font-size:13px" data-sv="${i}">Answers</button></td></tr>`).join('')}
 </tbody></table></div><div id="isaOne"></div></div>`;
-      $('#isaCsv').onclick = csv;
+      $('#isaCsv').onclick = csv; pubPanel(T, rows, nS, N, recs.length);
       $('#isaKey').onclick = () => { $('#isaOne').innerHTML = `<h3>Question bank (Q1a/Q1b … = the two versions of each question)</h3>${keyHtml(bank)}`; $('#isaOne').scrollIntoView(); };
       $('#isaRes').onclick = e => { const x = e.target.closest('[data-sv]'); if (!x) return; const r = rows[+x.dataset.sv];
         const paper = r.a.map(([s, v]) => ({ s, v })), ans = {}; r.a.forEach(([s, v, c]) => { if (c >= 0) ans[s] = c; });
