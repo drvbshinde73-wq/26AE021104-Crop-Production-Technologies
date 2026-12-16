@@ -1,4 +1,4 @@
-/* ISA online MCQ exam (route #isa).
+/* ISA-II online MCQ exam (route #isa).
    - Questions are stored encrypted in isa/isa1.json; they open only with the exam code given in class.
    - Each student gets one of two versions of every question; question order and options are shuffled per PRN.
    - Every student has their own timer (CPT_ISA.minutes from the moment they start) and is auto-submitted when it ends.
@@ -223,7 +223,7 @@ body.isa-focus header.top,body.isa-focus footer,body.isa-focus #cpt-vc,body.isa-
     if (ST && ST.paper) { try { await loadData(); BANK = await unseal(ST.code, DATA.bank); return exam(R); } catch (e) { LS.del(key()); ST = null; } }
     if (mode == 'exam' && windowState() != 'open') {
       const w = windowState(), c = CFG();
-      R.innerHTML = `<div class="isa"><h2>Internal Assessment (ISA)</h2>${w == 'early' ? `<div class="isa-cd"><div class="cdl">The ISA starts in</div><div class="cd" id="isaCd"></div><div class="cdl">${E(fmtD(Date.parse(c.from)))} (IST)</div></div>` : ''}<div class="card">${w == 'early' ? `<p>You can <b>keep this page open</b> – the Start form appears here automatically when the countdown ends.</p>${c.to ? `<p>You can start it until <b>${E(fmtD(Date.parse(c.to)))}</b>; you get <b>${c.minutes} minutes</b> from your start.</p>` : ''}` : `<p>${c.to && Date.now() > Date.parse(c.to) ? `The time to start the ISA ended at <b>${E(fmtD(Date.parse(c.to)))}</b>.` : 'The ISA is <b>not open</b> at present.'}</p><p class="muted">Your teacher will tell you when to start.</p>`}</div></div>`;
+      R.innerHTML = `<div class="isa"><h2>Internal Assessment (ISA-II)</h2>${w == 'early' ? `<div class="isa-cd"><div class="cdl">The ISA-II starts in</div><div class="cd" id="isaCd"></div><div class="cdl">${E(fmtD(Date.parse(c.from)))} (IST)</div></div>` : ''}<div class="card">${w == 'early' ? `<p>You can <b>keep this page open</b> – the Start form appears here automatically when the countdown ends.</p>${c.to ? `<p>You can start it until <b>${E(fmtD(Date.parse(c.to)))}</b>; you get <b>${c.minutes} minutes</b> from your start.</p>` : ''}` : `<p>${c.to && Date.now() > Date.parse(c.to) ? `The time to start the ISA-II ended at <b>${E(fmtD(Date.parse(c.to)))}</b>.` : 'The ISA-II is <b>not open</b> at present.'}</p><p class="muted">Your teacher will tell you when to start.</p>`}</div></div>`;
       if (w == 'early') cdRun(Date.parse(c.from), () => pISA());
       return;
     }
@@ -233,7 +233,7 @@ body.isa-focus header.top,body.isa-focus footer,body.isa-focus #cpt-vc,body.isa-
   function startForm(R) {
     const test = mode == 'test', tm = test && +location.hash.split('/')[2] || CFG().minutes;
     R.innerHTML = `<div class="isa">${test ? `<div class="isa-test">TEST MODE – for the teacher. Nothing is saved; timer ${tm} min.${tm == CFG().minutes ? ' (Add /2 to the link for a 2-minute test.)' : ''}</div>` : ''}
-<div class="isa-hero"><h2>Internal Assessment (ISA)</h2><p>26AE021104 Crop Production Technologies · Unit II and Unit III (Lectures 11–24)</p>
+<div class="isa-hero"><h2>Internal Assessment (ISA-II)</h2><p>26AE021104 Crop Production Technologies · Unit II and Unit III (Lectures 11–24)</p>
 <div class="chips"><span>📝 20 MCQs</span><span>✅ 20 marks</span><span>⏱ ${tm} minutes</span><span>🚫 No negative marking</span></div></div>
 <div class="card"><b>Instructions</b><ul class="rules">
 <li><b>20 multiple-choice questions, 1 mark each.</b> No negative marking.</li>
@@ -243,7 +243,7 @@ body.isa-focus header.top,body.isa-focus footer,body.isa-focus #cpt-vc,body.isa-
 <li>Use the question panel to move between questions. <b>Green</b> = answered, <b>red</b> = not answered, <b>purple</b> = marked for review, <b>grey</b> = not visited.</li>
 <li><b>Do not leave this page</b> (no other app, tab, call or screen lock). The 1st and 2nd time you leave, you get a warning. <b>The 3rd time, your paper is submitted automatically.</b></li>
 <li>If the page closes by mistake, open it again on the <b>same phone</b> and enter the same Roll No and PRN – your time keeps running (this also counts as leaving the page).</li>
-<li>Enter your <b>Roll No</b> (your name appears), and your <b>13-digit PRN</b>. You can attempt the ISA only <b>once</b>.</li>
+<li>Enter your <b>Roll No</b> (your name appears), and your <b>13-digit PRN</b>. You can attempt the ISA-II only <b>once</b>.</li>
 <li><b>Weak internet?</b> Once the paper opens, it works even if the network drops. Your answers stay on the phone and are sent when the network returns – just keep the page open.</li></ul></div>
 <div class="card"><label class="f"><span>1. Roll No</span><input type="text" id="isaRoll" autocomplete="off" maxlength="2" inputmode="numeric" pattern="[0-9]*" placeholder="e.g. 7" style="max-width:140px"></label>
 <div class="isa-nm" id="isaNmBox"><span>2. Name</span><b id="isaName">Enter your Roll No – your name appears here</b></div>
@@ -251,7 +251,7 @@ body.isa-focus header.top,body.isa-focus footer,body.isa-focus #cpt-vc,body.isa-
 ${CFG().otp ? `<label class="f"><span>4. Email ID</span><input type="email" id="isaMail" autocomplete="email" maxlength="80" inputmode="email" placeholder="e.g. yourname@gmail.com"></label><div class="isa-otp"><button class="btn ghost" id="isaSend" type="button">✉ Send code to my email</button><div id="isaOtpMsg" class="isa-otpm"></div>
 <label class="f" id="isaCodeL" hidden><span>5. Code from your email (6 digits)</span><input type="text" id="isaCode" autocomplete="one-time-code" maxlength="6" inputmode="numeric" pattern="[0-9]*" placeholder="6-digit code" style="max-width:200px;letter-spacing:4px;font-weight:800"></label></div>` : ''}
 <label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0"><input type="checkbox" id="isaAgree"> <span>I have read the instructions and will not use any unfair means.</span></label>
-<div class="err" id="isaErr"></div><button class="btn" id="isaStart">Start the ISA</button>${!test && CFG().to ? `<p class="isa-cl">⏳ Start closes in <b id="isaCd2"></b> (at ${E(fmtHM(Date.parse(CFG().to)))})</p>` : ''}</div></div>`;
+<div class="err" id="isaErr"></div><button class="btn" id="isaStart">Start the ISA-II</button>${!test && CFG().to ? `<p class="isa-cl">⏳ Start closes in <b id="isaCd2"></b> (at ${E(fmtHM(Date.parse(CFG().to)))})</p>` : ''}</div></div>`;
     $('#isaStart').onclick = () => begin(tm);
     if (CFG().otp) $('#isaSend').onclick = sendCode;
     $('#isaPrn').oninput = e => {
@@ -290,7 +290,7 @@ ${CFG().otp ? `<label class="f"><span>4. Email ID</span><input type="email" id="
 
   async function begin(tm) {
     const roll = +$('#isaRoll').value, name = ROSTER[roll] || '', mail = ($('#isaMail')?.value || '').trim().toLowerCase(), prn = $('#isaPrn').value.trim().toUpperCase().replace(/\s+/g, ''), code = BK;
-    const err = t => { $('#isaErr').textContent = t; b.disabled = false; b.textContent = 'Start the ISA'; }, b = $('#isaStart');
+    const err = t => { $('#isaErr').textContent = t; b.disabled = false; b.textContent = 'Start the ISA-II'; }, b = $('#isaStart');
     if (!name) return err('Please enter a correct Roll No – your name must appear.');
     if (!/^\d{13}$/.test(prn)) return err('PRN must be exactly 13 digits (numbers only).');
     if (CFG().otp && !mailOk(mail)) return err('Please enter a valid email ID (e.g. yourname@gmail.com).');
@@ -315,7 +315,7 @@ ${CFG().otp ? `<label class="f"><span>4. Email ID</span><input type="email" id="
         if (rv && rv !== h) { ST = null; return err(`Roll No ${roll} has already been used with another PRN. Contact the teacher.`); }
         const v = await kvGet(EX + 't' + h);
         if (!rv) await kvSet(EX + 'R' + roll, h);
-        if (/^D/.test(v)) { ST = null; return err('This PRN has already submitted the ISA. Contact the teacher if this is a mistake.'); }
+        if (/^D/.test(v)) { ST = null; return err('This PRN has already submitted the ISA-II. Contact the teacher if this is a mistake.'); }
         const m = /^(\d+)-(\d+)$/.exec(v || '');
         if (m) { ST.start = +m[1]; ST.n = +m[2]; toast('Resuming your attempt – the timer started at ' + fmtT(ST.start)); }
         else { ST.n = await counterHit(); await kvSet(EX + 't' + h, `${ST.start}-${ST.n}`); }
@@ -336,7 +336,7 @@ ${CFG().otp ? `<label class="f"><span>4. Email ID</span><input type="email" id="
 <div class="isa-wrap"><div class="isa-q" id="isaQ"></div>
 <aside class="isa-side"><details id="isaDet" ${wide ? 'open' : ''}><summary><span id="isaSum">Questions</span><span class="arr">▾</span></summary>
 <div class="isa-pal" id="isaPal"></div><div class="isa-leg" id="isaLeg"></div>
-<button class="btn warn" style="width:100%;justify-content:center" id="isaSub2">Submit ISA</button></details></aside></div></div>`;
+<button class="btn warn" style="width:100%;justify-content:center" id="isaSub2">Submit ISA-II</button></details></aside></div></div>`;
     $('#isaSub').onclick = $('#isaSub2').onclick = confirmSubmit;
     $('#isaPal').onclick = e => { const b = e.target.closest('button[data-i]'); if (b) go(+b.dataset.i); };
     $('#isaQ').addEventListener('contextmenu', e => e.preventDefault());
@@ -395,7 +395,7 @@ ${x.p.map((o, d) => `<button class="isa-opt${sel === o ? ' sel' : ''}" data-o="$
   function confirmSubmit() {
     const n = ST.paper.length, a = ST.paper.filter(x => ST.ans[x.s] != null).length, m = ST.paper.filter(x => ST.mk[x.s]).length;
     const d = document.createElement('div'); d.className = 'isa-modal';
-    d.innerHTML = `<div><h3 style="margin-top:0">Submit the ISA?</h3><p>Answered: <b>${a}</b> / ${n}<br>Not answered: <b>${n - a}</b><br>Marked for review: <b>${m}</b></p>
+    d.innerHTML = `<div><h3 style="margin-top:0">Submit the ISA-II?</h3><p>Answered: <b>${a}</b> / ${n}<br>Not answered: <b>${n - a}</b><br>Marked for review: <b>${m}</b></p>
 <p class="muted">After submitting you cannot change your answers.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn warn" data-y>Yes, submit</button><button class="btn ghost" data-n>Back to questions</button></div></div>`;
     document.body.appendChild(d);
     d.onclick = e => { if (e.target.closest('[data-y]')) { d.remove(); submit(false); } else if (e.target.closest('[data-n]') || e.target == d) d.remove(); };
@@ -431,7 +431,7 @@ ${x.p.map((o, d) => `<button class="isa-opt${sel === o ? ' sel' : ''}" data-o="$
     const show = CFG().showScore || ST.test;
     const draw = () => {
       R.innerHTML = `<div class="isa">${ST.test ? '<div class="isa-test">TEST MODE – nothing was saved</div>' : ''}<div class="isa-done"><div class="tick">✓</div>
-<h2>🎉 Congratulations!<br>Your ISA paper is submitted.</h2>
+<h2>🎉 Congratulations!<br>Your ISA-II paper is submitted.</h2>
 ${ST.auto == 'switch' ? '<p class="err">You left the exam page 3 times, so your paper was submitted automatically.</p>' : ST.auto ? '<p><b>Your time was over, so the paper was submitted automatically.</b></p>' : ''}
 ${show ? `<div class="muted">Marks scored</div><div class="score">${ST.score} <small>/ ${ST.paper.length}</small></div>` : ''}
 <div class="meta"><span>Roll No</span><b>${E(ST.roll ?? '')}</b><span>Name</span><b>${E(ST.name)}</b><span>PRN</span><b>${E(ST.prn)}</b>${ST.mail ? `<span>Email</span><b style="word-break:break-all">${E(ST.mail)}</b>` : ''}<span>Attempted</span><b>${ST.paper.filter(x => ST.ans[x.s] != null).length} / ${ST.paper.length}</b>
@@ -459,13 +459,13 @@ ${paper ? `<div>${it.my == null ? '<b style="color:#c62828">Not answered</b>' : 
   async function review(R) {
     R.innerHTML = '<div class="isa"><p>Loading…</p></div>';
     try { await loadData(); const bank = await unseal(String(CFG().review).toUpperCase(), DATA.bank);
-      R.innerHTML = `<div class="isa"><h2>ISA – questions with answers</h2><p class="muted">Unit II and Unit III (Lectures 11–24). Every question had two versions (a and b); each student received one of them.</p><div class="card">${keyHtml(bank)}</div></div>`;
+      R.innerHTML = `<div class="isa"><h2>ISA-II – questions with answers</h2><p class="muted">Unit II and Unit III (Lectures 11–24). Every question had two versions (a and b); each student received one of them.</p><div class="card">${keyHtml(bank)}</div></div>`;
     } catch (e) { R.innerHTML = '<div class="isa"><p>The answers are not available yet.</p></div>'; }
   }
 
   /* ---------- teacher: results ---------- */
   function results(R) {
-    R.innerHTML = `<div class="isa"><h2>ISA results (teacher)</h2><div class="card"><label class="f"><span>Teacher password</span><input type="password" id="isaTp" autocomplete="off"></label>
+    R.innerHTML = `<div class="isa"><h2>ISA-II results (teacher)</h2><div class="card"><label class="f"><span>Teacher password</span><input type="password" id="isaTp" autocomplete="off"></label>
 <div class="err" id="isaTe"></div><button class="btn" id="isaTg">Open results</button></div><div id="isaRes"></div></div>`;
     $('#isaTg').onclick = async () => {
       const b = $('#isaTg'); b.disabled = true; b.textContent = 'Opening…'; $('#isaTe').textContent = '';
@@ -507,7 +507,7 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${E(r.r ?? '')}</td><td>${E(r.p)}
       return [r.r ?? '', r.p, r.nm, r.m ?? '', r.score, r.att, r.stat, fmtD(r.st), r.en ? fmtT(r.en) : '', mins(r), r.sw || 0, ...per].map(q).join(',');
     }));
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' }));
-    a.download = 'ISA_Units_II_III_results.csv'; a.click();
+    a.download = 'ISA-II_Units_II_III_results.csv'; a.click();
   }
 
   /* ---------- page-leave tracking, nav tab ---------- */
@@ -530,7 +530,7 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${E(r.r ?? '')}</td><td>${E(r.p)}
   window.addEventListener('beforeunload', e => { if (ST && !ST.done && ST.paper && !ST.test && $('#isaQ')) { e.preventDefault(); e.returnValue = ''; } });
   function navTab() {
     const c = CFG(), n = document.getElementById('nav'); if (!n || n.querySelector('[data-v="isa"]')) return;
-    if (c.show) n.insertAdjacentHTML('beforeend', '<a href="#isa" data-v="isa">ISA</a>');
+    if (c.show) n.insertAdjacentHTML('beforeend', '<a href="#isa" data-v="isa">ISA-II</a>');
   }
   navTab(); document.addEventListener('DOMContentLoaded', navTab);
   window.pISA = pISA;
