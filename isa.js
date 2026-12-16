@@ -373,7 +373,7 @@ ${x.p.map((o, d) => `<button class="isa-opt${sel === o ? ' sel' : ''}" data-o="$
 <button class="isa-clr" id="isaClr" ${sel == null ? 'disabled' : ''}>✕ Clear my answer</button>
 <div class="isa-nav"><button class="btn ghost" id="isaPrev" ${i == 0 ? 'disabled' : ''}>‹ Prev</button>
 <button class="btn mk${ST.mk[x.s] ? ' on' : ''}" id="isaMk">★ ${ST.mk[x.s] ? 'Marked' : 'Review'}</button>
-<button class="btn" id="isaNext">${i == ST.paper.length - 1 ? 'Finish ✓' : 'Next ›'}</button></div>`;
+<button class="btn" id="isaNext">${i == ST.paper.length - 1 ? 'Save &amp; Finish ✓' : 'Save &amp; Next ›'}</button></div>`;
     $('#isaQ').querySelectorAll('.isa-opt').forEach(b => b.onclick = () => { ST.ans[x.s] = +b.dataset.o; persist(); queueSave(); go(i); });
     $('#isaPrev').onclick = () => go(i - 1);
     $('#isaNext').onclick = () => i == ST.paper.length - 1 ? confirmSubmit() : go(i + 1);
