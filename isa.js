@@ -88,6 +88,7 @@ body.isa-focus header.top,body.isa-focus footer,body.isa-focus #cpt-vc,body.isa-
 .isa-nm.ok{border:1.5px solid #2e7d32;background:#2e7d3214}.isa-nm.ok b{color:#2e7d32;font-weight:800;font-size:17px}.isa-nm.ok b::before{content:'✓ '}
 .isa-nm.bad{border-color:#c62828}.isa-nm.bad b{color:#c62828}
 .isa-otp{margin:6px 0 4px}.isa-otpm{font-size:14.5px;margin:8px 0;max-width:460px}.isa-otpm.ok{color:#2e7d32;font-weight:700}.isa-otpm.err{color:#c62828;font-weight:700}
+.isa-pc{display:block;margin-top:4px;font-size:14px;font-weight:700}.isa-pc.ok{color:#2e7d32}.isa-pc.bad{color:#c62828}
 .isa-cl{margin:12px 0 0;font-size:14.5px}
 .isa-done{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 20px;margin:10px auto;max-width:560px}
 .isa-done .tick{width:74px;height:74px;border-radius:50%;background:#2e7d32;color:#fff;font-size:42px;display:grid;place-items:center;margin:0 auto 10px}
@@ -242,18 +243,22 @@ body.isa-focus header.top,body.isa-focus footer,body.isa-focus #cpt-vc,body.isa-
 <li>Use the question panel to move between questions. <b>Green</b> = answered, <b>red</b> = not answered, <b>purple</b> = marked for review, <b>grey</b> = not visited.</li>
 <li><b>Do not leave this page</b> (no other app, tab, call or screen lock). The 1st and 2nd time you leave, you get a warning. <b>The 3rd time, your paper is submitted automatically.</b></li>
 <li>If the page closes by mistake, open it again on the <b>same phone</b> and enter the same Roll No and PRN – your time keeps running (this also counts as leaving the page).</li>
-<li>Enter your <b>Roll No</b> (your name appears), your <b>13-digit PRN</b> and a <b>valid email ID</b>. You can attempt the ISA only <b>once</b>.</li>
+<li>Enter your <b>Roll No</b> (your name appears), and your <b>13-digit PRN</b>. You can attempt the ISA only <b>once</b>.</li>
 <li><b>Weak internet?</b> Once the paper opens, it works even if the network drops. Your answers stay on the phone and are sent when the network returns – just keep the page open.</li></ul></div>
 <div class="card"><label class="f"><span>1. Roll No</span><input type="text" id="isaRoll" autocomplete="off" maxlength="2" inputmode="numeric" pattern="[0-9]*" placeholder="e.g. 7" style="max-width:140px"></label>
 <div class="isa-nm" id="isaNmBox"><span>2. Name</span><b id="isaName">Enter your Roll No – your name appears here</b></div>
-<label class="f"><span>3. PRN (13 digits)</span><input type="text" id="isaPrn" autocomplete="off" maxlength="13" inputmode="numeric" pattern="[0-9]*" placeholder="13-digit PRN"></label>
-<label class="f"><span>4. Email ID</span><input type="email" id="isaMail" autocomplete="email" maxlength="80" inputmode="email" placeholder="e.g. yourname@gmail.com"></label>
-${CFG().otp ? `<div class="isa-otp"><button class="btn ghost" id="isaSend" type="button">✉ Send code to my email</button><div id="isaOtpMsg" class="isa-otpm"></div>
+<label class="f"><span>3. PRN (13 digits)</span><input type="text" id="isaPrn" autocomplete="off" maxlength="13" inputmode="numeric" pattern="[0-9]*" placeholder="13-digit PRN"><small class="isa-pc" id="isaPrnC"></small></label>
+${CFG().otp ? `<label class="f"><span>4. Email ID</span><input type="email" id="isaMail" autocomplete="email" maxlength="80" inputmode="email" placeholder="e.g. yourname@gmail.com"></label><div class="isa-otp"><button class="btn ghost" id="isaSend" type="button">✉ Send code to my email</button><div id="isaOtpMsg" class="isa-otpm"></div>
 <label class="f" id="isaCodeL" hidden><span>5. Code from your email (6 digits)</span><input type="text" id="isaCode" autocomplete="one-time-code" maxlength="6" inputmode="numeric" pattern="[0-9]*" placeholder="6-digit code" style="max-width:200px;letter-spacing:4px;font-weight:800"></label></div>` : ''}
 <label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0"><input type="checkbox" id="isaAgree"> <span>I have read the instructions and will not use any unfair means.</span></label>
 <div class="err" id="isaErr"></div><button class="btn" id="isaStart">Start the ISA</button>${!test && CFG().to ? `<p class="isa-cl">⏳ Start closes in <b id="isaCd2"></b> (at ${E(fmtHM(Date.parse(CFG().to)))})</p>` : ''}</div></div>`;
     $('#isaStart').onclick = () => begin(tm);
     if (CFG().otp) $('#isaSend').onclick = sendCode;
+    $('#isaPrn').oninput = e => {
+      const v = e.target.value = e.target.value.replace(/\D/g, ''), c = $('#isaPrnC');
+      c.className = 'isa-pc' + (v.length == 13 ? ' ok' : v ? ' bad' : '');
+      c.textContent = v.length == 13 ? '✓ PRN has 13 digits' : v ? `${v.length} of 13 digits` : '';
+    };
     $('#isaRoll').oninput = e => {
       const v = e.target.value = e.target.value.replace(/\D/g, ''), nm = ROSTER[+v], box = $('#isaNmBox');
       box.className = 'isa-nm' + (nm ? ' ok' : v ? ' bad' : '');
@@ -284,11 +289,11 @@ ${CFG().otp ? `<div class="isa-otp"><button class="btn ghost" id="isaSend" type=
   }
 
   async function begin(tm) {
-    const roll = +$('#isaRoll').value, name = ROSTER[roll] || '', mail = $('#isaMail').value.trim().toLowerCase(), prn = $('#isaPrn').value.trim().toUpperCase().replace(/\s+/g, ''), code = BK;
+    const roll = +$('#isaRoll').value, name = ROSTER[roll] || '', mail = ($('#isaMail')?.value || '').trim().toLowerCase(), prn = $('#isaPrn').value.trim().toUpperCase().replace(/\s+/g, ''), code = BK;
     const err = t => { $('#isaErr').textContent = t; b.disabled = false; b.textContent = 'Start the ISA'; }, b = $('#isaStart');
     if (!name) return err('Please enter a correct Roll No – your name must appear.');
     if (!/^\d{13}$/.test(prn)) return err('PRN must be exactly 13 digits (numbers only).');
-    if (!mailOk(mail)) return err('Please enter a valid email ID (e.g. yourname@gmail.com).');
+    if (CFG().otp && !mailOk(mail)) return err('Please enter a valid email ID (e.g. yourname@gmail.com).');
     const otp = CFG().otp ? ($('#isaCode')?.value || '').trim() : '';
     if (CFG().otp && !/^\d{6}$/.test(otp)) return err('Press “Send code to my email” and type the 6-digit code from your email.');
     if (!$('#isaAgree').checked) return err('Please tick the declaration.');
