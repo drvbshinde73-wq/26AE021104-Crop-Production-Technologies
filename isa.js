@@ -91,6 +91,16 @@ body.isa-focus header.top,body.isa-focus footer,body.isa-focus #cpt-vc,body.isa-
 .isa-otp{margin:6px 0 4px}.isa-otpm{font-size:14.5px;margin:8px 0;max-width:460px}.isa-otpm.ok{color:#2e7d32;font-weight:700}.isa-otpm.err{color:#c62828;font-weight:700}
 .isa-pc{display:block;margin-top:4px;font-size:14px;font-weight:700}.isa-pc.ok{color:#2e7d32}.isa-pc.bad{color:#c62828}
 .isa-cl{margin:12px 0 0;font-size:14.5px}
+.isa-kp .kuh{margin:22px 0 6px;color:#2d5a3d}
+.isa-kp .kq{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 0}
+.isa-kp .kh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.isa-kp .kh .no{background:#2d5a3d;color:#fff;border-radius:999px;padding:3px 11px;font-weight:800;font-size:14px}
+.isa-kp .kh .tg{font-size:13px;color:var(--muted,#777);font-weight:700}
+.isa-kp .qt{font-size:18px;font-weight:700;line-height:1.45;margin:8px 0 10px}
+.isa-kp .ko{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;margin:7px 0;background:var(--bg)}
+.isa-kp .ko .k{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #9aa59c;display:grid;place-items:center;font-weight:800;font-size:14px}
+.isa-kp .ko small{display:block;color:var(--muted,#666);font-size:14px;line-height:1.4;margin-top:2px}
+.isa-kp .ko.ok{border-color:#2e7d32;background:#2e7d3214}.isa-kp .ko.ok .k{background:#2e7d32;border-color:#2e7d32;color:#fff}.isa-kp .ko.ok small{color:#1f5e24}
+.isa-kp .ans{color:#2e7d32;font-weight:800;font-size:14px;margin-left:4px}.isa-kp .no2{color:#c62828;font-weight:800;margin-left:4px}
 .isa-done{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 20px;margin:10px auto;max-width:560px}
 .isa-done .tick{width:74px;height:74px;border-radius:50%;background:#2e7d32;color:#fff;font-size:42px;display:grid;place-items:center;margin:0 auto 10px}
 .isa-done h2{color:#2e7d32}
@@ -219,6 +229,7 @@ body.isa-focus header.top,body.isa-focus footer,body.isa-focus #cpt-vc,body.isa-
     mode = parts[1] == 'test' ? 'test' : parts[1] == 'results' ? 'results' : parts[1] == 'result' ? 'public' : 'exam';
     const R = root(); if (!R) return;
     if (mode == 'results') return results(R);
+    if (mode == 'exam' && CFG().review) return keyPage(R);
     if (mode == 'public') return publicResult(R);
     ST = LS.get(key());
     if (ST && ST.done) { if (mode == 'test') { LS.del(key()); ST = null; } else return finished(R); }
@@ -579,7 +590,25 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${E(r.r ?? '')}</td><td>${E(r.p)}
   window.addEventListener('beforeunload', e => { if (ST && !ST.done && ST.paper && !ST.test && $('#isaQ')) { e.preventDefault(); e.returnValue = ''; } });
   function navTab() {
     const c = CFG(), n = document.getElementById('nav'); if (!n || n.querySelector('[data-v="isa"]')) return;
-    if (c.show) n.insertAdjacentHTML('beforeend', '<a href="#isa" data-v="isa">ISA-II</a>');
+    if (!c.show) return;
+    const a = n.querySelector('[data-v="assignments"]'), tab = `<a href="#isa" data-v="isa">ISA-II</a>`;
+    a ? a.insertAdjacentHTML('afterend', tab) : n.insertAdjacentHTML('beforeend', tab);   // right after the Assignments tab
+  }
+
+  /* ---------- published paper: all questions with answers and a reason for every option (CPT_ISA.review) ---------- */
+  async function keyPage(R) {
+    R.innerHTML = '<div class="isa"><p class="muted">Loading the questions…</p></div>';
+    let K; try { const r = await tfetch('isa/isa2-key.json?v=1', { cache: 'default' }, 25000); K = await r.json(); }
+    catch (e) { R.innerHTML = '<div class="isa"><p class="err">Could not load the questions. Check your internet and refresh.</p></div>'; return; }
+    let no = 0;
+    const card = q => `<div class="kq"><div class="kh"><span class="no">Q${++no}</span><span class="tg">${E(q.t)}</span></div><div class="qt">${E(q.q)}</div>
+${q.o.map((o, i) => `<div class="ko${o.c ? ' ok' : ''}"><span class="k">${'ABCD'[i]}</span><div><b>${E(o.t)}</b> ${o.c ? '<span class="ans">✓ Correct answer</span>' : '<span class="no2">✗</span>'}<small>${E(o.x.replace(/^Correct\. /, ''))}</small></div></div>`).join('')}</div>`;
+    const u2 = K.q.slice(0, 12).flat(), u3 = K.q.slice(12).flat();
+    R.innerHTML = `<div class="isa isa-kp"><div class="isa-hero"><h2>ISA-II – questions with answers</h2><p>26AE021104 Crop Production Technologies · held on ${E(K.date)} · Unit II and Unit III (Lectures 11–24)</p>
+<div class="chips"><span>📝 ${K.q.flat().length} questions</span><span>✓ correct answer marked</span><span>💡 reason for every option</span></div></div>
+<div class="card"><p style="margin:0">Every student got 20 of these questions (one of the two versions of each). For every question, the <b style="color:#2e7d32">correct answer is in green</b> and each option has a one-line reason – read why the other three options are wrong too.</p></div>
+<h3 class="kuh">Unit II · Agronomy (Lectures 11–18)</h3>${u2.map(card).join('')}
+<h3 class="kuh">Unit III · Horticulture (Lectures 19–24)</h3>${u3.map(card).join('')}</div>`;
   }
   navTab(); document.addEventListener('DOMContentLoaded', navTab);
   window.pISA = pISA;

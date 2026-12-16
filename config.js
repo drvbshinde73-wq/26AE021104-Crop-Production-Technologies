@@ -55,6 +55,7 @@ window.CPT_HIDE_COMMENTS = [
    open   : false = nobody can start (use after the exam).
    from/to: optional time window, e.g. "2026-12-17T10:00:00+05:30" (leave "" for no limit).
    minutes: time per student, counted from the moment that student presses Start.
+   review : true = the ISA-II tab shows all questions with answers and reasons (the exam is closed; no marks are shown).
    otp    : Google Apps Script web-app URL that emails a 6-digit code to the email the student types ("" = no email code).
    Teacher test: …/#isa/test (or #isa/test/2 for a 2-minute test). Results: …/#isa/results (teacher password). */
-window.CPT_ISA = { show: false, open: true, from: "2026-12-16T17:00:00+05:30", to: "2026-12-16T22:00:00+05:30", minutes: 30, showScore: true, otp: "" };
+window.CPT_ISA = { show: true, review: true, open: false, from: "2026-12-16T17:00:00+05:30", to: "2026-12-16T22:00:00+05:30", minutes: 30, showScore: true, otp: "" };
