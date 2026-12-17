@@ -600,15 +600,15 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${E(r.r ?? '')}</td><td>${E(r.p)}
   /* ---------- published paper: all questions with answers and a reason for every option (CPT_ISA.review) ---------- */
   async function keyPage(R) {
     R.innerHTML = '<div class="isa"><p class="muted">Loading the questions…</p></div>';
-    let K; try { const r = await tfetch('isa/isa2-key.json?v=1', { cache: 'default' }, 25000); K = await r.json(); }
+    let K; try { const r = await tfetch('isa/isa2-key.json?v=' + (CFG().keyv || 1), { cache: 'default' }, 25000); K = await r.json(); }
     catch (e) { R.innerHTML = '<div class="isa"><p class="err">Could not load the questions. Check your internet and refresh.</p></div>'; return; }
     let no = 0;
     const card = q => `<div class="kq"><div class="kh"><span class="no">Q${++no}</span><span class="tg">${E(q.t)}</span></div><div class="qt">${E(q.q)}</div>
 ${q.o.map((o, i) => `<div class="ko${o.c ? ' ok' : ''}"><span class="k">${'ABCD'[i]}</span><div><b>${E(o.t)}</b> ${o.c ? '<span class="ans">✓ Correct answer</span>' : '<span class="no2">✗</span>'}<small>${E(o.x.replace(/^Correct\. /, ''))}</small></div></div>`).join('')}</div>`;
-    const u2 = K.q.slice(0, 12).flat(), u3 = K.q.slice(12).flat();
+    const u2 = K.q2 || K.q.slice(0, 12).flat(), u3 = K.q3 || K.q.slice(12).flat(), total = u2.length + u3.length;
     R.innerHTML = `<div class="isa isa-kp"><div class="isa-hero"><h2>ISA-II – questions with answers</h2><p>26AE021104 Crop Production Technologies · held on ${E(K.date)} · Unit II and Unit III (Lectures 11–24)</p>
-<div class="chips"><span>📝 ${K.q.flat().length} questions</span><span>✓ correct answer marked</span><span>💡 reason for every option</span></div></div>
-<div class="card"><p style="margin:0">Every student got 20 of these questions (one of the two versions of each). For every question, the <b style="color:#2e7d32">correct answer is in green</b> and each option has a one-line reason – read why the other three options are wrong too.</p></div>
+<div class="chips"><span>📝 ${total} questions</span><span>✓ correct answer marked</span><span>💡 reason for every option</span></div></div>
+<div class="card"><p style="margin:0">Every student got 20 of these questions${K.q2 ? ' (the ISA-II and its re-test used different sets)' : ' (one of the two versions of each)'}. For every question, the <b style="color:#2e7d32">correct answer is in green</b> and each option has a one-line reason – read why the other three options are wrong too.</p></div>
 <h3 class="kuh">Unit II · Agronomy (Lectures 11–18)</h3>${u2.map(card).join('')}
 <h3 class="kuh">Unit III · Horticulture (Lectures 19–24)</h3>${u3.map(card).join('')}</div>`;
   }
