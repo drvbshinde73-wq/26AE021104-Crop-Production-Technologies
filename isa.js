@@ -8,7 +8,7 @@
 (function () {
   const CFG = () => Object.assign({ show: false, open: true, from: '', to: '', minutes: 25, review: '', showScore: true }, window.CPT_ISA || {});
   const BK = '2BSQWZ';   // paper key (students no longer type an exam code)
-  const EX = 'isa1', FILE = 'isa/isa1.json?v=202612157';
+  const EX = (window.CPT_ISA || {}).ex || 'isa1', FILE = (window.CPT_ISA || {}).file || 'isa/isa1.json?v=202612157';   // a re-test uses its own store keys and paper
   /* Class list (B.Tech Agril Engg Sem I, Div-1): roll number → name. Student types the roll number; the name fills in. */
   const ROSTER = {"1":"Shree Vikas Adake","2":"Pranav Govind Alankar","3":"Maithili Ramesh Arbole","4":"Arun Balu Kore","5":"Nilesh Sachin Ayare","6":"Ayush Sachin Daphale","7":"Hema Pradeep Barage","8":"Mahadev Kedari Biradar","10":"Aditya Dattatray Deshmane","11":"Shreya Pravin Gaikwad","12":"Yash Sushant Harge","13":"Aditya Yashovijay Kage","14":"Shivraj Anandrao Kalase Patil","15":"Shivam Shashikant Kamble","16":"Mansi Nivas Karande","17":"Sneha Prashant Khobare","18":"Rutuja Dilip Koravi","19":"Tejas Vishwas Kore","20":"Krushnat Prakash Kondekar","22":"Sayali Pandurang Kumbhar","23":"Siddhesh Gurubasappa Kumbhar","24":"Sourabh Ravindra Malkar","25":"Siddhesh Satish Mohite","26":"Avdhut Prakash Naik","27":"Prathamesh Ashok Nalavade","28":"Nalavade Vedant Mahadev","29":"Himmat Nisar Nandgave","30":"Atharva Rohan Nimbalkar","31":"Nisha Nitin Vanakudre","32":"Omkar Ananda Ghadge","33":"Aishwarya Dhananjay Patil","34":"Durvank Sandip Patil","35":"Parshw Rajgonda Patil","36":"Piyush Prakash Patil","37":"Pranav Shahaji Patil","38":"Sachin Pramod Patil","39":"Satyajit Pintu Patil","40":"Yash Kallappa Patil","41":"Varad Rahul Pawale","42":"Athin Somnath Pujari","43":"Sandesh Sakharam Rane","44":"Mahesh Maruti Sagar","45":"Pruthviraj Vishnu Salunkhe","46":"Shreya Rajagouda Patil","47":"Ayush Suresh Sutar","48":"Pragati Dhanajirao Thorat","49":"Samruddhi Mahendra Vatharakar","50":"Aaryan Pandurang Yadav","51":"Ganesh Iragounda Patil","52":"Neel Mahesh Mulik","53":"Priyanka Pravin Kharat","54":"Samruddhi Govind Jadhav","55":"Suyog Samir Patil","56":"Tanishka Amarsinh Patil","57":"Shivtej Santosh Deshmukh","58":"Sairaj Shamrao Patil","59":"Pranav Mahesh Kanase","60":"Om Subhash Talap"};
   const KV = 'https://keyvalue.immanuel.co/api/KeyVal', KVK = '8qckutt8';
@@ -236,7 +236,7 @@ body.isa-focus header.top,body.isa-focus footer,body.isa-focus #cpt-vc,body.isa-
     if (ST && ST.paper) { try { await loadData(); BANK = await unseal(ST.code, DATA.bank); return exam(R); } catch (e) { LS.del(key()); ST = null; } }
     if (mode == 'exam' && windowState() != 'open') {
       const w = windowState(), c = CFG();
-      R.innerHTML = `<div class="isa"><h2>Internal Assessment (ISA-II)</h2>${w == 'early' ? `<div class="isa-cd"><div class="cdl">The ISA-II starts in</div><div class="cd" id="isaCd"></div><div class="cdl">${E(fmtD(Date.parse(c.from)))} (IST)</div></div>` : ''}<div class="card">${w == 'early' ? `<p>You can <b>keep this page open</b> – the Start form appears here automatically when the countdown ends.</p>${c.to ? `<p>You can start it until <b>${E(fmtD(Date.parse(c.to)))}</b>; you get <b>${c.minutes} minutes</b> from your start.</p>` : ''}` : `<p>${c.to && Date.now() > Date.parse(c.to) ? `The time to start the ISA-II ended at <b>${E(fmtD(Date.parse(c.to)))}</b>.` : 'The ISA-II is <b>not open</b> at present.'}</p><p class="muted">Your teacher will tell you when to start.</p>`}</div></div>`;
+      R.innerHTML = `<div class="isa"><h2>Internal Assessment (ISA-II)</h2>${CFG().label ? `<p><b>${E(CFG().label)}</b></p>` : ''}${w == 'early' ? `<div class="isa-cd"><div class="cdl">The ISA-II starts in</div><div class="cd" id="isaCd"></div><div class="cdl">${E(fmtD(Date.parse(c.from)))} (IST)</div></div>` : ''}<div class="card">${w == 'early' ? `<p>You can <b>keep this page open</b> – the Start form appears here automatically when the countdown ends.</p>${c.to ? `<p>You can start it until <b>${E(fmtD(Date.parse(c.to)))}</b>; you get <b>${c.minutes} minutes</b> from your start.</p>` : ''}` : `<p>${c.to && Date.now() > Date.parse(c.to) ? `The time to start the ISA-II ended at <b>${E(fmtD(Date.parse(c.to)))}</b>.` : 'The ISA-II is <b>not open</b> at present.'}</p><p class="muted">Your teacher will tell you when to start.</p>`}</div></div>`;
       if (w == 'early') cdRun(Date.parse(c.from), () => pISA());
       else publicResult(R, true);
       return;
@@ -247,7 +247,7 @@ body.isa-focus header.top,body.isa-focus footer,body.isa-focus #cpt-vc,body.isa-
   function startForm(R) {
     const test = mode == 'test', tm = test && +location.hash.split('/')[2] || CFG().minutes;
     R.innerHTML = `<div class="isa">${test ? `<div class="isa-test">TEST MODE – for the teacher. Nothing is saved; timer ${tm} min.${tm == CFG().minutes ? ' (Add /2 to the link for a 2-minute test.)' : ''}</div>` : ''}
-<div class="isa-hero"><h2>Internal Assessment (ISA-II)</h2><p>26AE021104 Crop Production Technologies · Unit II and Unit III (Lectures 11–24)</p>
+<div class="isa-hero"><h2>Internal Assessment (ISA-II)</h2><p>26AE021104 Crop Production Technologies · Unit II and Unit III (Lectures 11–24)</p>${CFG().label ? `<p style="margin-top:6px"><b>${E(CFG().label)}</b></p>` : ''}
 <div class="chips"><span>📝 20 MCQs</span><span>✅ 20 marks</span><span>⏱ ${tm} minutes</span><span>🚫 No negative marking</span></div></div>
 <div class="card"><b>Instructions</b><ul class="rules">
 <li><b>20 multiple-choice questions, 1 mark each.</b> No negative marking.</li>
@@ -306,6 +306,8 @@ ${CFG().otp ? `<label class="f"><span>4. Email ID</span><input type="email" id="
     const roll = +$('#isaRoll').value, name = ROSTER[roll] || '', mail = ($('#isaMail')?.value || '').trim().toLowerCase(), prn = $('#isaPrn').value.trim().toUpperCase().replace(/\s+/g, ''), code = BK;
     const err = t => { $('#isaErr').textContent = t; b.disabled = false; b.textContent = 'Start the ISA-II'; }, b = $('#isaStart');
     if (!name) return err('Please enter a correct Roll No – your name must appear.');
+    const allow = CFG().allow;
+    if (mode == 'exam' && Array.isArray(allow) && allow.length && !allow.includes(roll)) return err(`This ISA-II is open only for Roll No ${allow.join(' and ')}.`);
     if (!/^\d{13}$/.test(prn)) return err('PRN must be exactly 13 digits (numbers only).');
     if (CFG().otp && !mailOk(mail)) return err('Please enter a valid email ID (e.g. yourname@gmail.com).');
     const otp = CFG().otp ? ($('#isaCode')?.value || '').trim() : '';

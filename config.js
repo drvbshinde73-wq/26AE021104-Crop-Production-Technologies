@@ -58,4 +58,7 @@ window.CPT_HIDE_COMMENTS = [
    review : true = the ISA-II tab shows all questions with answers and reasons (the exam is closed; no marks are shown).
    otp    : Google Apps Script web-app URL that emails a 6-digit code to the email the student types ("" = no email code).
    Teacher test: …/#isa/test (or #isa/test/2 for a 2-minute test). Results: …/#isa/results (teacher password). */
-window.CPT_ISA = { show: true, review: true, open: false, from: "2026-12-16T17:00:00+05:30", to: "2026-12-16T22:00:00+05:30", minutes: 30, showScore: true, otp: "" };
+// ISA-II (16 Dec 2026) is over: paper isa1, answers page isa/isa2-key.json. Re-test below for Roll No 13 and 28 only.
+//   allow : only these Roll Nos can start.   ex/file : separate store keys and paper for the re-test.   label : line shown on the exam page.
+window.CPT_ISA = { show: false, review: false, open: true, from: "2026-12-17T13:35:00+05:30", to: "", minutes: 30, showScore: true, otp: "",
+  ex: "isa2", file: "isa/isa2.json?v=1", allow: [13, 28], label: "Re-test: 17 Dec 2026, from 1:35 pm – only for Roll No 13 and 28" };
