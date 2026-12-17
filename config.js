@@ -60,5 +60,5 @@ window.CPT_HIDE_COMMENTS = [
    Teacher test: …/#isa/test (or #isa/test/2 for a 2-minute test). Results: …/#isa/results (teacher password). */
 // ISA-II (16 Dec 2026) is over: paper isa1, answers page isa/isa2-key.json. Re-test below for Roll No 13 and 28 only.
 //   allow : only these Roll Nos can start.   ex/file : separate store keys and paper for the re-test.   label : line shown on the exam page.
-window.CPT_ISA = { show: false, review: false, open: true, from: "2026-12-17T13:35:00+05:30", to: "", minutes: 30, showScore: true, otp: "",
+window.CPT_ISA = { show: true, review: true, keyv: 2, open: false, from: "2026-12-17T13:35:00+05:30", to: "", minutes: 30, showScore: true, otp: "",
   ex: "isa2", file: "isa/isa2.json?v=1", allow: [13, 28], label: "Re-test: 17 Dec 2026, from 1:35 pm – only for Roll No 13 and 28" };
