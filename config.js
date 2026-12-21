@@ -36,7 +36,8 @@ window.CPT_PPT = {
   "u3-22": "pdf/ppt/u3_22_Orchard_Layout_Planting_Methods.pdf",
   "u3-23": "pdf/ppt/u3_23_Plant_Growth_Regulators.pdf",
   "u3-24": "pdf/ppt/u3_24_Special_Horticultural_Practices.pdf",
-  "u3-25": "pdf/ppt/u3_25_Training_and_Pruning.pdf"
+  "u3-25": "pdf/ppt/u3_25_Training_and_Pruning.pdf",
+  "u3-26": "pdf/ppt/u3_26_Irrigation_and_Mulching.pdf"
 };
 
 /* Unit-wise PDFs (unit notes + unit long-answer questions). Set a unit to true after it is fully taught. */

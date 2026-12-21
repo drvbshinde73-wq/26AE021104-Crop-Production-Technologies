@@ -26,6 +26,22 @@ ppm(el){const P=[["NAA – stop fruit drop",20,100,100],["GA3 – grape berry si
  const q=s=>el.querySelector(s);const draw=()=>{const c=+q('#ic').value,v=+q('#iv').value,p=+q('#ip').value;q('#pc').textContent=c+' ppm';q('#pv').textContent=v+' L';q('#pp').textContent=p+' %';
  const mg=c*v*100/p;q('#pr').textContent=mg>=1000?`Weigh ${(mg/1000).toFixed(2)} g of product`:`Weigh ${mg.toFixed(0)} mg of product`;q('#pw3').innerHTML=`${c} ppm × ${v} L = ${(c*v).toLocaleString('en-IN')} mg pure chemical${p<100?` ÷ ${p/100} purity`:''}. Dissolve first in a little alcohol (NAA, IBA, GA3), then make up to ${v} L with water.`};
  el.addEventListener('input',draw);el.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const x=P[+b.dataset.p];q('#ic').value=x[1];q('#iv').value=x[2];q('#ip').value=x[3];el.querySelectorAll('[data-p]').forEach(y=>y.classList.toggle('on',y==b));draw()});draw()},
+drip(el){const S=[["Pomegranate 4.5 × 3 m",4.5,3],["Mango 10 × 10 m",10,10],["Banana 1.5 × 1.5 m",1.5,1.5],["Guava 6 × 6 m",6,6]];
+ el.innerHTML=`<p class="simt">Drip calculator – litres per plant per day and running time</p><div class="seg">${S.map((x,i)=>`<button data-s="${i}" class="${i?'':'on'}">${x[0]}</button>`).join('')}</div><div class="simgrid"><div>
+ <label class="lbl">Pan evaporation Ep <output id="de"></output><input id="ie" type="range" min="2" max="12" step="0.5" value="8"></label>
+ <label class="lbl">Pan coefficient Kp <output id="dk"></output><input id="ik" type="range" min="0.6" max="0.9" step="0.05" value="0.7"></label>
+ <label class="lbl">Crop coefficient Kc <output id="dc"></output><input id="icc" type="range" min="0.3" max="1.2" step="0.05" value="0.7"></label>
+ <label class="lbl">Area wetted Wp <output id="dw"></output><input id="iw" type="range" min="0.2" max="1" step="0.05" value="0.5"></label>
+ <label class="lbl">Drippers per plant <output id="dn"></output><input id="in" type="range" min="1" max="8" step="1" value="4"></label>
+ <label class="lbl">Dripper discharge <output id="dq"></output><input id="iq" type="range" min="1" max="8" step="1" value="4"></label></div>
+ <div><div class="bars" id="db"></div><p class="big" id="dx"></p><p class="note" id="dnn"></p></div></div>`;
+ let s=0;const q=x=>el.querySelector(x);const draw=()=>{const E=+q('#ie').value,K=+q('#ik').value,C=+q('#icc').value,W=+q('#iw').value,n=+q('#in').value,d=+q('#iq').value,a=S[s][1],b=S[s][2];
+ q('#de').textContent=E+' mm/day';q('#dk').textContent=K;q('#dc').textContent=C;q('#dw').textContent=W;q('#dn').textContent=n;q('#dq').textContent=d+' L/h';
+ const V=E*K*C*a*b*W,fl=E*a*b,t=V/(n*d);
+ q('#db').innerHTML=bar2('Drip need',V,fl,'#2e7d32',' L')+bar2('Pan evaporation over full spacing',fl,fl,'#c8662a',' L');
+ q('#dx').textContent=`${V.toFixed(1)} litres per plant per day · run ${t>=1?t.toFixed(1)+' hours':Math.round(t*60)+' minutes'}`;
+ q('#dnn').innerHTML=`V = Ep × Kp × Kc × Sr × Sp × Wp = ${E} × ${K} × ${C} × ${a} × ${b} × ${W} = <b>${V.toFixed(1)} L</b> · time = V ÷ (${n} × ${d} L/h). Values of Kc change with crop and stage – take them from crop tables.`};
+ el.addEventListener('input',draw);el.addEventListener('click',e=>{const x=e.target.closest('[data-s]');if(!x)return;s=+x.dataset.s;el.querySelectorAll('[data-s]').forEach(y=>y.classList.toggle('on',y==x));draw()});draw()},
 prune(el){el.innerHTML=`<p class="simt">How hard should you prune?</p><div class="simgrid"><div><label class="lbl">Pruning severity (% of canopy removed) <output id="so"></output><input id="si" type="range" min="0" max="80" step="1" value="20"></label></div><div><div class="bars" id="sb"></div><p class="note" id="sn"></p></div></div>`;
  const q=s=>el.querySelector(s);const draw=()=>{const s=+q('#si').value;q('#so').textContent=s+' %';const veg=25+s*0.9,fr=Math.max(5,72-Math.abs(s-22)*1.15),lt=Math.min(100,35+s*1.1);
  q('#sb').innerHTML=bar2('New shoots',veg,100,'#66bb6a','')+bar2('Fruiting',fr,100,'#e9b949','')+bar2('Light inside',lt,100,'#4fa3d1','');

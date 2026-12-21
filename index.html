@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crop Production Technologies</title>
-<script src="config.js?v=202612173"></script>
+<script src="config.js?v=202612211"></script>
 <script src="beyond-extras.js?v=202612111200"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,600;0,6..12,700;0,6..12,800;1,6..12,400&family=Source+Sans+3:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
@@ -945,7 +945,7 @@ const L3=[
 ["u3-23","23","Plant Growth Regulators","Auxins, gibberellins, cytokinins, ethylene, ABA and growth retardants."],
 ["u3-24","24","Special Horticultural Practices","Pinching, disbudding, thinning, girdling, bahar treatment and crop regulation."],
 ["u3-25","25","Training and Pruning","Training systems, principles and methods of pruning."],
-["u3-26","26","Irrigation and Mulching","Irrigation methods, drip and fertigation, scheduling and mulching."],
+["u3-26","26","Irrigation and Mulching","Irrigation methods, drip and fertigation, water requirement and mulching."],
 ["u3-27","27","Harvesting and Post-harvest Practices","Maturity indices, harvesting, post-harvest handling and losses."],
 ["u3-28","28","Production Practices of Mango, Banana and Coconut","Packages of practices for the major fruit and plantation crops."],
 ["u3-29","29","Production Practices of Chilli, Tomato, Rose and Marigold","Nursery, packages of practices and protection of vegetables and flowers."],
@@ -989,7 +989,7 @@ const AS=[
 const ASCO={"as-01":"CO1","as-02":"CO1","as-03":"CO2","as-04":"CO1","as-05":"CO2 · CO3 · CO4"};
 UNITS.as={key:"assignments",name:"Assignments",co:"CO1–CO2",list:()=>AS};
 const ALL=()=>[...L,...L2,...L3,...AS,...LB];
-const LOCKED=new Set(["u3-26","u3-27","u3-28","u3-29","u3-30"]);
+const LOCKED=new Set(["u3-27","u3-28","u3-29","u3-30"]);
 const isLk=id=>LOCKED.has(id)&&!cache[id];
 const LKI='<svg viewBox="0 0 24 24" aria-hidden="true" class="lki"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="4" y="10" width="16" height="11" rx="3" fill="currentColor"/></svg>';
 async function decryptLesson(id,pw){const r=await fetch(`lessons/${id}.lock`);if(!r.ok)throw new Error('missing');const j=await r.json(),b=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
@@ -1368,7 +1368,7 @@ window.CPT={L,L2,L3,AS,LB,SYL,CO,UNITS,isLk,getLesson,pSyllabus,esc,cache};
 </script>
 <script src="pdf.js?v=202612111200"></script>
 <script src="widgets.js?v=202612111200"></script>
-<script src="unit3-sims.js?v=202612111200"></script>
+<script src="unit3-sims.js?v=202612211"></script>
 <script src="isa.js?v=202612172"></script>
 <script>
 (function(){
