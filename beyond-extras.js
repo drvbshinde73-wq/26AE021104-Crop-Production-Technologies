@@ -216,7 +216,12 @@
     const hidden = new Set(HC.filter(h => typeof h == 'string'));
     const hideObj = HC.filter(h => h && typeof h == 'object');
     const isHidden = x => hidden.has(x.id) || hideObj.some(h => (!h.name || norm(h.name) == norm(x.name)) && (!h.text || norm(h.text) == norm(x.text)) && (h.name || h.text));
-    ST.comments = list.filter(x => x && x.text && !isHidden(x)).sort((a, b) => String(b.time).localeCompare(String(a.time)) || String(b.id || '').localeCompare(String(a.id || ''), undefined, { numeric: true }));
+    /* one comment per name and per text: the first one written is kept, later repeats are dropped */
+    const key = v => norm(v).replace(/[^\p{L}\p{N}]+/gu, ' ').trim(), cid = x => +String(x.id || '').replace(/\D/g, '') || 1e9;
+    const seenN = new Set(), seenT = new Set();
+    list = list.filter(x => x && x.text && !isHidden(x)).sort((a, b) => cid(a) - cid(b) || String(a.time).localeCompare(String(b.time))).filter(x => {
+      const n = key(x.name), t = key(x.text); if ((n && seenN.has(n)) || seenT.has(t)) return false; if (n) seenN.add(n); seenT.add(t); return true; });
+    ST.comments = list.sort((a, b) => String(b.time).localeCompare(String(a.time)) || String(b.id || '').localeCompare(String(a.id || ''), undefined, { numeric: true }));
     ST.loaded = true;
   }
   async function sendLite(name, text, rating) {
@@ -239,8 +244,7 @@
    <div class="sl-btn"><button data-sl="sl-news" data-dir="-1" aria-label="Previous news">‹</button><button data-sl="sl-news" data-dir="1" aria-label="Next news">›</button></div></div>
   <div class="sl" id="sl-news" tabindex="0" aria-label="Agriculture news"></div>
  </div></section>
- <section class="band fb-sec" id="s-feedback"><div class="in"><p class="jr-kick">Student feedback</p><h2>Ratings and comments</h2>
-  <p class="muted">Rate this course website and share what helped you.</p>
+ <section class="band fb-sec" id="s-feedback"><div class="in"><h2>Feedbacks</h2>
   <div class="fbk-top"><div class="fbk-sum" id="fbk-sum"></div><div id="fbk-list"></div></div>
   <form class="fbk-form" id="fbk-form" autocomplete="off"></form>
  </div></section>
