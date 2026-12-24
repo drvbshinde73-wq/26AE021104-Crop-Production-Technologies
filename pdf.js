@@ -13,7 +13,7 @@
   const today = () => new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 
   /* ---------- styles: screen buttons + print layout (same format as the Unit I Word notes) ---------- */
-  const SITE = location.origin + location.pathname;
+  const SITE = window.CPT_SITE_URL || (location.origin + location.pathname);
   const SITE_TXT = SITE.replace(/^https?:\/\//, '').replace(/index\.html$/, '').replace(/\/$/, '');
   const css = document.createElement('style');
   css.textContent = `
@@ -283,11 +283,15 @@
   });
 
   /* ---------- buttons on pages ---------- */
-  const btn = (spec, label, cls = 'pdf-btn') => `<button class="${cls}" data-pdf="${spec}">${label}</button>`;
-  const pptA = (id, cls = 'pdf-btn') => PPT(id) ? `<a class="${cls}${cls == 'dl-a' ? ' ppt' : ''}" href="${PPT(id)}" download="${PPT(id).split('/').pop()}" target="_blank" rel="noopener">Lecture PPT (PDF)</a>` : '';
+  /* a ready-made PDF file (pdf/notes/files.js) is a plain download link – works on every phone; otherwise the print engine is used */
+  const FILE = spec => (window.CPT_PDF_FILES || {})[spec];
+  const btn = (spec, label, cls = 'pdf-btn') => FILE(spec) ? `<a class="${cls}" href="${FILE(spec)}" download="${FILE(spec).split('/').pop()}">${label}</a>` : `<button class="${cls}" data-pdf="${spec}">${label}</button>`;
+  const INAPP = /FBAN|FBAV|Instagram|WhatsApp|Snapchat|LinkedInApp|Line\/|; wv\)/i.test(navigator.userAgent);
+  const TIP = INAPP ? '<p class="pdf-tip" style="flex-basis:100%;margin:2px 0 0;font-size:14px;opacity:.85">If a PDF does not download here, open this website in Chrome or Safari (menu ⋮ → “Open in browser”).</p>' : '';
+  const pptA = (id, cls = 'pdf-btn') => PPT(id) ? `<a class="${cls}${cls == 'dl-a' ? ' ppt' : ''}" href="${PPT(id)}" download="${PPT(id).split('/').pop()}">Lecture PPT (PDF)</a>` : '';
   function bar(html) {
     const h = document.querySelector('#app .phead .in'); if (!h || h.querySelector('.pdf-bar')) return;
-    h.insertAdjacentHTML('beforeend', `<div class="pdf-bar">${html}</div>`);
+    h.insertAdjacentHTML('beforeend', `<div class="pdf-bar">${html}${TIP}</div>`);
   }
   function addBars(key) {
     const id = decodeURIComponent(location.hash.slice(1).split('/')[0] || 'home');
@@ -298,7 +302,7 @@
       f(); window.__pdfUF = f; if (!window.__pdfMO) { window.__pdfMO = new MutationObserver(() => window.__pdfUF && window.__pdfUF()); window.__pdfMO.observe(document.getElementById('app'), { childList: true, subtree: true }); }
     }
     else if (find(id) && !C().isLk(id)) {
-      if (id.startsWith('u')) bar(btn('lesson:' + id, 'Notes (PDF)') + (PPT(id) ? `<a class="pdf-btn" href="${PPT(id)}" download="${PPT(id).split('/').pop()}" target="_blank" rel="noopener">PPT (PDF)</a>` : `<button class="pdf-btn" disabled style="opacity:.5;cursor:not-allowed">PPT (PDF) – coming soon</button>`));
+      if (id.startsWith('u')) bar(btn('lesson:' + id, 'Notes (PDF)') + (PPT(id) ? `<a class="pdf-btn" href="${PPT(id)}" download="${PPT(id).split('/').pop()}">PPT (PDF)</a>` : `<button class="pdf-btn" disabled style="opacity:.5;cursor:not-allowed">PPT (PDF) – coming soon</button>`));
       else bar(btn('lesson:' + id, 'PDF'));
     }
   }

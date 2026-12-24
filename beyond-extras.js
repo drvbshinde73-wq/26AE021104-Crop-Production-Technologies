@@ -224,13 +224,13 @@
     ST.comments = list.sort((a, b) => String(b.time).localeCompare(String(a.time)) || String(b.id || '').localeCompare(String(a.id || ''), undefined, { numeric: true }));
     ST.loaded = true;
   }
-  async function sendLite(name, text, rating) {
+  async function sendLite(name, text, rating, quick) {
     const d = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
     const me = { name, rating, text, time: d };
     if (!ls('cpt_rated')) { try { await fetch(`${CNT}/hit/${NS}/rate-${rating}`); ls('cpt_rated', String(rating)); } catch (e) {} }
     try { await storeComment(me); me.up = 1; } catch (e) {}
     const arr = mine(); arr.push(me); ls('cpt_mycm', JSON.stringify(arr.slice(-10)));
-    await loadLite(); fillReviews();
+    if (!quick) { await loadLite(); fillReviews(); }
   }
 
   /* ---------- Beyond page ---------- */
@@ -436,7 +436,7 @@
         if (document.getElementById('fbk-hp').value) throw new Error('Could not send.');
         if (API) { const r = await post({ a: 'comment', name, text, rating: rvStar, hp: '' }); if (r.error) throw new Error(r.error); }
         else { try { await sendLite(name, text, rvStar); } catch (e2) { await loadLite().catch(() => {}); fillReviews(); } }
-        ls('cpt_lastc', String(Date.now()));
+        ls('cpt_lastc', String(Date.now())); ls('cpt_fb_done', '1');
         e.target.reset(); rvStar = 0; document.querySelectorAll('[data-star]').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-checked', 'false'); });
         say('Thank you! Your rating and comment are now on the page.', true);
       } catch (err) { say(err.message && err.message.length < 80 ? err.message : 'Could not send. Please check your internet and try again.'); }
@@ -536,6 +536,62 @@
       fill(); NEWS ? fillNews() : loadNews(); const bx = document.getElementById('sl-bx'); if (bx) { loopify(bx); setTimeout(() => bx.isConnected && loopify(bx), 1500); } }
     if (key === 'admin') adminLoad();
   };
+
+  /* ---------- feedback pop-up: asks each visitor for a rating and comment until they send one ---------- */
+  (function () {
+    const ss = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (_) { return null; } };
+    const done = () => ls('cpt_fb_done') || ls('cpt_rated') || ls('cpt_mycm');
+    const skip = () => { const h = location.hash.slice(1).split('/')[0]; return /^(isa|beyond|admin)$/i.test(h); };
+    const st = document.createElement('style');
+    st.textContent = `#fbp{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:#0008;padding:16px}
+#fbp.on{display:flex}#fbp .fbk-form{position:relative;margin:0;width:100%;max-width:480px;max-height:92vh;overflow:auto;box-shadow:0 20px 60px #0006}
+#fbp .x{position:absolute;top:8px;right:10px;background:none;border:0;font-size:28px;line-height:1;cursor:pointer;color:var(--ink);min-width:44px;min-height:44px}
+#fbp h3{margin:0 40px 4px 0}#fbp .muted{margin:0 0 6px}#fbp .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#fbp .later{background:none;border:1.5px solid var(--line);color:var(--ink);font:inherit;font-weight:700;padding:10px 18px;border-radius:999px;cursor:pointer}`;
+    document.head.appendChild(st);
+    let star = 0;
+    function show() {
+      if (done() || ss('cpt_fb_later') || skip() || document.getElementById('fbp')) return;
+      const d = document.createElement('div'); d.id = 'fbp'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'fbp-h');
+      d.innerHTML = `<form class="fbk-form" id="fbp-form" autocomplete="off"><button type="button" class="x" data-fbp-close aria-label="Close">×</button>
+<h3 id="fbp-h">Rate this course website</h3><p class="muted">Tell us what helped you and what should be improved.</p>
+<label for="fbp-name">Your name</label><input type="text" id="fbp-name" maxlength="60" required placeholder="e.g. Rohan Patil, B.Tech Agril. Engg.">
+<label id="fbp-sl">Your rating</label><div class="stars-in" role="radiogroup" aria-labelledby="fbp-sl">${[1, 2, 3, 4, 5].map(k => `<button type="button" role="radio" aria-checked="false" data-pstar="${k}" aria-label="${k} star${k > 1 ? 's' : ''}">★</button>`).join('')}</div>
+<label for="fbp-text">Your comment</label><textarea id="fbp-text" maxlength="500" required placeholder="What did you find useful? What should be improved?"></textarea>
+<div class="hp" aria-hidden="true"><input type="text" id="fbp-hp" tabindex="-1"></div>
+<div class="row"><button class="btn" type="submit" id="fbp-go">Submit</button><button type="button" class="later" data-fbp-close>Later</button></div><p class="fbk-msg" id="fbp-msg" role="status"></p></form>`;
+      document.body.appendChild(d); requestAnimationFrame(() => d.classList.add('on'));
+    }
+    const close = () => { const d = document.getElementById('fbp'); if (d) d.remove(); ss('cpt_fb_later', '1'); };
+    document.addEventListener('click', e => {
+      const k = e.target.closest('[data-pstar]');
+      if (k) { star = +k.dataset.pstar; document.querySelectorAll('[data-pstar]').forEach(b => { b.classList.toggle('on', +b.dataset.pstar <= star); b.setAttribute('aria-checked', +b.dataset.pstar === star); }); return; }
+      if (e.target.closest('[data-fbp-close]') || e.target.id === 'fbp') close();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('fbp')) close(); });
+    addEventListener('hashchange', () => { if (skip() && document.getElementById('fbp')) document.getElementById('fbp').remove(); });
+    document.addEventListener('submit', async e => {
+      if (e.target.id !== 'fbp-form') return;
+      e.preventDefault();
+      const msg = document.getElementById('fbp-msg'), go = document.getElementById('fbp-go');
+      const name = document.getElementById('fbp-name').value.trim(), text = document.getElementById('fbp-text').value.trim();
+      const say = (t, ok) => { msg.textContent = t; msg.className = 'fbk-msg ' + (ok ? 'ok' : 'err'); };
+      if (!star) return say('Please choose a star rating.');
+      if (name.length < 2) return say('Please write your name.');
+      if (text.length < 5) return say('Please write a comment.');
+      if (document.getElementById('fbp-hp').value) return say('Could not send.');
+      go.disabled = true; say('Sending…', true);
+      try {
+        if (API) { const r = await post({ a: 'comment', name, text, rating: star, hp: '' }); if (r.error) throw new Error(r.error); }
+        else await sendLite(name, text, star, true);
+        ls('cpt_lastc', String(Date.now())); ls('cpt_fb_done', '1');
+        say('Thank you! Your rating and comment have been sent.', true);
+        setTimeout(() => { const d = document.getElementById('fbp'); if (d) d.remove(); }, 1800);
+      } catch (err) { say('Could not send. Please check your internet and try again.'); go.disabled = false; }
+    });
+    const start = () => setTimeout(show, 6000);
+    if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
+  })();
 
   load();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', counter); else counter();
