@@ -38,7 +38,10 @@ window.CPT_PPT = {
   "u3-24": "pdf/ppt/u3_24_Special_Horticultural_Practices.pdf",
   "u3-25": "pdf/ppt/u3_25_Training_and_Pruning.pdf",
   "u3-26": "pdf/ppt/u3_26_Irrigation_and_Mulching.pdf",
-  "u3-27": "pdf/ppt/u3_27_Harvesting_and_Post_Harvest_Practices.pdf"
+  "u3-27": "pdf/ppt/u3_27_Harvesting_and_Post_Harvest_Practices.pdf",
+  "u3-28": "pdf/ppt/u3_28_30_Production_Practices_Horticultural_Crops.pdf",
+  "u3-29": "pdf/ppt/u3_28_30_Production_Practices_Horticultural_Crops.pdf",
+  "u3-30": "pdf/ppt/u3_28_30_Production_Practices_Horticultural_Crops.pdf"
 };
 
 /* Unit-wise PDFs (unit notes + unit long-answer questions). Set a unit to true after it is fully taught. */
