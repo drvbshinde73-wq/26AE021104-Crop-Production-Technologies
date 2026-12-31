@@ -17,6 +17,9 @@ Every PDF has the **DrVBShinde** watermark burned into the page picture and is l
 ## Study tools
 
 - `study.json`: 5 revision points and 30 or more self-test questions per lecture (the first option is the correct one; the page mixes them) and the Marathi and Hindi word list. `study.js` shows them.
+- `guide.json`: for every lecture the date of the last update (`d`: change it whenever the lecture is edited), syllabus books (`b`: T0–T5 text books, R0–R7 reference books, in the order of the Syllabus page), web sources (`w`) and the Marathi summary (`mr`).
+- `config.js`: `CPT_EXAM` (exam date on the home page), `CPT_MOCK` (mock ESE marks and time), `CPT_WA` (WhatsApp number for doubts), `CPT_AUDIO` (teacher's Marathi recordings).
+- `tools/make_revision.py`: one-page revision sheet of each unit (`read/unit-1.html` and PDF).
 - `widgets.js` / `unit3-sims.js`: the "Play with it" activities. `CPT_NOTICES` in `config.js`: the notice strip on the home page.
 - `read/` and `sitemap.xml`: one-page revision sheets, which Google can also read. `sw.js`: offline reading (PDFs and the exam are never saved).
 

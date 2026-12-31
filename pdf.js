@@ -306,7 +306,7 @@
   /* ---------- buttons on pages ---------- */
   /* a ready-made PDF file (pdf/notes/files.js) is a plain download link – works on every phone; otherwise the print engine is used */
   const FILE = spec => (window.CPT_PDF_FILES || {})[spec];
-  const V = '?v=202612313';   /* change when the PDF files are replaced, so students always get the new copy */
+  const V = '?v=202612314';   /* change when the PDF files are replaced, so students always get the new copy */
   const SZ = p => { const s = (window.CPT_PDF_SIZE || {})[p]; return s ? ` <small style="font-weight:400;opacity:.8">${s}</small>` : ''; };
   const btn = (spec, label, cls = 'pdf-btn') => FILE(spec) ? `<a class="${cls}" href="${FILE(spec)}${V}" download="${FILE(spec).split('/').pop()}">⬇ ${label}${SZ(FILE(spec))}</a>` : `<button class="${cls}" data-pdf="${spec}">${label}</button>`;
   const INAPP = /FBAN|FBAV|Instagram|WhatsApp|Snapchat|LinkedInApp|Line\/|; wv\)/i.test(navigator.userAgent);
@@ -324,7 +324,7 @@
     else if (key == 'assignments' && id == 'assignments') bar(btn('allAssign', 'All assignments in one PDF'));
     else if (key == 'beyond' && id == 'beyond') beyondBtn();
     else if (/^u[123]$/.test(key) && /^unit-/.test(id)) {
-      const k = +key[1]; const f = () => { const p = document.querySelector('#upanel'); if (!p || p.querySelector('.pdf-bar')) return; p.insertAdjacentHTML('afterbegin', `<div class="pdf-bar" style="margin:0 0 14px">${(window.CPT_UNIT_PDF || {})[k] ? btn('unit:' + k, `Unit ${ROMAN[k - 1]} notes (PDF)`, 'dl-a') + btn('ese:' + k, `Unit ${ROMAN[k - 1]} long-answer questions (PDF)`, 'dl-a') : `<button class="dl-a" disabled>🔒 Unit ${ROMAN[k - 1]} PDFs – available after the unit is taught</button>`}</div>${quick(k)}`); };
+      const k = +key[1]; const f = () => { const p = document.querySelector('#upanel'); if (!p || p.querySelector('.pdf-bar')) return; p.insertAdjacentHTML('afterbegin', `<div class="pdf-bar" style="margin:0 0 14px">${(window.CPT_UNIT_PDF || {})[k] ? btn('unit:' + k, `Unit ${ROMAN[k - 1]} notes (PDF)`, 'dl-a') + btn('ese:' + k, `Unit ${ROMAN[k - 1]} long-answer questions (PDF)`, 'dl-a') + btn('rev:' + k, `Unit ${ROMAN[k - 1]} one-page revision sheet (PDF)`, 'dl-a') : `<button class="dl-a" disabled>🔒 Unit ${ROMAN[k - 1]} PDFs – available after the unit is taught</button>`}</div>${quick(k)}`); };
       f(); window.__pdfUF = f; if (!window.__pdfMO) { window.__pdfMO = new MutationObserver(() => window.__pdfUF && window.__pdfUF()); window.__pdfMO.observe(document.getElementById('app'), { childList: true, subtree: true }); }
     }
     else if (find(id) && !C().isLk(id)) {

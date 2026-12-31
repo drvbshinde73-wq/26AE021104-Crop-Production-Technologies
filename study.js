@@ -55,7 +55,22 @@
 .st-note ul{list-style:none;margin:0 auto;padding:0;max-width:1200px;display:grid;gap:6px}.st-note a{color:#7a3e00}
 .st-tools{display:flex;flex-wrap:wrap;gap:10px;max-width:1200px;margin:0 auto;padding:16px 18px}
 @media(min-width:1100px) and (max-width:1560px){header.top nav.main a{padding-left:8px!important;padding-right:8px!important;font-size:13.5px!important}header.top nav.main{gap:2px!important}header.top .search input{width:150px!important}header.top .in{gap:10px!important}}
-.st-dg text{font-family:"Nunito Sans",Arial,sans-serif}`;
+.st-dg text{font-family:"Nunito Sans",Arial,sans-serif}
+.st-b.wa{border-color:#128c4a;color:light-dark(#0b6b37,#8fe0b0)}.st-b.wa:hover{background:#0b6b37;color:#fff}
+.mr-t{font-family:"Noto Sans Devanagari","Nirmala UI",sans-serif;margin:0 0 12px!important}
+.rf-l{margin:0;padding-left:1.2em}.rf-l>li{margin:0 0 12px}
+.wk{display:grid;gap:10px;margin:0 0 8px}.wk a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;text-decoration:none;color:var(--ink);padding:10px 0;border-bottom:1px solid var(--line)}
+.wk .pg-bar{grid-column:1/-1;margin:0;height:8px}.wk .lo i{background:#b3261e}.wk .mi i{background:#c98a12}
+.mk-r{display:flex;flex-wrap:wrap;gap:12px;align-items:center;position:sticky;top:var(--hd,72px);z-index:4;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 16px}
+.mk-c{font:800 26px/1 "Nunito Sans",sans-serif;font-variant-numeric:tabular-nums}.mk-c.low{color:light-dark(#b3261e,#ff9d94)}.mk-r .sp{margin-left:auto}
+.mk-q{border-bottom:1px solid var(--line);padding:14px 0}.mk-q>p{margin:0 0 6px}.mk-q .m{font-weight:700;white-space:nowrap}.mk-a{background:var(--bg);border-left:4px solid #2e7d32;padding:10px 14px;margin:8px 0}
+.mk-q input{font:inherit;width:84px;min-height:44px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:inherit}
+#mk-p{display:none}@media print{html.mk-on body>*:not(#mk-p){display:none!important}html.mk-on,html.mk-on body{background:#fff!important}html.mk-on #mk-p{display:block!important;color:#111;font:11.5pt/1.5 "Times New Roman",Times,serif}#mk-p h1{font:700 16pt/1.2 "Times New Roman",serif;text-align:center;margin:0 0 4px;color:#111}#mk-p h2{font:700 12.5pt/1.2 "Times New Roman",serif;margin:14px 0 6px;color:#111}#mk-p .c{text-align:center;margin:0 0 4px}#mk-p .q{display:flex;gap:14px;margin:0 0 9px;break-inside:avoid}#mk-p .q span:nth-child(2){flex:1}#mk-p .wm{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-55deg);font:italic 64pt "Times New Roman",serif;opacity:.08}}
+.ct{align-self:start;background:#0f1d0bcc;border:1px solid #ffffff38;border-radius:24px;padding:24px;color:#fff}.hero.photo .ct p{color:#e8efe6;margin:0 0 12px;max-width:none}.ct h2{color:#fff;font-size:28px;margin:0 0 6px}.ct .pg-bar{background:#ffffff2e}.ct .pg-bar i{background:#f2b33d}
+.ct .ex{border-top:1px solid #ffffff30;padding-top:14px;margin-top:18px}.ct .xh-a{margin-top:0}.ct .ex b{color:#ffd76a}.ct .xb{padding:0 18px}
+a.st-b.wa{font-size:14px!important}@media(max-width:700px){.mk-r{top:8px;padding:8px 10px;gap:8px}.mk-r .st-b{padding:9px 12px}.ct{margin-bottom:26px}}
+.tprof .prof{max-width:none;background:#14281a;box-shadow:none;animation:none}.tprof .prof p{color:#eef5e8;max-width:none}.tprof .prof-award,.tprof .prof-stats li{max-width:none}
+@media(min-width:900px){.tprof .prof{padding:28px}.tprof .prof-roles{grid-template-columns:repeat(2,minmax(0,1fr))}.tprof .prof-stats{grid-template-columns:repeat(9,minmax(0,1fr))}}`;
   document.head.appendChild(css);
 
   /* ---------- quiz ---------- */
@@ -64,7 +79,7 @@
     let seen = new Set(get('seen', [])); const fresh = mix(pool.filter(p => !seen.has(p[0]))), old = mix(pool.filter(p => seen.has(p[0])));
     if (!fresh.length) old.forEach(p => seen.delete(p[0]));
     const out = [...fresh, ...old].slice(0, n); out.forEach(p => seen.add(p[0])); set('seen', [...seen]);
-    return mix(out).map(p => p[1]);
+    return mix(out).map(p => Object.assign(p[1].slice(), { id: p[0] }));
   }
   const poolOf = (D, L) => L.flatMap(l => ((D[l[0]] || {}).q || []).map((q, k) => [l[0] + '.' + k, q]));
   /* make() gives a new list of questions; they are shown 10 on a page */
@@ -78,28 +93,107 @@
       if (e.target.closest('[data-again]')) { quiz(box, make, per); const h = document.querySelector('.top')?.offsetHeight || 70; if (N > 1) scrollTo({ top: box.getBoundingClientRect().top + scrollY - h - 14 }); return; }
       const p = e.target.closest('[data-pg]'); if (p) { pg += +p.dataset.pg; return show(true); }
       const b = e.target.closest('.sq-o button'); if (!b || b.disabled) return;
-      const q = b.closest('.sq'), it = items[+q.dataset.i]; it.a = +b.dataset.k;
+      const q = b.closest('.sq'), it = items[+q.dataset.i]; it.a = +b.dataset.k; rec(it.x.id, it.a === 0);
       q.querySelectorAll('button').forEach(z => { z.disabled = true; if (z.dataset.k == 0) z.classList.add('ok'); }); if (it.a) b.classList.add('no');
       q.insertAdjacentHTML('beforeend', why(it)); score();
     };
     show();
   }
 
+  /* ---------- scores by lecture (only on this device): the last answer to every question counts ---------- */
+  const rec = (qid, ok) => { if (!qid) return; const s = get('sc', {}); s[qid] = ok ? 1 : 0; set('sc', s); };
+  function levels() {
+    const m = {}; for (const [k, v] of Object.entries(get('sc', {}))) { const l = m[k.split('.')[0]] ||= { n: 0, ok: 0 }; l.n++; l.ok += v; }
+    return openL().map(l => ({ l, n: (m[l[0]] || {}).n || 0, ok: (m[l[0]] || {}).ok || 0 })).map(x => ({ ...x, p: x.n ? Math.round(x.ok / x.n * 100) : 0 }));
+  }
+  /* weak = at least 5 questions answered and below 60 % */
+  const weak = () => levels().filter(x => x.n >= 5 && x.p < 60).sort((a, b) => a.p - b.p);
+
+  /* ---------- timed mock ESE ---------- */
+  const MK = () => Object.assign({ marks: [15, 15, 20], minutes: 120 }, window.CPT_MOCK || {});
+  function paper(Q) {
+    const out = [];
+    MK().marks.forEach((T, u) => {
+      const pool = Q.filter(q => q.u == u + 1 && q.mk); let best = null;
+      for (let k = 0; k < 400 && !best; k++) { const used = new Set(), pick = []; let s = 0;
+        for (const q of mix(pool)) if (s + q.mk <= T && !used.has(q.l[0])) { pick.push(q); used.add(q.l[0]); s += q.mk; if (s == T) break; }
+        if (s == T && pick.length > 1) best = pick; }
+      out.push(...(best || []));
+    });
+    return out;
+  }
+  const RM3 = ['I', 'II', 'III'];
+  function mock(b, Q) {
+    const by = new Map(Q.map(q => [q.k, q])), C0 = MK(), total = C0.marks.reduce((a, x) => a + x, 0); let S = get('mock', null), tm;
+    if (S && !S.q.every(k => by.has(k))) S = null;
+    const hm = m => m % 60 ? `${Math.floor(m / 60) ? Math.floor(m / 60) + ' h ' : ''}${m % 60} min` : `${m / 60} hour${m > 60 ? 's' : ''}`;
+    const save = () => set('mock', S), qs = () => S.q.map(k => by.get(k));
+    const group = f => { let n = 0; return RM3.map((r, u) => { const L = qs().filter(q => q.u == u + 1); return L.length ? f(r, L.map(q => [++n, q]), L.reduce((a, q) => a + q.mk, 0)) : ''; }).join(''); };
+    function intro() {
+      const H = get('mocks', []);
+      b.innerHTML = `<h2>Timed mock ESE</h2><p>A full practice paper of ${total} marks from the course question bank: ${C0.marks.map((m, i) => `Unit ${RM3[i]} ${m} marks`).join(', ')}. Write the answers on paper, as in the real examination. The answer points open when you finish. Every paper is different.</p><p>This is a practice paper. It is not the official question paper pattern.</p>
+<div class="pr-f"><label>Time<select id="mt">${[...new Set([C0.minutes, 90, 120, 150, 180])].sort((x, y) => x - y).map(m => `<option value="${m}"${m == C0.minutes ? ' selected' : ''}>${hm(m)}</option>`).join('')}</select></label></div><p><button type="button" class="st-b on" data-m="go">Start the mock ESE</button></p>${H.length ? `<h3>Your earlier papers</h3><ul>${H.map(x => `<li>${E(x.d)}: ${x.t} out of ${total}</li>`).join('')}</ul>` : ''}`;
+    }
+    function run1() {
+      clearInterval(tm); const done = S.done;
+      b.innerHTML = `<div class="mk-r">${done ? `<b id="ms" aria-live="polite"></b>` : `<span class="mk-c" id="mc" role="timer" aria-label="Time left"></span><span>left of ${hm(S.min)}</span>`}<button type="button" class="st-b sp" data-m="pr">Print the paper</button>${done ? '<button type="button" class="st-b on" data-m="new">New paper</button>' : '<button type="button" class="st-b on" data-m="end">Finish and see answer points</button>'}</div>
+${done ? `<p>${S.auto ? '<b>The time is over.</b> ' : ''}Compare your answers with the answer points and give yourself marks for each question. Then press “Save my marks”.</p>` : '<p>Attempt all questions. Draw neat labelled diagrams wherever necessary. The clock keeps running if you close this page.</p>'}
+<div class="st-card">${group((r, L, m) => `<h3 style="margin-top:14px">Unit ${r} (${m} marks)</h3>${L.map(([n, q]) => `<div class="mk-q"><p><b>Q${n}.</b> ${q.q} <span class="m">[${q.mk} marks]</span></p>${done ? `<div class="mk-a"><b>Answer points:</b> ${q.a.replace(/^\s*(<b>|<strong>)?\s*Answer points:?\s*(<\/b>|<\/strong>)?/i, '')}</div><p><label>My marks: <input type="number" inputmode="decimal" min="0" max="${q.mk}" step="0.5" data-k="${E(q.k)}" value="${E(S.mk?.[q.k] ?? '')}"></label> out of ${q.mk} · <a href="#${q.l[0]}">Read Lecture ${E(q.l[1])}</a></p>` : ''}</div>`).join('')}`)}</div>${done ? `<p><button type="button" class="st-b on" data-m="sv">Save my marks</button> <span id="mv" aria-live="polite"></span></p>` : ''}`;
+      if (done) return sum();
+      const tick = () => { if (!b.isConnected) return clearInterval(tm); const s = Math.max(0, Math.round((S.t0 + S.min * 6e4 - Date.now()) / 1000)), c = b.querySelector('#mc'); if (!c) return clearInterval(tm);
+        c.textContent = `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; c.classList.toggle('low', s < 600); if (!s) { S.done = 1; S.auto = 1; save(); run1(); } };
+      tick(); tm = setInterval(tick, 1000);
+    }
+    const tot = () => qs().reduce((a, q) => a + (+(S.mk || {})[q.k] || 0), 0);
+    const sum = () => { b.querySelector('#ms').textContent = `My marks: ${tot()} out of ${total}`; };
+    b.oninput = e => { const i = e.target.closest('[data-k]'); if (!i) return; const v = i.value === '' ? '' : Math.min(+i.max, Math.max(0, +i.value || 0)); if (i.value !== '' && +i.value != v) i.value = v; (S.mk ||= {})[i.dataset.k] = v; save(); sum(); };
+    let sure = 0;
+    b.onclick = e => {
+      const t = e.target.closest('[data-m]'); if (!t) return; const a = t.dataset.m, up = () => scrollTo({ top: 0 });
+      if (a == 'go') { sure = 0; const P = paper(Q); if (P.reduce((x, q) => x + q.mk, 0) != total) { t.insertAdjacentHTML('afterend', ' <span>The paper could not be prepared. Please check your internet connection and refresh the page.</span>'); return; } S = { t0: Date.now(), min: +b.querySelector('#mt').value, q: P.map(q => q.k) }; save(); run1(); up(); }
+      else if (a == 'end') { if (Date.now() - sure > 6000) { sure = Date.now(); t.textContent = 'Press again to finish'; setTimeout(() => { if (t.isConnected) t.textContent = 'Finish and see answer points'; }, 6000); return; } S.done = 1; save(); run1(); up(); }
+      else if (a == 'new') { S = null; set('mock', null); intro(); up(); }
+      else if (a == 'sv') { const H = get('mocks', []).filter(x => x.i != S.t0); H.unshift({ i: S.t0, d: new Date(S.t0).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }), t: tot() }); set('mocks', H.slice(0, 10)); b.querySelector('#mv').textContent = '✓ Saved on this device. You can see it in My progress.'; }
+      else if (a == 'pr') {
+        let p = document.getElementById('mk-p'); if (!p) { p = document.createElement('div'); p.id = 'mk-p'; document.body.appendChild(p); }
+        p.innerHTML = `<div class="wm">DrVBShinde</div><h1>Mock End-Semester Examination (practice)</h1><p class="c">26AE021104 · Crop Production Technologies · B.Tech Agricultural Engineering</p><p class="c">Time: ${hm(S.min)} · Marks: ${total} · Course teacher: Dr. Vinayak Shinde</p><p class="c">Attempt all questions. Draw neat labelled diagrams wherever necessary.</p>${group((r, L, m) => `<h2>Unit ${r} (${m} marks)</h2>${L.map(([n, q]) => `<div class="q"><b>Q${n}.</b><span>${q.q}</span><b>[${q.mk}]</b></div>`).join('')}`)}<p class="c" style="margin-top:16px">${E(location.host + location.pathname.replace(/index\.html$/, ''))}</p>`;
+        const h = document.documentElement; h.classList.add('mk-on'); addEventListener('afterprint', () => h.classList.remove('mk-on'), { once: true }); print();
+      }
+    };
+    S ? run1() : intro();
+  }
+
   /* ---------- lecture page ---------- */
+  let GP; const guide = () => GP = GP || fetch('guide.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { GP = null; throw e; });
+  const mrVoice = () => window.speechSynthesis && speechSynthesis.getVoices().find(v => /^mr\b/i.test(v.lang));
+  addEventListener('hashchange', () => window.speechSynthesis && speechSynthesis.cancel());
+  const doubt = l => `https://wa.me/${window.CPT_WA}?text=${encodeURIComponent(`Lecture ${l[1]}: ${l[2]}\n${C().TB ? location.origin + location.pathname + '#' + l[0] : ''}\n\nMy doubt / mistake I found: `)}`;
+  function extras(nt, l, g) {
+    const bk = c => { const x = (c[0] == 'T' ? C().TB : C().RB)[+c[1]]; return `<li>${x}${C().bookLinks(x)}</li>`; }, au = (window.CPT_AUDIO || {})[l[0]];
+    const day = new Date(g.d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+    nt.querySelector('#self-test').insertAdjacentHTML('beforebegin', `<h2 id="marathi-summary">Marathi summary</h2><div class="st-card"><p class="mr-t" lang="mr">${E(g.mr)}</p>${au ? `<audio controls preload="none" src="${E(au)}" style="width:100%"></audio>` : '<button type="button" class="st-b" id="mr-b" hidden>▶ मराठीत ऐका</button>'}</div>`);
+    nt.querySelector('#st-quiz').insertAdjacentHTML('afterend', `<h2 id="references">References</h2><p>Books from the approved syllabus for this lecture. Read them for more detail.</p><ol class="rf-l">${g.b.map(bk).join('')}${(g.w || []).map(w => `<li><a href="${E(w[1])}" target="_blank" rel="noopener">${E(w[0])}</a></li>`).join('')}</ol><p class="muted">These notes were last updated on ${day}.</p>`);
+    document.getElementById('toc')?.insertAdjacentHTML('beforeend', `<li><a href="#${l[0]}" data-to="marathi-summary">Marathi summary</a></li><li><a href="#${l[0]}" data-to="references">References</a></li>`);
+    const b = nt.querySelector('#mr-b'); if (!b || !window.speechSynthesis) return;
+    const on = () => { if (mrVoice()) b.hidden = false; }; on(); speechSynthesis.addEventListener?.('voiceschanged', on);
+    b.onclick = () => { if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; } const stop = () => b.textContent = '▶ मराठीत ऐका';
+      const P = g.mr.match(/[^.;]+(?:\.\d+[^.;]*)*[.;]?/g) || [g.mr]; P.forEach((t, i) => { const u = new SpeechSynthesisUtterance(t); u.lang = 'mr-IN'; u.voice = mrVoice(); u.rate = .92; if (i == P.length - 1) u.onend = stop; u.onerror = stop; speechSynthesis.speak(u); }); b.textContent = '■ थांबवा'; };
+  }
   const isDone = id => get('done', []).includes(id);
   const toggle = (id, on) => { const d = get('done', []).filter(x => x != id); if (on) d.push(id); set('done', d); };
   async function lecture() {
     const id = decodeURIComponent(location.hash.slice(1).split('/')[0]), nt = document.getElementById('notes');
     if (!/^u[123]-\d\d$/.test(id) || !nt || nt.dataset.st || nt.querySelector('.loading') || !nt.querySelector('h2') || C().isLk(id)) return;
-    nt.dataset.st = 1; let d; try { d = (await data()).l[id]; } catch (e) { return; }
+    nt.dataset.st = 1; set('last', id); let d; try { d = (await data()).l[id]; } catch (e) { return; }
     if (!d || !nt.isConnected) return;
     const lbl = () => isDone(id) ? '✓ Completed' : 'Mark as completed';
-    nt.insertAdjacentHTML('afterbegin', `<div class="st-bar"><button type="button" class="st-b" data-go="quick-revision">Quick revision</button><button type="button" class="st-b" data-go="self-test">Test yourself</button><button type="button" class="st-b${isDone(id) ? ' on' : ''}" data-done aria-pressed="${isDone(id)}">${lbl()}</button></div>`);
+    nt.insertAdjacentHTML('afterbegin', `<div class="st-bar"><button type="button" class="st-b" data-go="quick-revision">Quick revision</button><button type="button" class="st-b" data-go="self-test">Test yourself</button><button type="button" class="st-b${isDone(id) ? ' on' : ''}" data-done aria-pressed="${isDone(id)}">${lbl()}</button>${window.CPT_WA ? `<a class="st-b wa" href="${doubt(all().find(l => l[0] == id))}" target="_blank" rel="noopener">Ask a doubt or report a mistake</a>` : ''}</div>`);
     const html = `<h2 id="quick-revision">Quick revision</h2><div class="st-card"><ul>${d.r.map(x => `<li>${E(x)}</li>`).join('')}</ul><p style="margin:14px 0 0"><a href="read/${id}.html" target="_blank" rel="noopener">Open the one-page revision sheet (with key words) →</a></p></div>
-<h2 id="self-test">Test yourself</h2><p>30 questions, in a new order every time. Choose an answer to see at once whether it is right, and why. Marks are not recorded.</p><div class="st-card" id="st-quiz"></div>`;
+<h2 id="self-test">Test yourself</h2><p>30 questions, in a new order every time. Choose an answer to see at once whether it is right, and why. Your score is kept only on this device and shows your weak topics in My progress.</p><div class="st-card" id="st-quiz"></div>`;
     const pg = nt.querySelector('nav.pager'); pg ? pg.insertAdjacentHTML('beforebegin', html) : nt.insertAdjacentHTML('beforeend', html);
     const me = all().find(l => l[0] == id), D = (await data()).l; quiz(document.getElementById('st-quiz'), () => draw(poolOf(D, [me]), 30));
     const toc = document.getElementById('toc'); toc && toc.insertAdjacentHTML('beforeend', `<li><a href="#${id}" data-to="quick-revision">Quick revision</a></li><li><a href="#${id}" data-to="self-test">Test yourself</a></li>`);
+    guide().then(g => nt.isConnected && g[id] && extras(nt, me, g[id])).catch(() => {});
     nt.querySelector('.st-bar').onclick = e => {
       const g = e.target.closest('[data-go]'); if (g) { const el = document.getElementById(g.dataset.go), h = document.querySelector('.top')?.offsetHeight || 70; scrollTo({ top: el.getBoundingClientRect().top + scrollY - h - 16 }); }
       const b = e.target.closest('[data-done]'); if (b) { toggle(id, !isDone(id)); b.textContent = lbl(); b.classList.toggle('on', isDone(id)); b.setAttribute('aria-pressed', isDone(id)); }
@@ -115,11 +209,14 @@
     const v = app.querySelector('.view #hero')?.closest('.view'); if (!v || v.querySelector('.st-tools')) return;
     const now = Date.now(), N = (window.CPT_NOTICES || []).filter(n => n.text && !(n.until && now > Date.parse(n.until + 'T23:59:59+05:30')));
     if (N.length) v.insertAdjacentHTML('afterbegin', `<div class="st-note" role="region" aria-label="Notices"><ul>${N.map(n => `<li>📢 ${n.link ? `<a href="${E(n.link)}">${E(n.text)}</a>` : E(n.text)}</li>`).join('')}</ul></div>`);
-    v.querySelector('#hero').insertAdjacentHTML('afterend', '<div class="st-tools"><a class="st-b" href="#practice/ese">ESE question practice</a><a class="st-b" href="#practice/test">Self-test</a><a class="st-b" href="#practice/marathi">मराठी and हिंदी meanings</a><a class="st-b" href="#practice/progress">My progress</a><a class="st-b on" href="#practice/app">Get the app: Android, iPhone, Windows</a></div>');
+    const LL = openL(), n = LL.filter(l => isDone(l[0])).length, la = LL.find(l => l[0] == get('last', '')), nx = la && !isDone(la[0]) ? la : LL.find(l => !isDone(l[0])) || LL[0], w = weak()[0], X = window.CPT_EXAM || {};
+    const left = X.date ? Math.round((Date.parse(X.date + 'T00:00:00+05:30') - Date.parse(new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) + 'T00:00:00+05:30')) / 864e5) : -1;
+    const ct = v.querySelector('#cont'); if (ct) ct.outerHTML = `<aside class="ct" aria-label="Continue studying"><h2>${la || n ? 'Continue studying' : 'Start studying'}</h2><p>Lecture ${E(nx[1])}: ${E(nx[2])}</p><div class="xh-a"><a class="xb p" href="#${nx[0]}">${la || n ? 'Continue' : 'Start'} Lecture ${E(nx[1])}</a></div><div style="margin-top:18px">${n} of ${LL.length} lectures completed</div><div class="pg-bar" style="margin-bottom:0"><i style="width:${n / LL.length * 100}%"></i></div>${w ? `<div class="ex"><p>Revise next: <a href="#${w.l[0]}" style="color:#ffd76a">Lecture ${E(w.l[1])}, ${E(w.l[2])}</a> (${w.p} % in self-tests)</p></div>` : ''}<div class="ex">${left >= 0 ? `<p><b>${E(X.name)}</b><br>${new Date(X.date + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })} · ${left ? left + (left == 1 ? ' day' : ' days') + ' left' : 'today'}</p>` : '<p>Prepare for the end-semester examination:</p>'}<div class="xh-a"><a class="xb g" href="#practice/mock">Timed mock ESE</a><a class="xb g" href="#practice/test">Self-test</a></div></div></aside>`;
+    v.querySelector('#hero').insertAdjacentHTML('afterend', '<div class="st-tools"><a class="st-b" href="#practice/mock">Timed mock ESE</a><a class="st-b" href="#practice/ese">ESE question practice</a><a class="st-b" href="#practice/test">Self-test</a><a class="st-b" href="#practice/marathi">मराठी and हिंदी meanings</a><a class="st-b" href="#practice/progress">My progress</a><a class="st-b on" href="#practice/app">Get the app: Android, iPhone, Windows</a></div>');
   }
 
   /* ---------- practice page ---------- */
-  const TABS = [['ese', 'ESE questions'], ['test', 'Self-test'], ['marathi', 'Marathi and Hindi meanings'], ['progress', 'My progress'], ['app', 'Get the app']];
+  const TABS = [['mock', 'Mock ESE'], ['ese', 'ESE questions'], ['test', 'Self-test'], ['marathi', 'Marathi and Hindi meanings'], ['progress', 'My progress'], ['app', 'Get the app']];
   let INST = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); INST = e; const b = document.getElementById('ai'); if (b) b.hidden = false; });
   const isaOn = () => !!(window.CPT_ISA || {}).show;
   const prepBar = () => `<div class="st-bar" id="pr-t"><a class="st-b" href="#assignments" data-t="assignments">Assignments</a>${isaOn() ? '<a class="st-b" href="#isa" data-t="isa">ISA</a>' : ''}${TABS.map(t => `<a class="st-b" href="#practice/${t[0]}" data-t="${t[0]}">${t[1]}</a>`).join('')}</div>`;
@@ -135,11 +232,11 @@ const IC = { doc: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h
   const ico = k => `<span class="xi" aria-hidden="true"><svg viewBox="0 0 24 24">${IC[k]}</svg></span>`;
   function hubPage() {
     const LL = openL(), n = LL.filter(l => isDone(l[0])).length, nx = LL.find(l => !isDone(l[0])), C2 = 2 * Math.PI * 50;
-    return `<section class="xh"><img src="photos/oxen.jpg" alt=""><div class="xh-in"><div><h1>Examination Preparations</h1><p>Assignments, ISA and practice for the end-semester examination in one place.</p><div class="xh-a"><a class="xb p" href="#practice/test">Start a self-test</a><a class="xb g" href="#practice/ese">See ESE questions</a></div></div>
+    return `<section class="xh"><img src="photos/oxen.jpg" alt=""><div class="xh-in"><div><h1>Examination Preparations</h1><p>Assignments, ISA and practice for the end-semester examination in one place.</p><div class="xh-a"><a class="xb p" href="#practice/test">Start a self-test</a><a class="xb g" href="#practice/mock">Take a timed mock ESE</a></div></div>
 <a class="xp-r" href="${nx ? '#' + nx[0] : '#practice/progress'}"><svg viewBox="0 0 120 120" role="img" aria-label="${n} of ${LL.length} lectures completed"><circle cx="60" cy="60" r="50" stroke="#ffffff2e"/><circle cx="60" cy="60" r="50" stroke="#f2b33d" stroke-linecap="round" stroke-dasharray="${n ? C2 * n / LL.length : 0} ${C2}" transform="rotate(-90 60 60)"${n ? '' : ' opacity="0"'}/><text x="60" y="69" text-anchor="middle" fill="#fff" font-size="27" font-weight="800">${n}/${LL.length}</text></svg><span><b>Lectures completed</b><span>${nx ? `Next: ${E(nx[1])}. ${E(nx[2])}` : 'All lectures are done. Revise with a self-test.'}</span></span></a></div></section>
 <div class="xg">
 <section class="xc w7 xq" style="--c:#2e7d32"><div class="hd">${ico('q')}<h2>Quick question</h2></div><div id="x-q"><p>Loading…</p></div></section>
-<section class="xc w5 solid" style="--c:#24593a"><div class="hd">${ico('pen')}<h2>ESE questions</h2></div><p>Long-answer questions with marks, Bloom’s level and answer points.</p><div class="xl"><a href="#practice/ese-1">Unit I</a><a href="#practice/ese-2">Unit II</a><a href="#practice/ese-3">Unit III</a><a href="#practice/ese">All units</a></div></section>
+<section class="xc w5 solid" style="--c:#24593a"><div class="hd">${ico('pen')}<h2>ESE questions</h2></div><p>Long-answer questions with marks, Bloom’s level and answer points.</p><div class="xl"><a href="#practice/ese-1">Unit I</a><a href="#practice/ese-2">Unit II</a><a href="#practice/ese-3">Unit III</a><a href="#practice/ese">All units</a><a href="#practice/mock">Timed mock ESE</a></div></section>
 <section class="xc" style="--c:#b5531b"><div class="hd">${ico('doc')}<h2>Assignments</h2></div><p>Solved questions with detailed answers. Choose an assignment:</p><div class="xl">${C().AS.map(a => `<a href="#${a[0]}" aria-label="Assignment ${+a[0].slice(3)}: ${E(a[2])}" title="${E(a[2])}">${+a[0].slice(3)}</a>`).join('')}<a href="#assignments">See all</a></div></section>
 ${isaOn() ? `<section class="xc" style="--c:#1565a8"><div class="hd">${ico('check')}<h2>ISA</h2></div><p>In-semester online test: every question with the correct answer and the reason.</p><div class="xl"><a href="#isa">Open ISA</a></div></section>` : ''}
 <section class="xc" style="--c:#6a3d9a"><div class="hd">${ico('clock')}<h2>Self-test</h2></div><p>30 questions for each lecture, 100 for each unit and 300 for all units. They change every time.</p><div class="xl"><a href="#practice/test-1">Unit I</a><a href="#practice/test-2">Unit II</a><a href="#practice/test-3">Unit III</a><a href="#practice/test">All units</a></div></section>
@@ -162,7 +259,7 @@ ${isaOn() ? `<section class="xc" style="--c:#1565a8"><div class="hd">${ico('chec
     await Promise.all(openL().map(async (l, i) => { let h; try { h = await C().getLesson(l[0]); } catch (e) { return; }
       new DOMParser().parseFromString(h, 'text/html').querySelectorAll('.ese details').forEach((d, j) => { const s = d.querySelector('summary'), em = s.querySelector('em'), m = em ? em.textContent : ''; em && em.remove();
         const pt = d.querySelector('p'); pt && pt.querySelectorAll('script').forEach(x => x.remove());
-        o.push({ s: i * 100 + j, l, u: +l[0][1], q: s.innerHTML.trim(), m, mk: +(m.match(/(\d+)\s*marks?/i) || [])[1] || 0, b: +(m.match(/BTL-?\s*(\d)/i) || [])[1] || 0, a: pt ? pt.innerHTML : '' }); }); }));
+        o.push({ k: l[0] + '.' + j, s: i * 100 + j, l, u: +l[0][1], q: s.innerHTML.trim(), m, mk: +(m.match(/(\d+)\s*marks?/i) || [])[1] || 0, b: +(m.match(/BTL-?\s*(\d)/i) || [])[1] || 0, a: pt ? pt.innerHTML : '' }); }); }));
     return ESE = o.sort((a, b) => a.s - b.s);
   }
   const opts = (a, all) => `<option value="">${all}</option>` + a.map(x => `<option value="${x[0]}">${E(x[1])}</option>`).join('');
@@ -172,9 +269,10 @@ ${isaOn() ? `<section class="xc" style="--c:#1565a8"><div class="hd">${ico('chec
     const b = document.getElementById('pr-b'); if (!b || b.dataset.st) return; b.dataset.st = 1;
     const [t, un] = (location.hash.split('/')[1] || 'ese').split('-'); document.querySelectorAll('#pr-t a').forEach(a => a.classList.toggle('on', a.dataset.t == t)); const on = document.querySelector('#pr-t .on'); if (on) on.parentNode.scrollLeft = on.offsetLeft - on.parentNode.offsetLeft - 60;
     try {
-      if (t == 'test') {
+      if (t == 'mock') { const Q = await eseAll(); if (b.isConnected) mock(b, Q); }
+      else if (t == 'test') {
         const D = (await data()).l, LL = openL().filter(l => D[l[0]]); if (!b.isConnected) return;
-        b.innerHTML = `<div class="pr-f"><label>Questions from<select id="tu">${opts([...UN.map(u => [u[0], u[1] + ' (100 questions)']), ...LL.map(l => [l[0], `Lecture ${l[1]}: ${l[2]} (30)`])], 'All units (300 questions)')}</select></label><label>Length<select id="tn"><option value="0">Full test</option><option value="10">Short: 10</option><option value="30">Short: 30</option></select></label></div><p>Questions and options change every time. Questions you have not seen come first. Marks are not recorded.</p><div class="st-card" id="tq"></div>`;
+        b.innerHTML = `<div class="pr-f"><label>Questions from<select id="tu">${opts([...UN.map(u => [u[0], u[1] + ' (100 questions)']), ...LL.map(l => [l[0], `Lecture ${l[1]}: ${l[2]} (30)`])], 'All units (300 questions)')}</select></label><label>Length<select id="tn"><option value="0">Full test</option><option value="10">Short: 10</option><option value="30">Short: 30</option></select></label></div><p>Questions and options change every time. Questions you have not seen come first. Your scores are kept only on this device and show your weak topics in <a href="#practice/progress">My progress</a>.</p><div class="st-card" id="tq"></div>`;
         const go = () => { const u = b.querySelector('#tu').value, n = +b.querySelector('#tn').value, un1 = k => LL.filter(l => l[0][1] == k);
           quiz(b.querySelector('#tq'), () => u.length > 1 ? draw(poolOf(D, LL.filter(l => l[0] == u)), n || 30) : u ? draw(poolOf(D, un1(u)), n || 100) : n ? draw(poolOf(D, LL), n) : mix(['1', '2', '3'].flatMap(k => draw(poolOf(D, un1(k)), 100)))); };
         b.querySelector('#tu').onchange = b.querySelector('#tn').onchange = go; if (un) b.querySelector('#tu').value = un; go();
@@ -185,8 +283,12 @@ ${isaOn() ? `<section class="xc" style="--c:#1565a8"><div class="hd">${ico('chec
         b.querySelector('#gq').oninput = show; show();
       } else if (t == 'progress') {
         const LL = openL(), draw = () => { const n = LL.filter(l => isDone(l[0])).length; b.querySelector('#pn').textContent = `${n} of ${LL.length} lectures completed`; b.querySelector('.pg-bar i').style.width = n / LL.length * 100 + '%'; };
-        b.innerHTML = `<h2 id="pn"></h2><div class="pg-bar"><i></i></div><p>Tick a lecture after you have studied it. The ticks are saved only on this phone or computer.</p><ul class="pg-l">${LL.map(l => `<li><label><input type="checkbox" value="${l[0]}"${isDone(l[0]) ? ' checked' : ''}><span>${E(l[1])}. ${E(l[2])}</span></label></li>`).join('')}</ul>`;
+        b.innerHTML = `<h2 id="pn"></h2><div class="pg-bar"><i></i></div><p>Tick a lecture after you have studied it. The ticks are saved only on this phone or computer.</p><div id="wk"></div><h2>Lectures studied</h2><ul class="pg-l">${LL.map(l => `<li><label><input type="checkbox" value="${l[0]}"${isDone(l[0]) ? ' checked' : ''}><span>${E(l[1])}. ${E(l[2])}</span></label></li>`).join('')}</ul>`;
         b.onchange = e => { if (e.target.type == 'checkbox') { toggle(e.target.value, e.target.checked); draw(); } }; draw();
+        const LV = levels().filter(x => x.n), W = weak(), MH = get('mocks', []), wk = b.querySelector('#wk');
+        const line = x => `<a href="#${x.l[0]}"><span>${E(x.l[1])}. ${E(x.l[2])}</span><b>${x.p} %</b><span class="pg-bar ${x.p < 60 ? 'lo' : x.p < 80 ? 'mi' : ''}"><i style="width:${x.p}%"></i></span><small>${x.ok} correct out of ${x.n} questions</small></a>`;
+        wk.innerHTML = `<h2>My weak topics</h2>${LV.length ? (W.length ? `<p>Revise these lectures first. You have less than 60 % correct in them.</p><div class="wk">${W.slice(0, 5).map(line).join('')}</div>` : '<p>No weak topic so far. A lecture is listed here when you have answered 5 or more of its questions and less than 60 % are correct.</p>') + `<details class="pr-q"><summary>Self-test score of every lecture (${LV.length} of ${LL.length} tested)</summary><div class="wk">${LV.map(line).join('')}</div></details><p><button type="button" class="st-b" id="rs">Clear my self-test scores</button></p>` : '<p>Answer a few <a href="#practice/test">self-test questions</a>. Your score for each lecture and the topics to revise will appear here.</p>'}${MH.length ? `<h2>Mock ESE marks</h2><ul>${MH.map(x => `<li>${E(x.d)}: ${x.t} out of ${MK().marks.reduce((a, c) => a + c, 0)}</li>`).join('')}</ul>` : ''}`;
+        const rs = b.querySelector('#rs'); if (rs) rs.onclick = () => { if (!rs.dataset.y) { rs.dataset.y = 1; rs.textContent = 'Press again to clear'; return; } set('sc', {}); b.dataset.st = ''; practice(); };
       } else if (t == 'app') {
         const inst = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
         b.innerHTML = `<h2 style="display:flex;gap:14px;align-items:center"><img src="photos/app-192.png" alt="KrushiSamarpan Foundation logo" width="64" height="64" style="border-radius:14px;border:1px solid var(--line)">Crop Tech app – works without internet</h2>${inst ? '<p><b>✓ The app is installed on this device.</b></p>' : ''}

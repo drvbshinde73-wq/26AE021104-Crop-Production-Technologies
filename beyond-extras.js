@@ -273,9 +273,9 @@
     const m = mediaItems(), fb = m.fb;
     const yt = cptDaySet(m.yt, 10, v => v.id, 'yt');   /* today's 10 videos */
     yt.sort((x, y) => rk(x.id) - rk(y.id));   /* random order, new on every visit */
-    a.innerHTML = yt.map(v => `<button class="mc" style="--c:#e53935" data-yt="${E(v.id)}" data-ytt="${E(v.title || 'KrushiSamarpan video')}"><div class="mc-img"><img src="https://i.ytimg.com/vi/${E(v.id)}/hqdefault.jpg" alt="" data-ytimg="${E(v.id)}"><span class="mc-play"><i></i></span></div><div class="mc-t"><b>${E(v.title || 'KrushiSamarpan video')}</b><small>${v.date ? fmtD(v.date) : 'KrushiSamarpan Group'}</small></div></button>`).join('')
+    a.innerHTML = yt.map(v => `<button class="mc" style="--c:#e53935" data-yt="${E(v.id)}" data-ytt="${E(v.title || 'KrushiSamarpan video')}"><div class="mc-img"><img src="https://i.ytimg.com/vi/${E(v.id)}/hqdefault.jpg" alt="Video: ${E(v.title || 'KrushiSamarpan')}" data-ytimg="${E(v.id)}"><span class="mc-play"><i></i></span></div><div class="mc-t"><b>${E(v.title || 'KrushiSamarpan video')}</b><small>${v.date ? fmtD(v.date) : 'KrushiSamarpan Group'}</small></div></button>`).join('')
       + `<a class="mc mc-more" style="--c:#e53935" href="${CH}" target="_blank" rel="noopener"><span>▶️</span><b>${yt.length ? 'See all videos' : 'Watch videos on the channel'}</b><small class="muted">KrushiSamarpan Group on YouTube ↗</small></a>`;
-    b.innerHTML = fb.map(p => `<a class="mc" style="--c:#1877f2" href="${E(p.url)}" target="_blank" rel="noopener">${p.image ? `<div class="mc-img"><img loading="lazy" src="${E(p.image)}" alt="" referrerpolicy="no-referrer"></div>` : `<div class="mc-fb"><img src="${LOGO}" alt=""><p>${E(p.title || 'KrushiSamarpan group post')}</p></div>`}<div class="mc-t"><b>${E(p.title || 'KrushiSamarpan group post')}</b><small>${p.added ? fmtD(p.added) + ' · ' : ''}Facebook group ↗</small></div></a>`).join('')
+    b.innerHTML = fb.map(p => `<a class="mc" style="--c:#1877f2" href="${E(p.url)}" target="_blank" rel="noopener">${p.image ? `<div class="mc-img"><img loading="lazy" src="${E(p.image)}" alt="${E(p.title || 'KrushiSamarpan group post')}" referrerpolicy="no-referrer"></div>` : `<div class="mc-fb"><img src="${LOGO}" alt="KrushiSamarpan logo"><p>${E(p.title || 'KrushiSamarpan group post')}</p></div>`}<div class="mc-t"><b>${E(p.title || 'KrushiSamarpan group post')}</b><small>${p.added ? fmtD(p.added) + ' · ' : ''}Facebook group ↗</small></div></a>`).join('')
       + `<a class="mc mc-more" style="--c:#1877f2" href="${FBG}" target="_blank" rel="noopener"><span>👥</span><b>${fb.length ? 'See all posts' : 'Join the farmers’ group'}</b><small class="muted">KrushiSamarpan group on Facebook ↗</small></a>`;
     loopify(a); loopify(b);
     a.querySelectorAll('img[data-ytimg]').forEach(im => { const chk = () => { if (im.naturalWidth && im.naturalWidth <= 120) dropVideo(im.dataset.ytimg); }; im.complete ? chk() : im.addEventListener('load', chk); });
@@ -386,6 +386,9 @@
         if (r.status === 404) return OFF[k] || 0;
         const j = await r.json(); return (Number(j.value) || 0) + (OFF[k] || 0);
       }));
+      /* the five counters are separate, and one can miss a visit on a weak network:
+         a longer period can never have fewer visits than a shorter one inside it (a week may start in the last month) */
+      VC[2] = Math.max(VC[2], VC[0]); VC[3] = Math.max(VC[3], VC[2]); VC[1] = Math.max(VC[1], VC[0]); VC[4] = Math.max(VC[4], VC[3], VC[1]);
       if (hit) try { sessionStorage.setItem('cpt_cnt', '1'); } catch (_) {}
     } catch (e) { VC = null; }
     fillCount();

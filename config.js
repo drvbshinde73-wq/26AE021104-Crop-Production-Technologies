@@ -70,9 +70,23 @@ window.CPT_HIDE_COMMENTS = [
 window.CPT_ISA = { show: true, review: true, keyv: 2, open: false, from: "2026-12-17T13:35:00+05:30", to: "", minutes: 30, showScore: true, otp: "",
   ex: "isa2", file: "isa/isa2.json?v=1", allow: [13, 28], label: "Re-test: 17 Dec 2026, from 1:35 pm – only for Roll No 13 and 28" };
 
+/* Next exam, shown on the home page with the days left. date: "YYYY-MM-DD" ("" = nothing is shown). */
+window.CPT_EXAM = { name: "End-semester examination (ESE)", date: "" };
+
+/* Timed mock ESE (Exam Prep): marks taken from Units I, II and III (total 50, as in the syllabus weightage 30:30:40) and the time in minutes. */
+window.CPT_MOCK = { marks: [15, 15, 20], minutes: 120 };
+
+/* WhatsApp number (with 91) that receives doubts and mistakes from the button on every lecture. */
+window.CPT_WA = "917071777767";
+
+/* Marathi audio in the teacher's own voice: put the recording in the folder audio/ and add a line here, e.g. "u1-01": "audio/u1-01.mp3".
+   Without a recording, the page shows the Marathi summary as text, and a phone or computer that has a Marathi voice can read it aloud. */
+window.CPT_AUDIO = {};
+
 /* Notice strip on top of the home page. Newest first. until = last day it is shown ("" = always). link is optional.
    Example: { text: "Assignment 5: submit by 10 January", link: "#as-05", until: "2027-01-10" } */
 window.CPT_NOTICES = [
+  { text: "New: timed mock ESE, one-page revision sheet for each unit, and your weak topics", link: "#practice/mock", until: "2027-01-31" },
   { text: "All Unit III lectures (19–30) are available: notes, PPT and PDF", link: "#unit-3", until: "2027-01-31" },
   { text: "New: 30 self-test questions for every lecture, 100 for each unit, and Marathi and Hindi meanings", link: "#practice", until: "2027-01-31" }
 ];

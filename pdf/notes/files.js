@@ -8,6 +8,9 @@ window.CPT_PDF_FILES = {
  "ese:1": "pdf/notes/Unit_I_Long_Answer_Questions.pdf",
  "ese:2": "pdf/notes/Unit_II_Long_Answer_Questions.pdf",
  "ese:3": "pdf/notes/Unit_III_Long_Answer_Questions.pdf",
+ "rev:1": "pdf/notes/Unit_I_Revision_Sheet.pdf",
+ "rev:2": "pdf/notes/Unit_II_Revision_Sheet.pdf",
+ "rev:3": "pdf/notes/Unit_III_Revision_Sheet.pdf",
  "allAssign": "pdf/notes/All_Assignments.pdf",
  "allBeyond": "pdf/notes/Beyond_the_Syllabus_All_Articles.pdf",
  "lesson:u1-01": "pdf/notes/u1_01_Soil_Its_Composition_Rocks_and_Minerals_Notes.pdf",
@@ -64,6 +67,9 @@ window.CPT_PDF_FILES = {
 
 /* File sizes shown on the download buttons. */
 window.CPT_PDF_SIZE = {
+ "pdf/notes/Unit_I_Revision_Sheet.pdf": "220 KB",
+ "pdf/notes/Unit_II_Revision_Sheet.pdf": "197 KB",
+ "pdf/notes/Unit_III_Revision_Sheet.pdf": "243 KB",
  "pdf/notes/All_Assignments.pdf": "15.9 MB",
  "pdf/notes/Beyond_the_Syllabus_All_Articles.pdf": "6.5 MB",
  "pdf/notes/Complete_Course_Notes_26AE021104.pdf": "37.2 MB",
