@@ -59,7 +59,7 @@
 #cpt-print .ph{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;font:8.5pt Calibri,Carlito,Arial,sans-serif;color:#555;border-bottom:1px solid #444;padding:0 0 3px;margin-bottom:12px}
 #cpt-print .pf{display:flex;justify-content:space-between;gap:10px;font:8.5pt Calibri,Carlito,Arial,sans-serif;color:#555;border-top:1px solid #bbb;padding-top:3px;margin-top:12px}
 #cpt-print .ph a,#cpt-print .pf a{color:#1a5d38;text-decoration:none;font-weight:700}
-#cpt-print .wm{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-55deg);font:italic 64pt "Segoe Script","Brush Script MT","Lucida Handwriting","Dancing Script",cursive;color:#000;opacity:.07;white-space:nowrap;z-index:0;pointer-events:none}
+#cpt-print .pdf-wm{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-55deg);font:italic 64pt "Segoe Script","Brush Script MT","Lucida Handwriting","Dancing Script",cursive;color:#000;opacity:.07;white-space:nowrap;z-index:0;pointer-events:none}
 #cpt-print .doc{position:relative;z-index:1}
 /* cover */
 #cpt-print .cv{text-align:center;break-after:page;padding-top:2mm}
@@ -97,6 +97,9 @@
 #cpt-print table:not(.pp){width:100%;border-collapse:collapse;font-size:9.5pt;line-height:1.3;margin:8px 0 12px;background:#fff}
 #cpt-print table:not(.pp) th{background:#2d5a3d!important;color:#fff!important;font-weight:700;text-align:center;border:1px solid #9aa;padding:4px 5px}
 #cpt-print table:not(.pp) th *{color:#fff!important}
+#cpt-print table.pop{min-width:0!important;width:100%!important;table-layout:fixed}
+#cpt-print table.pop tr>:first-child{width:17%!important;min-width:0!important}
+#cpt-print table.pop tr>*{position:static!important;min-width:0!important}
 #cpt-print table:not(.pp) td{border:1px solid #bbb;padding:3px 5px;vertical-align:top;color:#111;background:#fff}
 #cpt-print table:not(.pp) tbody tr:nth-child(even) td{background:#f3f6f3}
 #cpt-print tr,#cpt-print figure,#cpt-print .box,#cpt-print .xp,#cpt-print .callout,#cpt-print .hook,#cpt-print .defbox,#cpt-print .fact,#cpt-print details,#cpt-print .an-bars,#cpt-print dl.terms>div{break-inside:avoid}
@@ -235,6 +238,21 @@
     }
   };
 
+  /* the side-by-side crop tables (table.pop) are wider than an A4 page: print them as several tables of 2–3 crops each */
+  function splitWide(root) {
+    root.querySelectorAll('table.pop').forEach(t => {
+      const n = t.rows[0].cells.length - 1; if (n < 4) return;
+      const parts = Math.ceil(n / 3); let at = 1;
+      for (let k = 0; k < parts; k++) {
+        const size = Math.ceil((n + 1 - at) / (parts - k)), c = t.cloneNode(true);
+        c.querySelectorAll('.ctab-ic').forEach(i => i.remove());
+        [...c.rows].forEach(r => [...r.cells].forEach((x, i) => { if (i && (i < at || i >= at + size)) x.remove(); }));
+        t.before(c); at += size;
+      }
+      t.remove();
+    });
+  }
+
   /* ---------- print engine ---------- */
   let busy = false;
   async function makePDF(kind, arg) {
@@ -249,10 +267,11 @@
       let root = document.getElementById('cpt-print');
       if (!root) { root = document.createElement('div'); root.id = 'cpt-print'; document.body.appendChild(root); }
       const L = `<a href="${E(link)}">${E(SITE_TXT)}</a>`;
-      root.innerHTML = `<div class="wm" aria-hidden="true">DrVBShinde</div><table class="pp"><thead><tr><td><div class="ph">${L}<span>26AE021104 · ${E(head)}</span></div></td></tr></thead>
+      root.innerHTML = `<div class="pdf-wm" aria-hidden="true">DrVBShinde</div><table class="pp"><thead><tr><td><div class="ph">${L}<span>26AE021104 · ${E(head)}</span></div></td></tr></thead>
 <tfoot><tr><td><div class="pf"><span>Course teacher: Dr. Vinayak Shinde</span>${L}</div></td></tr></tfoot>
 <tbody><tr><td><div class="doc">${html}</div></td></tr></tbody></table>`;
       root.querySelectorAll('animate,animateTransform').forEach(a => a.remove());
+      splitWide(root);
       root.querySelectorAll('details').forEach(d => d.open = true);
       root.querySelectorAll('[hidden]').forEach(x => { if (x.matches('.ptab-p,.ctab-p')) x.hidden = false; });
       root.querySelectorAll('video').forEach(v => { const p = v.getAttribute('poster'); if (p) { const im = new Image(); im.src = p; im.alt = ''; v.replaceWith(im); } else v.remove(); });
@@ -285,7 +304,7 @@
   /* ---------- buttons on pages ---------- */
   /* a ready-made PDF file (pdf/notes/files.js) is a plain download link – works on every phone; otherwise the print engine is used */
   const FILE = spec => (window.CPT_PDF_FILES || {})[spec];
-  const V = '?v=202612311';   /* change when the PDF files are replaced, so students always get the new copy */
+  const V = '?v=202612312';   /* change when the PDF files are replaced, so students always get the new copy */
   const SZ = p => { const s = (window.CPT_PDF_SIZE || {})[p]; return s ? ` <small style="font-weight:400;opacity:.8">${s}</small>` : ''; };
   const btn = (spec, label, cls = 'pdf-btn') => FILE(spec) ? `<a class="${cls}" href="${FILE(spec)}${V}" download="${FILE(spec).split('/').pop()}">⬇ ${label}${SZ(FILE(spec))}</a>` : `<button class="${cls}" data-pdf="${spec}">${label}</button>`;
   const INAPP = /FBAN|FBAV|Instagram|WhatsApp|Snapchat|LinkedInApp|Line\/|; wv\)/i.test(navigator.userAgent);
@@ -301,6 +320,7 @@
     const id = decodeURIComponent(location.hash.slice(1).split('/')[0] || 'home');
     if (key == 'syllabus') bar(btn('syllabus', 'Syllabus (PDF)') + btn('course', 'Complete course notes (PDF)'));
     else if (key == 'assignments' && id == 'assignments') bar(btn('allAssign', 'All assignments in one PDF'));
+    else if (key == 'beyond' && id == 'beyond') beyondBtn();
     else if (/^u[123]$/.test(key) && /^unit-/.test(id)) {
       const k = +key[1]; const f = () => { const p = document.querySelector('#upanel'); if (!p || p.querySelector('.pdf-bar')) return; p.insertAdjacentHTML('afterbegin', `<div class="pdf-bar" style="margin:0 0 14px">${(window.CPT_UNIT_PDF || {})[k] ? btn('unit:' + k, `Unit ${ROMAN[k - 1]} notes (PDF)`, 'dl-a') + btn('ese:' + k, `Unit ${ROMAN[k - 1]} long-answer questions (PDF)`, 'dl-a') : `<button class="dl-a" disabled>🔒 Unit ${ROMAN[k - 1]} PDFs – available after the unit is taught</button>`}</div>${quick(k)}`); };
       f(); window.__pdfUF = f; if (!window.__pdfMO) { window.__pdfMO = new MutationObserver(() => window.__pdfUF && window.__pdfUF()); window.__pdfMO.observe(document.getElementById('app'), { childList: true, subtree: true }); }
@@ -310,10 +330,10 @@
       else bar(btn('lesson:' + id, 'PDF'));
     }
   }
-  function beyondList() {
-    const s = document.getElementById('s-beyond'); if (!s || document.getElementById('bx-dl')) return;
-    const LB = C().LB;
-    s.querySelector('.in')?.insertAdjacentHTML('beforeend', `<div class="bx-dl" id="bx-dl"><div class="dl-big">${btn('allBeyond', 'All Beyond-the-syllabus articles (PDF)', 'dl-a')}</div><ul class="dl-list">${LB.map(l => `<li><span>${E(l[2])}</span>${btn('lesson:' + l[0], 'PDF', 'dl-a')}</li>`).join('')}</ul></div>`);
+  /* one button under the row of Beyond cards: all articles in one PDF (each article page has its own PDF button) */
+  function beyondBtn() {
+    const s = document.querySelector('#app section'); if (!s || document.getElementById('bx-dl')) return;
+    (s.querySelector('.in') || s).insertAdjacentHTML('beforeend', `<div class="pdf-bar" id="bx-dl" style="color:#fff;justify-content:center">${btn('allBeyond', 'All Beyond articles in one PDF')}${TIP}</div>`);
   }
   const prev = window.bxAfter;
   window.bxAfter = function (key) { prev && prev(key); try { addBars(key); } catch (e) {} };

@@ -1,4 +1,5 @@
 // Builds ready-made notes PDFs from the website (serve the repo on http://localhost:8765 first): node tools/make_notes_pdfs.js OUTDIR ALL
+// The files come out without a watermark: copy them to pdf/notes/ and run python3 tools/burn_pdfs.py
 // usage: node gen.js OUTDIR spec1 spec2 ...   (spec like lesson:u3-27, unit:3, ese:1, syllabus, course)
 const { chromium } = require('playwright'); const { execFileSync } = require('child_process'); const fs = require('fs');
 const [out, ...specs] = process.argv.slice(2);
@@ -15,6 +16,7 @@ const cache = new Map();
   await ctx.addInitScript(() => { window.CPT_SITE_URL = 'https://drvbshinde73-wq.github.io/26AE021104-Crop-Production-Technologies/'; });
   const p = await ctx.newPage(); p.on('pageerror', e => console.error('ERR', e.message));
   await p.goto('http://localhost:8765/index.html#home'); await p.waitForTimeout(1500);
+  await p.addStyleTag({ content: '#cpt-print .pdf-wm{display:none!important}' });   /* burn_pdfs.py adds the watermark */
   await p.evaluate(() => { window.print = () => { window.__printed = (window.__printed || 0) + 1; }; });
   let list = specs;
   if (list[0] == 'ALL') list = await p.evaluate(() => { const C = window.CPT; const ids = [C.L, C.L2, C.L3, C.AS, C.LB].flat().map(l => l[0]).filter(id => !C.isLk(id));
