@@ -26,6 +26,7 @@
 .pr-f select,.pr-f input{font:inherit;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:inherit;min-width:140px;max-width:100%}
 .pr-q{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 16px;margin:10px 0}
 .pr-q summary{cursor:pointer;font-weight:700}.pr-q small{display:block;font-weight:400;opacity:.8;margin-top:4px}.pr-q p{margin:10px 0 0}
+.pr-hub{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}.pr-hub a{display:grid;gap:6px;align-content:start;text-decoration:none;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:20px}.pr-hub a:hover{border-color:#2e7d32}.pr-hub b{font:700 21px/1.2 "Fraunces",Georgia,serif;color:light-dark(#1b5e20,#a5d6a7)}
 .gl{width:100%;border-collapse:collapse}.gl th,.gl td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}.gl td:nth-child(2){font-family:"Noto Sans Devanagari","Nirmala UI",sans-serif;font-size:1.05em}
 .pg-bar{height:12px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0 16px}.pg-bar i{display:block;height:100%;background:#2e7d32}
 .pg-l{list-style:none;margin:0;padding:0}.pg-l label{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);cursor:pointer}.pg-l input{width:22px;height:22px;accent-color:#2e7d32;flex:none}
@@ -87,6 +88,17 @@
   /* ---------- practice page ---------- */
   const TABS = [['ese', 'ESE questions'], ['test', 'Self-test'], ['marathi', 'Marathi meanings'], ['progress', 'My progress'], ['app', 'Get the app']];
   let INST = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); INST = e; const b = document.getElementById('ai'); if (b) b.hidden = false; });
+  const isaOn = () => !!(window.CPT_ISA || {}).show;
+  const prepBar = () => `<div class="st-bar" id="pr-t"><a class="st-b" href="#assignments" data-t="assignments">Assignments</a>${isaOn() ? '<a class="st-b" href="#isa" data-t="isa">ISA</a>' : ''}${TABS.map(t => `<a class="st-b" href="#practice/${t[0]}" data-t="${t[0]}">${t[1]}</a>`).join('')}</div>`;
+  /* the same row of tabs on the Assignments and ISA pages (never while an online exam is open, so nobody leaves it by mistake) */
+  function prep() {
+    const h = location.hash, t = h == '#assignments' ? 'assignments' : h == '#isa' && isaOn() && !window.CPT_ISA.open ? 'isa' : '', v = app.querySelector('.view');
+    if (!t || !v || v.querySelector('#pr-t')) return;
+    const bar = `<div style="max-width:1200px;margin:0 auto;padding:18px 18px 0" class="pr-top">${prepBar()}</div>`, ph = v.querySelector('.phead');
+    t == 'assignments' && ph ? ph.insertAdjacentHTML('afterend', bar) : v.insertAdjacentHTML('afterbegin', bar);
+    v.querySelector(`#pr-t [data-t="${t}"]`).classList.add('on');
+  }
+  const HUB = [['#assignments', 'Assignments', 'Solved questions with detailed answers'], ['#isa', 'ISA', 'In-semester online test: questions, answers and reasons'], ['#practice/ese', 'ESE questions', 'Long-answer questions by unit, marks and Bloom’s level'], ['#practice/test', 'Self-test', 'Quick questions with instant answers'], ['#practice/marathi', 'Marathi meanings', 'मराठी अर्थ of important terms'], ['#practice/progress', 'My progress', 'Tick the lectures you have completed'], ['#practice/app', 'Get the app', 'Read offline on Android, iPhone and Windows']];
   let ESE;
   async function eseAll() {
     if (ESE) return ESE; const o = [];
@@ -98,12 +110,14 @@
   }
   const opts = (a, all) => `<option value="">${all}</option>` + a.map(x => `<option value="${x[0]}">${E(x[1])}</option>`).join('');
   const UN = [[1, 'Unit I'], [2, 'Unit II'], [3, 'Unit III']], BT = { 1: 'Remember', 2: 'Understand', 3: 'Apply', 4: 'Analyse', 5: 'Evaluate', 6: 'Create' };
-  window.pPractice = () => `<section class="phead band"><div class="in"><h1>Practice</h1><p>Prepare for the end-semester examination at your own pace</p></div></section><section class="band"><div class="in"><div class="st-bar" id="pr-t">${TABS.map(t => `<a class="st-b" href="#practice/${t[0]}" data-t="${t[0]}">${t[1]}</a>`).join('')}</div><div id="pr-b"><p class="loading">Loading…</p></div></div></section>`;
+  window.pPractice = () => `<section class="phead band"><div class="in"><h1>Exam Prep</h1><p>Assignments, ISA and practice for the end-semester examination in one place</p></div></section><section class="band"><div class="in">${prepBar()}<div id="pr-b"><p class="loading">Loading…</p></div></div></section>`;
   async function practice() {
     const b = document.getElementById('pr-b'); if (!b || b.dataset.st) return; b.dataset.st = 1;
-    const t = (location.hash.split('/')[1] || 'ese'); document.querySelectorAll('#pr-t a').forEach(a => a.classList.toggle('on', a.dataset.t == t));
+    const t = (location.hash.split('/')[1] || 'hub'); document.querySelectorAll('#pr-t a').forEach(a => a.classList.toggle('on', a.dataset.t == t));
     try {
-      if (t == 'test') {
+      if (t == 'hub') {
+        document.getElementById('pr-t').remove(); b.innerHTML = `<div class="pr-hub">${HUB.filter(x => x[0] != '#isa' || isaOn()).map(x => `<a href="${x[0]}"><b>${x[1]}</b><span>${x[2]}</span></a>`).join('')}</div>`;
+      } else if (t == 'test') {
         const D = (await data()).l, LL = openL().filter(l => D[l[0]]); if (!b.isConnected) return;
         b.innerHTML = `<div class="pr-f"><label>Questions from<select id="tu">${opts([...UN, ...LL.map(l => [l[0], `Lecture ${l[1]}: ${l[2]}`])], 'All units')}</select></label><label>Number<select id="tn"><option>10</option><option>20</option><option>30</option></select></label><label>&nbsp;<button type="button" class="st-b" id="tg">New test</button></label></div><p>Marks are not recorded. Every test is a new random set.</p><div class="st-card" id="tq"></div>`;
         const go = () => { const u = b.querySelector('#tu').value; quiz(b.querySelector('#tq'), mix(LL.filter(l => !u || l[0] == u || l[0][1] == u && u.length == 1).flatMap(l => D[l[0]].q)).slice(0, +b.querySelector('#tn').value)); };
@@ -142,7 +156,7 @@
 
   /* the page may have been opened directly at #practice, before this file was ready */
   if (/^#practice/.test(location.hash) && !document.getElementById('pr-b')) setTimeout(() => dispatchEvent(new HashChangeEvent('hashchange')), 0);
-  const run = () => { if (!C().L) return; home(); ticks(); lecture(); practice(); };
+  const run = () => { if (!C().L) return; home(); ticks(); lecture(); practice(); prep(); };
   let tm; new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(run, 40); }).observe(app, { childList: true, subtree: true }); run();
 
   /* ---------- offline reading / install as an app ---------- */

@@ -922,7 +922,7 @@ main .credit,.notes .credit,main .lab,.notes .lab,main .src,.notes .src{font-siz
 <div class="progress" id="prog"></div>
 <header class="top"><div class="in">
 <div class="brand"><img class="brand-logo" src="photos/krushisamarpan-logo.png" alt="KrushiSamarpan Foundation logo"><span><b>Crop Production Technologies</b></span></div>
-<nav class="main" id="nav"><a href="#home" data-v="home">Course</a><a href="#syllabus" data-v="syllabus">Syllabus</a><a href="#unit-1" data-v="u1" class="unav" style="--tc:#b5651d"><span class="ur">I</span>Unit I</a><a href="#unit-2" data-v="u2" class="unav" style="--tc:#2e7d32"><span class="ur">II</span>Unit II</a><a href="#unit-3" data-v="u3" class="unav" style="--tc:#e8590c"><span class="ur">III</span>Unit III</a><a href="#assignments" data-v="assignments">Assignments</a><a href="#practice" data-v="practice">Practice</a><a href="#beyond" data-v="beyond">Beyond</a></nav>
+<nav class="main" id="nav"><a href="#home" data-v="home">Course</a><a href="#syllabus" data-v="syllabus">Syllabus</a><a href="#unit-1" data-v="u1" class="unav" style="--tc:#b5651d"><span class="ur">I</span>Unit I</a><a href="#unit-2" data-v="u2" class="unav" style="--tc:#2e7d32"><span class="ur">II</span>Unit II</a><a href="#unit-3" data-v="u3" class="unav" style="--tc:#e8590c"><span class="ur">III</span>Unit III</a><a href="#practice" data-v="prep">Exam Prep</a><a href="#beyond" data-v="beyond">Beyond</a></nav>
 <div class="search"><input id="q" type="search" placeholder="Search all notes" aria-label="Search Unit I notes" autocomplete="off"><div class="results" id="res"></div></div>
 </div></header>
 
@@ -1321,7 +1321,7 @@ function route(){
  else if(v=='isa'&&window.pISA){app.innerHTML='<div class="view"><div id="isa-root"></div></div>';key='isa';window.pISA()}
  else if(ALL().some(l=>l[0]==v)){lesson(v);key=v.startsWith('bx')?'beyond':v.startsWith('as')?'assignments':'u'+v[1]}
  else {app.innerHTML=`<div class="view">${home()}</div>`;key='home'}
- document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v==key));cin.th='all';cinInit();
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v==(/^(assignments|isa|practice)$/.test(key)?'prep':key)));cin.th='all';cinInit();
  window.bxAfter&&bxAfter(key);
  scrollTo(0,0);
  passCalc();
@@ -1388,12 +1388,12 @@ plantRow();addEventListener('hashchange',plantRow);
 window.CPT={L,L2,L3,AS,LB,SYL,CO,UNITS,isLk,getLesson,pSyllabus,esc,cache};
 }
 </script>
-<script src="study.js?v=20261231c"></script>
+<script src="study.js?v=20261231e"></script>
 <script src="pdf/notes/files.js?v=202612313"></script>
 <script src="pdf.js?v=202612313"></script>
 <script src="widgets.js?v=20261231a"></script>
 <script src="unit3-sims.js?v=202612211"></script>
-<script src="isa.js?v=202612172"></script>
+<script src="isa.js?v=20261231e"></script>
 <script>
 (function(){
  function jrInit(){

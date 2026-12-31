@@ -592,7 +592,7 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${E(r.r ?? '')}</td><td>${E(r.p)}
   window.addEventListener('beforeunload', e => { if (ST && !ST.done && ST.paper && !ST.test && $('#isaQ')) { e.preventDefault(); e.returnValue = ''; } });
   function navTab() {
     const c = CFG(), n = document.getElementById('nav'); if (!n || n.querySelector('[data-v="isa"]')) return;
-    if (!c.show) return;
+    if (!c.show || n.querySelector('[data-v="prep"]')) return;   /* ISA is inside the Exam Prep tab */
     const a = n.querySelector('[data-v="assignments"]'), tab = `<a href="#isa" data-v="isa">ISA</a>`;
     a ? a.insertAdjacentHTML('afterend', tab) : n.insertAdjacentHTML('beforeend', tab);   // right after the Assignments tab
   }
