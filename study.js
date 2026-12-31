@@ -81,7 +81,7 @@
     const v = app.querySelector('.view #hero')?.closest('.view'); if (!v || v.querySelector('.st-tools')) return;
     const now = Date.now(), N = (window.CPT_NOTICES || []).filter(n => n.text && !(n.until && now > Date.parse(n.until + 'T23:59:59+05:30')));
     if (N.length) v.insertAdjacentHTML('afterbegin', `<div class="st-note" role="region" aria-label="Notices"><ul>${N.map(n => `<li>📢 ${n.link ? `<a href="${E(n.link)}">${E(n.text)}</a>` : E(n.text)}</li>`).join('')}</ul></div>`);
-    v.querySelector('#hero').insertAdjacentHTML('afterend', '<div class="st-tools"><a class="st-b" href="#practice/ese">ESE question practice</a><a class="st-b" href="#practice/test">Self-test</a><a class="st-b" href="#practice/marathi">मराठी अर्थ – Marathi meanings</a><a class="st-b" href="#practice/progress">My progress</a><a class="st-b on" href="#practice/app">📱 Get the app (Android and iPhone)</a></div>');
+    v.querySelector('#hero').insertAdjacentHTML('afterend', '<div class="st-tools"><a class="st-b" href="#practice/ese">ESE question practice</a><a class="st-b" href="#practice/test">Self-test</a><a class="st-b" href="#practice/marathi">मराठी अर्थ – Marathi meanings</a><a class="st-b" href="#practice/progress">My progress</a><a class="st-b on" href="#practice/app">Get the app: Android, iPhone, Windows</a></div>');
   }
 
   /* ---------- practice page ---------- */
@@ -119,9 +119,10 @@
         b.onchange = e => { if (e.target.type == 'checkbox') { toggle(e.target.value, e.target.checked); draw(); } }; draw();
       } else if (t == 'app') {
         const inst = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-        b.innerHTML = `<h2>Crop Tech app – works without internet</h2>${inst ? '<p><b>✓ The app is installed on this device.</b></p>' : ''}
+        b.innerHTML = `<h2 style="display:flex;gap:14px;align-items:center"><img src="photos/app-192.png" alt="KrushiSamarpan Foundation logo" width="64" height="64" style="border-radius:14px;border:1px solid var(--line)">Crop Tech app – works without internet</h2>${inst ? '<p><b>✓ The app is installed on this device.</b></p>' : ''}
 <div class="st-card"><h3 style="margin-top:0">1. Install</h3><p><button type="button" class="st-b on" id="ai"${INST ? '' : ' hidden'}>Install now</button></p>
 <p><b>Android (Chrome):</b> press “Install now” if you see it. If not, open the menu ⋮ and choose “Install app” or “Add to Home screen”.</p>
+<p><b>Windows computer or laptop (Chrome or Edge):</b> press “Install now” if you see it. If not, in Edge open the menu … and choose “Apps”, then “Install this site as an app”; in Chrome open the menu ⋮ and choose “Cast, save and share”, then “Install page as app”. The app opens in its own window from the Start menu.</p>
 <p><b>iPhone (Safari):</b> open this website in Safari, press the Share button and choose “Add to Home Screen”, then “Add”. Open the app once from its icon while the internet is on.</p></div>
 <div class="st-card"><h3 style="margin-top:0">2. Save for offline use</h3><p>All 30 lecture notes, self-tests, ESE questions and Marathi meanings are saved automatically after you open the app once. Press this button to save the photos and figures too.</p><p><button type="button" class="st-b" id="ao">Save photos and figures</button></p><p id="as" aria-live="polite"></p>
 <p>These need the internet: videos, some photos from Wikimedia, news and the online exam. Download PDFs separately to keep them on your phone.</p></div>`;
@@ -139,6 +140,8 @@
     } catch (e) { b.innerHTML = '<p>This could not be loaded. Please check your internet connection and refresh the page.</p>'; }
   }
 
+  /* the page may have been opened directly at #practice, before this file was ready */
+  if (/^#practice/.test(location.hash) && !document.getElementById('pr-b')) setTimeout(() => dispatchEvent(new HashChangeEvent('hashchange')), 0);
   const run = () => { if (!C().L) return; home(); ticks(); lecture(); practice(); };
   let tm; new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(run, 40); }).observe(app, { childList: true, subtree: true }); run();
 
