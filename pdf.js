@@ -249,7 +249,7 @@
       let root = document.getElementById('cpt-print');
       if (!root) { root = document.createElement('div'); root.id = 'cpt-print'; document.body.appendChild(root); }
       const L = `<a href="${E(link)}">${E(SITE_TXT)}</a>`;
-      root.innerHTML = `<div class="wm" aria-hidden="true">Dr. Vinayak Shinde</div><table class="pp"><thead><tr><td><div class="ph">${L}<span>26AE021104 · ${E(head)}</span></div></td></tr></thead>
+      root.innerHTML = `<div class="wm" aria-hidden="true">DrVBShinde</div><table class="pp"><thead><tr><td><div class="ph">${L}<span>26AE021104 · ${E(head)}</span></div></td></tr></thead>
 <tfoot><tr><td><div class="pf"><span>Course teacher: Dr. Vinayak Shinde</span>${L}</div></td></tr></tfoot>
 <tbody><tr><td><div class="doc">${html}</div></td></tr></tbody></table>`;
       root.querySelectorAll('animate,animateTransform').forEach(a => a.remove());
@@ -285,10 +285,14 @@
   /* ---------- buttons on pages ---------- */
   /* a ready-made PDF file (pdf/notes/files.js) is a plain download link – works on every phone; otherwise the print engine is used */
   const FILE = spec => (window.CPT_PDF_FILES || {})[spec];
-  const btn = (spec, label, cls = 'pdf-btn') => FILE(spec) ? `<a class="${cls}" href="${FILE(spec)}" download="${FILE(spec).split('/').pop()}">${label}</a>` : `<button class="${cls}" data-pdf="${spec}">${label}</button>`;
+  const V = '?v=202612311';   /* change when the PDF files are replaced, so students always get the new copy */
+  const SZ = p => { const s = (window.CPT_PDF_SIZE || {})[p]; return s ? ` <small style="font-weight:400;opacity:.8">${s}</small>` : ''; };
+  const btn = (spec, label, cls = 'pdf-btn') => FILE(spec) ? `<a class="${cls}" href="${FILE(spec)}${V}" download="${FILE(spec).split('/').pop()}">⬇ ${label}${SZ(FILE(spec))}</a>` : `<button class="${cls}" data-pdf="${spec}">${label}</button>`;
   const INAPP = /FBAN|FBAV|Instagram|WhatsApp|Snapchat|LinkedInApp|Line\/|; wv\)/i.test(navigator.userAgent);
   const TIP = INAPP ? '<p class="pdf-tip" style="flex-basis:100%;margin:2px 0 0;font-size:14px;opacity:.85">If a PDF does not download here, open this website in Chrome or Safari (menu ⋮ → “Open in browser”).</p>' : '';
-  const pptA = (id, cls = 'pdf-btn') => PPT(id) ? `<a class="${cls}${cls == 'dl-a' ? ' ppt' : ''}" href="${PPT(id)}" download="${PPT(id).split('/').pop()}">Lecture PPT (PDF)</a>` : '';
+  const pptA = (id, cls = 'pdf-btn') => PPT(id) ? `<a class="${cls}${cls == 'dl-a' ? ' ppt' : ''}" href="${PPT(id)}${V}" download="${PPT(id).split('/').pop()}">⬇ PPT${SZ(PPT(id))}</a>` : '';
+  /* one-tap list on the unit page: notes + PPT of every released lecture */
+  const quick = k => `<details class="dl-card dl-quick" style="margin:0 0 16px"><summary style="cursor:pointer;font-weight:700;font-size:17px">⬇ Quick download: all Unit ${ROMAN[k - 1]} lectures (notes and PPT)</summary><ul class="dl-list" style="margin-top:12px">${units()[k - 1].filter(l => open(l[0])).map(l => `<li style="flex-wrap:wrap"><span style="min-width:200px">${E(l[1])}. ${E(l[2])}</span>${btn('lesson:' + l[0], 'Notes', 'dl-a')}${pptA(l[0], 'dl-a')}</li>`).join('')}</ul>${TIP}</details>`;
   function bar(html) {
     const h = document.querySelector('#app .phead .in'); if (!h || h.querySelector('.pdf-bar')) return;
     h.insertAdjacentHTML('beforeend', `<div class="pdf-bar">${html}${TIP}</div>`);
@@ -298,11 +302,11 @@
     if (key == 'syllabus') bar(btn('syllabus', 'Syllabus (PDF)') + btn('course', 'Complete course notes (PDF)'));
     else if (key == 'assignments' && id == 'assignments') bar(btn('allAssign', 'All assignments in one PDF'));
     else if (/^u[123]$/.test(key) && /^unit-/.test(id)) {
-      const k = +key[1]; const f = () => { const p = document.querySelector('#upanel'); if (!p || p.querySelector('.pdf-bar')) return; p.insertAdjacentHTML('afterbegin', `<div class="pdf-bar" style="margin:0 0 14px">${(window.CPT_UNIT_PDF || {})[k] ? btn('unit:' + k, `Unit ${ROMAN[k - 1]} notes (PDF)`, 'dl-a') + btn('ese:' + k, `Unit ${ROMAN[k - 1]} long-answer questions (PDF)`, 'dl-a') : `<button class="dl-a" disabled>🔒 Unit ${ROMAN[k - 1]} PDFs – available after the unit is taught</button>`}</div>`); };
+      const k = +key[1]; const f = () => { const p = document.querySelector('#upanel'); if (!p || p.querySelector('.pdf-bar')) return; p.insertAdjacentHTML('afterbegin', `<div class="pdf-bar" style="margin:0 0 14px">${(window.CPT_UNIT_PDF || {})[k] ? btn('unit:' + k, `Unit ${ROMAN[k - 1]} notes (PDF)`, 'dl-a') + btn('ese:' + k, `Unit ${ROMAN[k - 1]} long-answer questions (PDF)`, 'dl-a') : `<button class="dl-a" disabled>🔒 Unit ${ROMAN[k - 1]} PDFs – available after the unit is taught</button>`}</div>${quick(k)}`); };
       f(); window.__pdfUF = f; if (!window.__pdfMO) { window.__pdfMO = new MutationObserver(() => window.__pdfUF && window.__pdfUF()); window.__pdfMO.observe(document.getElementById('app'), { childList: true, subtree: true }); }
     }
     else if (find(id) && !C().isLk(id)) {
-      if (id.startsWith('u')) bar(btn('lesson:' + id, 'Notes (PDF)') + (PPT(id) ? `<a class="pdf-btn" href="${PPT(id)}" download="${PPT(id).split('/').pop()}">PPT (PDF)</a>` : `<button class="pdf-btn" disabled style="opacity:.5;cursor:not-allowed">PPT (PDF) – coming soon</button>`));
+      if (id.startsWith('u')) bar(btn('lesson:' + id, 'Notes (PDF)') + (PPT(id) ? `<a class="pdf-btn" href="${PPT(id)}${V}" download="${PPT(id).split('/').pop()}">⬇ PPT (PDF)${SZ(PPT(id))}</a>` : `<button class="pdf-btn" disabled style="opacity:.5;cursor:not-allowed">PPT (PDF) – coming soon</button>`));
       else bar(btn('lesson:' + id, 'PDF'));
     }
   }

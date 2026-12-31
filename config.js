@@ -30,6 +30,8 @@ window.CPT_PPT = {
   "u2-14": "pdf/ppt/u2_14_Sowing_Methods_Seed_Rate_Seed_Treatment.pdf",
   "u2-15": "pdf/ppt/u2_15_Weather_Crop_Growth.pdf",
   "u2-16": "pdf/ppt/u2_16_Cropping_Systems_Crop_Rotation.pdf",
+  "u2-17": "pdf/ppt/u2_17_18_Production_Practices_Field_Crops.pdf",
+  "u2-18": "pdf/ppt/u2_17_18_Production_Practices_Field_Crops.pdf",
   "u3-19": "pdf/ppt/u3_19_Horticulture_Definition_Importance_Scope.pdf",
   "u3-20": "pdf/ppt/u3_20_Horticulture_Branches_Classification.pdf",
   "u3-21": "pdf/ppt/u3_21_Site_Selection_Planning_Orchards.pdf",
