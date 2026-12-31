@@ -16,7 +16,7 @@ Every PDF has the **DrVBShinde** watermark burned into the page picture and is l
 
 ## Study tools
 
-- `study.json`: 5 revision points and 5 self-test questions per lecture (the first option is the correct one; the page mixes them) and the Marathi word list. `study.js` shows them.
+- `study.json`: 5 revision points and 30 or more self-test questions per lecture (the first option is the correct one; the page mixes them) and the Marathi and Hindi word list. `study.js` shows them.
 - `widgets.js` / `unit3-sims.js`: the "Play with it" activities. `CPT_NOTICES` in `config.js`: the notice strip on the home page.
 - `read/` and `sitemap.xml`: one-page revision sheets, which Google can also read. `sw.js`: offline reading (PDFs and the exam are never saved).
 

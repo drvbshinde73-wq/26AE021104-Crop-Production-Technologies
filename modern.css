@@ -1,0 +1,25 @@
+/* Modern look shared by all pages (loaded last). --ph = header photo, set per page in study.js */
+.phead.band{background:linear-gradient(90deg,#0d1f13f5 0%,#0d1f13d9 45%,#0d1f137a 100%),var(--ph,none) center/cover #14281a;color:#eef4ea}
+.phead::before,.phead::after,.phead .spark{display:none}
+.phead.band{padding-top:0;padding-bottom:0}.phead .in{padding-top:clamp(30px,4vw,54px);padding-bottom:clamp(30px,4vw,54px)}
+.phead h1{font-size:clamp(30px,4.6vw,54px);line-height:1.08;letter-spacing:-.01em;margin:10px 0 14px;max-width:26ch;text-wrap:balance}
+.phead p,.phead .crumb{font-size:clamp(15px,1.4vw,18px)}.phead .in>p{max-width:62ch}
+.phead .crumb{display:inline-block;background:#ffffff1f;border:1px solid #ffffff33;border-radius:10px;padding:5px 12px;opacity:1}
+.phead .pdf-btn{border-radius:14px;min-height:48px;background:#ffffff1a;border-color:#ffffff66;transition:background .2s,color .2s}.phead .pdf-btn:first-child{background:#f2b33d;border-color:#f2b33d;color:#2b1d0e}.phead .pdf-btn:hover:not([disabled]){background:#fff;border-color:#fff;color:#1d1d1d}
+/* unit pages: photo banner first, then downloads, then lectures */
+#upanel{display:flex;flex-direction:column}#upanel>.upanel{display:contents}#upanel .uban{order:1;min-height:clamp(250px,32vw,380px);border-radius:28px;margin-bottom:22px}#upanel>.pdf-bar{order:2;margin:0 0 14px!important}#upanel>.dl-quick{order:3}#upanel .ulist{order:4;margin-top:8px;gap:18px}
+#upanel .uban h3{font-size:clamp(38px,6vw,68px);line-height:1;margin:6px 0 12px}.uban p:not(.ubk){font-size:18px}
+.unotes .dl-a{min-height:48px;border-radius:14px;padding:0 18px}.dl-card.dl-quick{border-radius:18px}
+.ucard{padding:22px;border-radius:22px;box-shadow:0 8px 22px #2a1d130f}.ucard .sn{width:54px;height:54px;border-radius:16px}.ucard .ut b{font-size:20px}
+.ucard .go{justify-self:start;align-self:end;margin-top:6px;padding:9px 16px;border-radius:12px;font-size:14px;background:color-mix(in srgb,var(--jc) 12%,var(--card));color:light-dark(color-mix(in srgb,var(--jc) 78%,#000),color-mix(in srgb,var(--jc) 55%,#fff));transition:background .2s,color .2s}.ucard:not(.lk):hover .go{background:color-mix(in srgb,var(--jc) 80%,#000);color:#fff}
+/* assignments */
+.as-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}.as-c{grid-column:span 3;border-left:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:0 8px 24px #2a1d1312}.as-c:nth-child(n+3){grid-column:span 2;flex-direction:column}
+.as-c>div{display:flex;flex-direction:column;flex:1;min-width:0;height:100%}.as-n{width:64px;height:64px;border-radius:20px;font-size:30px}.as-c h3{font-size:22px;line-height:1.2}.as-tag{font-size:13px;letter-spacing:0;text-transform:none}
+.as-go{margin-top:auto;padding-top:16px}.as-tag,.as-go{color:light-dark(color-mix(in srgb,var(--c) 85%,#000),color-mix(in srgb,var(--c) 45%,#fff))}
+/* lecture pages */
+.notes .hook{border-radius:24px}.notes .table-wrap{border-radius:18px}.notes .xp,.notes .callout,.notes .defbox{border-radius:18px}
+.notes nav.pager a{border-radius:18px}
+/* home: study shortcuts */
+.st-tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding:26px 18px}.st-tools .st-b{border-radius:18px;padding:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;line-height:1.3;box-shadow:0 8px 22px #2a1d130f;display:flex;align-items:center;min-height:76px}.st-tools .st-b:hover{background:#24593a;color:#fff}.st-tools .st-b.on{background:#24593a;color:#fff;border-color:transparent}
+.st-card{border-left-width:1px;border-radius:22px}
+@media(max-width:900px){.as-c,.as-c:nth-child(n+3){grid-column:1/-1;flex-direction:row;padding:20px}.as-n{width:52px;height:52px;font-size:24px;border-radius:16px}.as-c h3{font-size:19px}.st-tools{grid-template-columns:1fr 1fr;gap:10px;padding:18px 14px}.st-tools .st-b:last-child{grid-column:1/-1}.ucard{padding:18px}}

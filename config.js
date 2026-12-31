@@ -74,5 +74,5 @@ window.CPT_ISA = { show: true, review: true, keyv: 2, open: false, from: "2026-1
    Example: { text: "Assignment 5: submit by 10 January", link: "#as-05", until: "2027-01-10" } */
 window.CPT_NOTICES = [
   { text: "All Unit III lectures (19–30) are available: notes, PPT and PDF", link: "#unit-3", until: "2027-01-31" },
-  { text: "New: self-test after every lecture, ESE question practice and Marathi meanings", link: "#practice", until: "2027-01-31" }
+  { text: "New: 30 self-test questions for every lecture, 100 for each unit, and Marathi and Hindi meanings", link: "#practice", until: "2027-01-31" }
 ];
