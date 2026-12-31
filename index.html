@@ -4,7 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crop Production Technologies</title>
-<script src="config.js?v=202612311"></script>
+<meta name="description" content="Notes, PPTs, PDFs, self-tests and ESE questions for Crop Production Technologies (26AE021104), B.Tech Agricultural Engineering. By Dr. Vinayak Bhausaheb Shinde, D Y Patil Agriculture and Technical University, Kolhapur.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Crop Production Technologies – Dr. Vinayak Bhausaheb Shinde">
+<meta property="og:description" content="Notes, PPTs, PDFs, self-tests and ESE questions for Crop Production Technologies (26AE021104), B.Tech Agricultural Engineering. By Dr. Vinayak Bhausaheb Shinde, D Y Patil Agriculture and Technical University, Kolhapur.">
+<meta property="og:url" content="https://drvbshinde73-wq.github.io/26AE021104-Crop-Production-Technologies/">
+<meta property="og:image" content="https://drvbshinde73-wq.github.io/26AE021104-Crop-Production-Technologies/photos/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2d5a3d">
+<link rel="canonical" href="https://drvbshinde73-wq.github.io/26AE021104-Crop-Production-Technologies/">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Crop Tech">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="photos/icon-192.png">
+<link rel="apple-touch-icon" href="photos/icon-192.png">
+<script src="config.js?v=20261231a"></script>
 <script src="beyond-extras.js?v=202612241"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,600;0,6..12,700;0,6..12,800;1,6..12,400&family=Source+Sans+3:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
@@ -904,11 +921,12 @@ main .credit,.notes .credit,main .lab,.notes .lab,main .src,.notes .src{font-siz
 <div class="progress" id="prog"></div>
 <header class="top"><div class="in">
 <div class="brand"><img class="brand-logo" src="photos/krushisamarpan-logo.png" alt="KrushiSamarpan Foundation logo"><span><b>Crop Production Technologies</b></span></div>
-<nav class="main" id="nav"><a href="#home" data-v="home">Course</a><a href="#syllabus" data-v="syllabus">Syllabus</a><a href="#unit-1" data-v="u1" class="unav" style="--tc:#b5651d"><span class="ur">I</span>Unit I</a><a href="#unit-2" data-v="u2" class="unav" style="--tc:#2e7d32"><span class="ur">II</span>Unit II</a><a href="#unit-3" data-v="u3" class="unav" style="--tc:#e8590c"><span class="ur">III</span>Unit III</a><a href="#assignments" data-v="assignments">Assignments</a><a href="#beyond" data-v="beyond">Beyond</a></nav>
+<nav class="main" id="nav"><a href="#home" data-v="home">Course</a><a href="#syllabus" data-v="syllabus">Syllabus</a><a href="#unit-1" data-v="u1" class="unav" style="--tc:#b5651d"><span class="ur">I</span>Unit I</a><a href="#unit-2" data-v="u2" class="unav" style="--tc:#2e7d32"><span class="ur">II</span>Unit II</a><a href="#unit-3" data-v="u3" class="unav" style="--tc:#e8590c"><span class="ur">III</span>Unit III</a><a href="#assignments" data-v="assignments">Assignments</a><a href="#practice" data-v="practice">Practice</a><a href="#beyond" data-v="beyond">Beyond</a></nav>
 <div class="search"><input id="q" type="search" placeholder="Search all notes" aria-label="Search Unit I notes" autocomplete="off"><div class="results" id="res"></div></div>
 </div></header>
 
 <main id="app"></main>
+<noscript><p style="padding:20px">Please switch on JavaScript to use this website, or open the <a href="read/">quick revision sheets</a>.</p></noscript>
 
 <button class="totop" id="totop" aria-label="Back to top">↑</button>
 <div class="lb" id="lb" role="dialog" aria-label="Figure viewer"><div><img id="lbimg" alt=""><p id="lbcap"></p></div></div>
@@ -1293,7 +1311,7 @@ function route(){
  let v=location.hash.slice(1)||'home';
  const sl=v.indexOf('/');if(sl>0){window.pendingSec2=decodeURIComponent(v.slice(sl+1));v=v.slice(0,sl)}else window.pendingSec2=null;
  let key=v;
- const PG={syllabus:pSyllabus,assignments:pAssign,beyond:pBeyond},UJ={'unit-1':'n-u1','unit-2':'n-u2','unit-3':'n-u3'};
+ const PG={syllabus:pSyllabus,assignments:pAssign,beyond:pBeyond,...(window.pPractice?{practice:pPractice}:{})},UJ={'unit-1':'n-u1','unit-2':'n-u2','unit-3':'n-u3'};
  if(PG[v]){app.innerHTML=`<div class="view">${PG[v]()}</div>`}
  else if(v=='notes'){location.replace('#unit-1');return}
  else if(UJ[v]){curU=+v.slice(-1);app.innerHTML=`<div class="view">${pUnit(curU)}</div>`;key='u'+curU}
@@ -1368,9 +1386,10 @@ plantRow();addEventListener('hashchange',plantRow);
 window.CPT={L,L2,L3,AS,LB,SYL,CO,UNITS,isLk,getLesson,pSyllabus,esc,cache};
 }
 </script>
-<script src="pdf/notes/files.js?v=202612312"></script>
-<script src="pdf.js?v=202612312"></script>
-<script src="widgets.js?v=202612111200"></script>
+<script src="study.js?v=20261231a"></script>
+<script src="pdf/notes/files.js?v=202612313"></script>
+<script src="pdf.js?v=202612313"></script>
+<script src="widgets.js?v=20261231a"></script>
 <script src="unit3-sims.js?v=202612211"></script>
 <script src="isa.js?v=202612172"></script>
 <script>

@@ -69,3 +69,10 @@ window.CPT_HIDE_COMMENTS = [
 //   allow : only these Roll Nos can start.   ex/file : separate store keys and paper for the re-test.   label : line shown on the exam page.
 window.CPT_ISA = { show: true, review: true, keyv: 2, open: false, from: "2026-12-17T13:35:00+05:30", to: "", minutes: 30, showScore: true, otp: "",
   ex: "isa2", file: "isa/isa2.json?v=1", allow: [13, 28], label: "Re-test: 17 Dec 2026, from 1:35 pm – only for Roll No 13 and 28" };
+
+/* Notice strip on top of the home page. Newest first. until = last day it is shown ("" = always). link is optional.
+   Example: { text: "Assignment 5: submit by 10 January", link: "#as-05", until: "2027-01-10" } */
+window.CPT_NOTICES = [
+  { text: "All Unit III lectures (19–30) are available: notes, PPT and PDF", link: "#unit-3", until: "2027-01-31" },
+  { text: "New: self-test after every lecture, ESE question practice and Marathi meanings", link: "#practice", until: "2027-01-31" }
+];

@@ -53,6 +53,8 @@
 #cpt-print{font-family:"Times New Roman",Times,"Liberation Serif",Tinos,serif;font-size:11pt;line-height:1.45;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #cpt-print .pp{width:100%;table-layout:fixed;border-collapse:collapse;border:0;margin:0}
 #cpt-print .doc{overflow-wrap:anywhere}
+#cpt-print .doc td,#cpt-print .doc th{overflow-wrap:break-word;word-break:normal;hyphens:none}
+#cpt-print .simwrap,#cpt-print .st-bar{display:none!important}
 #cpt-print .doc *{max-width:100%;box-sizing:border-box}
 #cpt-print .doc svg{max-width:100%}
 #cpt-print .pp>thead>tr>td,#cpt-print .pp>tfoot>tr>td,#cpt-print .pp>tbody>tr>td{border:0;padding:0;background:none}
@@ -304,7 +306,7 @@
   /* ---------- buttons on pages ---------- */
   /* a ready-made PDF file (pdf/notes/files.js) is a plain download link – works on every phone; otherwise the print engine is used */
   const FILE = spec => (window.CPT_PDF_FILES || {})[spec];
-  const V = '?v=202612312';   /* change when the PDF files are replaced, so students always get the new copy */
+  const V = '?v=202612313';   /* change when the PDF files are replaced, so students always get the new copy */
   const SZ = p => { const s = (window.CPT_PDF_SIZE || {})[p]; return s ? ` <small style="font-weight:400;opacity:.8">${s}</small>` : ''; };
   const btn = (spec, label, cls = 'pdf-btn') => FILE(spec) ? `<a class="${cls}" href="${FILE(spec)}${V}" download="${FILE(spec).split('/').pop()}">⬇ ${label}${SZ(FILE(spec))}</a>` : `<button class="${cls}" data-pdf="${spec}">${label}</button>`;
   const INAPP = /FBAN|FBAV|Instagram|WhatsApp|Snapchat|LinkedInApp|Line\/|; wv\)/i.test(navigator.userAgent);

@@ -13,3 +13,13 @@ Every PDF has the **DrVBShinde** watermark burned into the page picture and is l
 1. Notes: serve the repo (`python3 -m http.server 8765`) and run `node tools/make_notes_pdfs.js OUTDIR lesson:bx-16 allBeyond` (or other ids). Lecture PPT: `python3 tools/make_ppt_pdf.py …`. These copies have no watermark: do not upload them.
 2. `python3 tools/burn_pdfs.py CLEAN.pdf pdf/notes/NAME.pdf` (or `pdf/ppt/NAME.pdf`).
 3. List the file in `pdf/notes/files.js` (name and size) or `config.js`, and raise the `?v=` numbers in `index.html` and `V` in `pdf.js`.
+
+## Study tools
+
+- `study.json`: 5 revision points and 5 self-test questions per lecture (the first option is the correct one; the page mixes them) and the Marathi word list. `study.js` shows them.
+- `widgets.js` / `unit3-sims.js`: the "Play with it" activities. `CPT_NOTICES` in `config.js`: the notice strip on the home page.
+- `read/` and `sitemap.xml`: one-page revision sheets, which Google can also read. `sw.js`: offline reading (PDFs and the exam are never saved).
+
+## Online exams
+
+Everything in this repository is public. **Never upload an answer key or a question paper with answers before the exam is closed.** Add the key file only when `review` is switched on.
